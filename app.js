@@ -702,7 +702,7 @@
     return `<span class="${textCls} leading-none">${esc(val || "🧑")}</span>`;
   }
 
-  const AVATAR_VARIANTS_READY = new Set(["chs_mom", "chs_dad", "chs_k1", "chs_k2", "grumpies_grandma", "grumpies_grandpa", "funkle", "boise_mom", "boise_dad", "boise_k1", "boise_k2", "boise_k3"]);
+  const AVATAR_VARIANTS_READY = new Set(["chs_mom", "chs_dad", "chs_k1", "chs_k2", "grumpies_grandma", "grumpies_grandpa", "funkle", "boise_mom", "boise_dad", "boise_k1", "boise_k2", "boise_k3", "boise_k4", "boise_k5", "boise_k6"]);
 
   function openEmojiPicker(onPick, person = null) {
     session.emojiCallback = onPick;
