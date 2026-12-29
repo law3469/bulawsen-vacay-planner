@@ -702,7 +702,7 @@
     return `<span class="${textCls} leading-none">${esc(val || "🧑")}</span>`;
   }
 
-  const AVATAR_VARIANTS_READY = new Set(["chs_mom", "chs_dad", "chs_k1", "chs_k2"]);
+  const AVATAR_VARIANTS_READY = new Set(["chs_mom", "chs_dad", "chs_k1", "chs_k2", "grumpies_grandma", "grumpies_grandpa", "funkle"]);
 
   function openEmojiPicker(onPick, person = null) {
     session.emojiCallback = onPick;
