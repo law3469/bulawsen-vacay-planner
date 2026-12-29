@@ -156,12 +156,55 @@
     }
   ];
 
-  function stepSummerConceptCard(conceptKey) {
+  function getSummerLocKey(conceptKey, placeName) {
+    return `${conceptKey}:${placeName}`;
+  }
+
+  function getSummerLocTotals(trip, locKey) {
+    const tot = { heart: 0, up: 0, down: 0 };
+    Object.values(trip.r1TravelByAdult || {}).forEach(tr => {
+      const v = (tr?.locationVotes || {})[locKey];
+      if (v === "heart" || v === "up" || v === "down") tot[v]++;
+    });
+    return tot;
+  }
+
+  function syncSummerCardVoteUI(card, conceptKey, placeName) {
+    const trip = getTrip();
+    const user = getUser();
+    const locKey = getSummerLocKey(conceptKey, placeName);
+    const myVote = ((trip.r1TravelByAdult || {})[user.id]?.locationVotes || {})[locKey] || "";
+    const tot = getSummerLocTotals(trip, locKey);
+
+    card.classList.remove("voted-heart", "voted-up", "voted-down");
+    if (myVote) card.classList.add(`voted-${myVote}`);
+
+    const badge = card.querySelector(".sc-vote-badge");
+    if (badge) {
+      badge.classList.remove("is-heart", "is-up", "is-down", "hidden");
+      if (myVote === "heart") { badge.textContent = "❤️"; badge.classList.add("is-heart"); }
+      else if (myVote === "up") { badge.textContent = "👍"; badge.classList.add("is-up"); }
+      else if (myVote === "down") { badge.textContent = "👎"; badge.classList.add("is-down"); }
+      else { badge.textContent = ""; badge.classList.add("hidden"); }
+    }
+
+    const icons = { heart: "❤️", up: "👍", down: "👎" };
+    ["heart", "up", "down"].forEach(val => {
+      const btn = card.querySelector(`[data-sc-vote="${conceptKey}"][data-val="${val}"]`);
+      if (!btn) return;
+      btn.classList.remove("active-heart", "active-up", "active-down");
+      if (myVote === val) btn.classList.add(`active-${val}`);
+      btn.innerHTML = `${icons[val]}${tot[val] ? `<span class="sc-cnt">${tot[val]}</span>` : ""}`;
+    });
+  }
+
+  function stepSummerConceptCard(conceptKey, delta = 1) {
     const c = SUMMER_CONCEPTS.find(x => x.key === conceptKey);
     const card = document.querySelector(`[data-sc-card="${conceptKey}"]`);
     if (!c || !card) return;
     if (!window.__scIdx) window.__scIdx = { home_base: 0, road_loop: 0, bucket_list: 0, resort: 0 };
-    const nextIdx = ((window.__scIdx[conceptKey] || 0) + 1) % c.places.length;
+    const len = c.places.length;
+    const nextIdx = (((window.__scIdx[conceptKey] || 0) + delta) % len + len) % len;
     window.__scIdx[conceptKey] = nextIdx;
     const place = c.places[nextIdx];
     const imgs = card.querySelectorAll(".sc-banner img");
@@ -172,13 +215,14 @@
       standby.alt = place.name;
       standby.classList.add("is-active");
       active.classList.remove("is-active");
-      const preload = c.places[(nextIdx + 1) % c.places.length].img;
-      setTimeout(() => { if (!active.classList.contains("is-active")) active.src = preload; }, 720);
+      const preload = c.places[(nextIdx + 1) % len].img;
+      setTimeout(() => { if (!active.classList.contains("is-active")) active.src = preload; }, 620);
     }
     const loc = card.querySelector(".sc-loc");
     if (loc) loc.textContent = place.name;
     const idxEl = card.querySelector(".sc-idx");
-    if (idxEl) idxEl.textContent = `${nextIdx + 1}/${c.places.length}`;
+    if (idxEl) idxEl.textContent = `${nextIdx + 1}/${len}`;
+    syncSummerCardVoteUI(card, conceptKey, place.name);
   }
 
   function ensureSummerConceptTimer() {
@@ -189,7 +233,7 @@
         window.__summerConceptTimer = null;
         return;
       }
-      SUMMER_CONCEPTS.forEach(c => stepSummerConceptCard(c.key));
+      SUMMER_CONCEPTS.forEach(c => stepSummerConceptCard(c.key, 1));
     }, 6500);
   }
 
@@ -1266,19 +1310,11 @@
 
     if (session.r1Step === "pace") {
       const showVeto = String(travel.maxStops || "1") !== "1";
-      const conceptVotes = travel.conceptVotes || {};
-      const conceptTotals = {};
-      SUMMER_CONCEPTS.forEach(c => { conceptTotals[c.key] = { heart: 0, up: 0, down: 0 }; });
-      Object.values(trip.r1TravelByAdult || {}).forEach(tr => {
-        const cv = tr?.conceptVotes || {};
-        SUMMER_CONCEPTS.forEach(c => {
-          const v = cv[c.key];
-          if (v === "heart" || v === "up" || v === "down") conceptTotals[c.key][v]++;
-        });
-      });
+      const locationVotes = travel.locationVotes || {};
       if (!window.__scIdx) window.__scIdx = { home_base: 0, road_loop: 0, bucket_list: 0, resort: 0 };
+      const voteIconMap = { heart: "❤️", up: "👍", down: "👎" };
       stepHtml = `
-        <div class="glass-panel panel-fill pt-mobile-card p-3 sm:p-4 gap-2">
+        <div class="glass-panel panel-fill pt-mobile-card p-2.5 sm:p-4 gap-2">
           <div class="panel-scroll flex flex-col gap-2 pr-0.5">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Getting Around once there (multi-select)</span>
@@ -1290,12 +1326,9 @@
                 return `<button type="button" data-ga="${opt.key}" ${!isAdult ? "disabled" : ""} class="icon-tile tight-tile ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><img src="${opt.img}" alt="" class="vec-icon" /><span>${esc(opt.label)}</span></button>`;
               }).join("")}
             </div>
-            <div class="glass-sub p-2 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <div class="text-xs font-bold leading-tight">Max Locations / Stops</div>
-                <div class="text-[10px] leading-tight" style="color: var(--muted);">Pick 1 for a single home base, or 2+ for multi-stop</div>
-              </div>
-              <div class="seg-vote" style="min-width: 170px;">
+            <div class="glass-sub px-2.5 py-1.5 flex items-center justify-between gap-2 flex-nowrap">
+              <div class="text-xs font-bold leading-tight whitespace-nowrap shrink-0">Max Stops</div>
+              <div class="seg-vote shrink-0" style="min-width: 158px;">
                 ${MAX_STOPS_OPTS.map(ms => {
                   const active = String(travel.maxStops || "1") === ms;
                   return `<button type="button" data-max-stops="${ms}" ${!isAdult ? "disabled" : ""} class="${active ? "active-pos" : ""}">${ms}</button>`;
@@ -1314,32 +1347,37 @@
               </div>` : ""}
             <div class="space-y-1">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Vacation Concepts (tap photo to peek next)</span>
-                <span class="text-[9.5px] italic" style="color: var(--muted);">❤️ · 👍 · 👎</span>
+                <span class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Vacation Concepts</span>
+                <span class="text-[9.5px] italic" style="color: var(--muted);">Vote each location</span>
               </div>
               <div class="sc-grid">
                 ${SUMMER_CONCEPTS.map(c => {
                   const idx = (window.__scIdx[c.key] || 0) % c.places.length;
                   const place = c.places[idx];
-                  const myVote = conceptVotes[c.key] || "";
-                  const tot = conceptTotals[c.key];
+                  const locKey = getSummerLocKey(c.key, place.name);
+                  const myVote = locationVotes[locKey] || "";
+                  const tot = getSummerLocTotals(trip, locKey);
+                  const badgeCls = myVote ? `sc-vote-badge is-${myVote}` : "sc-vote-badge hidden";
                   return `
                     <div class="sc-card ${myVote ? `voted-${myVote}` : ""}" data-sc-card="${c.key}">
-                      <button type="button" class="sc-banner" data-sc-next="${c.key}" title="Tap to preview next location">
+                      <div class="sc-banner">
                         <img class="sc-img-a is-active" src="${esc(place.img)}" alt="${esc(place.name)}" loading="eager" />
                         <img class="sc-img-b" src="${esc(c.places[(idx + 1) % c.places.length].img)}" alt="" loading="lazy" />
                         <div class="sc-scrim"></div>
+                        <button type="button" class="sc-nav prev" data-sc-prev="${c.key}" aria-label="Previous ${esc(c.title)} location">‹</button>
+                        <button type="button" class="sc-nav next" data-sc-next="${c.key}" aria-label="Next ${esc(c.title)} location">›</button>
+                        <span class="${badgeCls}" aria-hidden="true">${voteIconMap[myVote] || ""}</span>
                         <div class="sc-loc-row">
                           <span class="sc-loc">${esc(place.name)}</span>
                           <span class="sc-idx">${idx + 1}/${c.places.length}</span>
                         </div>
-                      </button>
+                      </div>
                       <div class="sc-body">
                         <div class="sc-title">${esc(c.title)}</div>
                         <div class="sc-react-bar">
-                          <button type="button" data-sc-vote="${c.key}" data-val="heart" ${!isAdult ? "disabled" : ""} class="sc-react-btn ${myVote === "heart" ? "active-heart" : ""}" aria-label="Heart ${esc(c.title)}">❤️${tot.heart ? `<span class="sc-cnt">${tot.heart}</span>` : ""}</button>
-                          <button type="button" data-sc-vote="${c.key}" data-val="up" ${!isAdult ? "disabled" : ""} class="sc-react-btn ${myVote === "up" ? "active-up" : ""}" aria-label="Thumbs up ${esc(c.title)}">👍${tot.up ? `<span class="sc-cnt">${tot.up}</span>` : ""}</button>
-                          <button type="button" data-sc-vote="${c.key}" data-val="down" ${!isAdult ? "disabled" : ""} class="sc-react-btn ${myVote === "down" ? "active-down" : ""}" aria-label="Thumbs down ${esc(c.title)}">👎${tot.down ? `<span class="sc-cnt">${tot.down}</span>` : ""}</button>
+                          <button type="button" data-sc-vote="${c.key}" data-val="heart" ${!isAdult ? "disabled" : ""} class="sc-react-btn ${myVote === "heart" ? "active-heart" : ""}" aria-label="Heart ${esc(place.name)}">❤️${tot.heart ? `<span class="sc-cnt">${tot.heart}</span>` : ""}</button>
+                          <button type="button" data-sc-vote="${c.key}" data-val="up" ${!isAdult ? "disabled" : ""} class="sc-react-btn ${myVote === "up" ? "active-up" : ""}" aria-label="Thumbs up ${esc(place.name)}">👍${tot.up ? `<span class="sc-cnt">${tot.up}</span>` : ""}</button>
+                          <button type="button" data-sc-vote="${c.key}" data-val="down" ${!isAdult ? "disabled" : ""} class="sc-react-btn ${myVote === "down" ? "active-down" : ""}" aria-label="Thumbs down ${esc(place.name)}">👎${tot.down ? `<span class="sc-cnt">${tot.down}</span>` : ""}</button>
                         </div>
                       </div>
                     </div>`;
@@ -1626,6 +1664,34 @@
       t.updatedAt = new Date().toISOString();
       saveState(); renderR1();
     }));
+    document.querySelectorAll("[data-sc-vote]").forEach(btn => btn.addEventListener("click", () => {
+      if (!isAdult) return;
+      syncVibeDraft();
+      const t = ensureTravel();
+      if (!t.locationVotes) t.locationVotes = {};
+      const key = btn.dataset.scVote;
+      const c = SUMMER_CONCEPTS.find(x => x.key === key);
+      if (!c) return;
+      const idx = ((window.__scIdx && window.__scIdx[key]) || 0) % c.places.length;
+      const place = c.places[idx];
+      const locKey = getSummerLocKey(key, place.name);
+      const val = btn.dataset.val;
+      t.locationVotes[locKey] = t.locationVotes[locKey] === val ? "" : val;
+      t.updatedAt = new Date().toISOString();
+      saveState();
+      const card = document.querySelector(`[data-sc-card="${key}"]`);
+      if (card) syncSummerCardVoteUI(card, key, place.name);
+      ensureSummerConceptTimer();
+    }));
+    document.querySelectorAll("[data-sc-prev]").forEach(btn => btn.addEventListener("click", () => {
+      stepSummerConceptCard(btn.dataset.scPrev, -1);
+      ensureSummerConceptTimer();
+    }));
+    document.querySelectorAll("[data-sc-next]").forEach(btn => btn.addEventListener("click", () => {
+      stepSummerConceptCard(btn.dataset.scNext, 1);
+      ensureSummerConceptTimer();
+    }));
+    if (session.r1Step === "pace") ensureSummerConceptTimer();
     const saveBtn = document.getElementById("saveR1SurveyBtn");
     if (saveBtn) saveBtn.addEventListener("click", () => {
       const s = syncVibeDraft();
@@ -3362,13 +3428,17 @@
             <div class="glass-sub p-3 space-y-1"><div class="font-bold uppercase" style="color:var(--bad);">Between-Stop Vetoes</div>${fmtCounts(vetoCounts, BETWEEN_VETO_OPTS)}</div>
           </div>
           ${(() => {
-            const byKey = {};
-            SUMMER_CONCEPTS.forEach(c => { byKey[c.key] = { title: c.title, heart: [], up: [], down: [] }; });
+            const locMap = {};
             Object.entries(trip.r1TravelByAdult || {}).forEach(([uid, t]) => {
-              const cv = t?.conceptVotes || {};
-              SUMMER_CONCEPTS.forEach(c => {
-                const v = cv[c.key];
-                if (v === "heart" || v === "up" || v === "down") byKey[c.key][v].push(uid);
+              const lv = t?.locationVotes || {};
+              Object.entries(lv).forEach(([locKey, v]) => {
+                if (v !== "heart" && v !== "up" && v !== "down") return;
+                if (!locMap[locKey]) {
+                  const [ck, ...rest] = locKey.split(":");
+                  const cObj = SUMMER_CONCEPTS.find(x => x.key === ck);
+                  locMap[locKey] = { concept: cObj ? cObj.title : ck, name: rest.join(":"), heart: [], up: [], down: [] };
+                }
+                if (!locMap[locKey][v].includes(uid)) locMap[locKey][v].push(uid);
               });
             });
             const avRow = (ids) => ids.length ? `<span class="pt-avatar-stack">${ids.map(id => {
@@ -3378,17 +3448,17 @@
                 ? `<img src="${esc(p.avatar)}" alt="${esc(p.nickname || p.name)}" title="${esc(p.nickname || p.name)}" />`
                 : `<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-white text-[10px]" title="${esc(p.nickname || p.name)}">${esc(p.avatar || "🧑")}</span>`;
             }).join("")}</span>` : "";
-            const rows = Object.values(byKey)
+            const rows = Object.values(locMap)
               .map(r => ({ ...r, score: r.heart.length * 2 + r.up.length - r.down.length }))
-              .sort((a, b) => b.score - a.score);
-            if (!rows.some(r => r.heart.length || r.up.length || r.down.length)) return "";
+              .sort((a, b) => b.score - a.score || b.heart.length - a.heart.length || a.name.localeCompare(b.name));
+            if (!rows.length) return "";
             return `
               <div class="glass-sub p-3 space-y-1.5">
-                <div class="font-bold uppercase" style="color:var(--muted);">Vacation Concepts (R1 Pace · for Round 2)</div>
+                <div class="font-bold uppercase" style="color:var(--muted);">Favorite Summer Locations (R1 Pace · for Round 2)</div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1.5">
                   ${rows.map(r => `
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                      <span class="font-semibold">${esc(r.title)}</span>
+                      <span class="truncate"><strong class="font-semibold">${esc(r.name)}</strong> <span class="text-[10px]" style="color:var(--muted);">· ${esc(r.concept)}</span></span>
                       <span class="flex items-center gap-2 shrink-0 text-[11px]">
                         ${r.heart.length ? `<span class="flex items-center gap-1" style="color:#be123c;">${avRow(r.heart)}<strong>❤️${r.heart.length}</strong></span>` : ""}
                         ${r.up.length ? `<span class="flex items-center gap-1" style="color:#047857;">${avRow(r.up)}<strong>👍${r.up.length}</strong></span>` : ""}
