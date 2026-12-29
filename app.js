@@ -1725,14 +1725,15 @@
           <div class="grid grid-cols-2 lg:grid-cols-3 gap-2">
             ${trip.ptRoutes.map(rt => {
               const on = (dec.routeIds || []).includes(rt.id);
+              const vetoed = (dec.routeVetoes || []).includes(rt.id);
               const bgStyle = rt.img
                 ? `background-image:url('${esc(rt.img)}');`
                 : `background:linear-gradient(135deg,#0f766e,#0d9488 45%,#d97706);`;
               return `
-                <div class="pt-route-card ${on ? "active" : ""}" style="display:flex;flex-direction:column;">
+                <div class="pt-route-card ${on ? "active" : ""} ${vetoed ? "vetoed" : ""}" style="display:flex;flex-direction:column;">
                   <div data-pt-preview="${rt.id}" class="pt-route-banner" style="${bgStyle};cursor:pointer;">
                     <div class="pt-route-scrim"></div>
-                    <span class="pt-dec-stamp" style="top:5px;right:5px;z-index:2;">✓</span>
+                    <span class="pt-dec-stamp" style="top:5px;right:5px;z-index:2;">${vetoed ? "✕" : "✓"}</span>
                     <div style="position:absolute;left:6px;right:6px;bottom:5px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:3px;">
                       ${dotStrip(rt.codes)}
                       ${rt.proposedBy && !["Plan Doc","Sheet Idea","Plan"].includes(rt.proposedBy) ? `<span class="text-[8px] font-bold px-1.5 py-0.5 rounded-full truncate max-w-[64px]" style="background:rgba(255,255,255,0.9);color:var(--text);">${esc(rt.proposedBy)}</span>` : ""}
@@ -1744,8 +1745,12 @@
                       <div class="text-[9px] sm:text-[10px] mt-0.5 line-clamp-1" style="color: var(--muted);">${esc(rt.sub || "")}</div>
                     </div>
                     <div class="flex items-center justify-between gap-1 pt-1 border-t" style="border-color: var(--border);">
-                      <button type="button" data-pt-preview="${rt.id}" class="text-[9px] sm:text-[10px] font-bold underline decoration-dotted" style="color: var(--primary);">Highlights</button>
-                      ${isAdult ? `<button type="button" data-pt-route="${rt.id}" class="${on ? "btn-primary" : "btn-soft"} px-2 py-0.5 text-[10px]">${on ? "✓" : "Vote"}</button>` : ""}
+                      <button type="button" data-pt-preview="${rt.id}" class="text-[9px] sm:text-[10px] font-bold underline decoration-dotted shrink-0" style="color: var(--primary);">Info</button>
+                      ${isAdult ? `
+                        <div class="flex items-center gap-1">
+                          <button type="button" data-pt-route-veto="${rt.id}" class="btn-veto-soft ${vetoed ? "active" : ""} px-1.5 py-0.5 text-[9px] sm:text-[10px]" title="Soft veto this route">${vetoed ? "✕" : "Veto"}</button>
+                          <button type="button" data-pt-route="${rt.id}" class="${on ? "btn-primary" : "btn-soft"} px-2 py-0.5 text-[9px] sm:text-[10px]">${on ? "✓" : "Vote"}</button>
+                        </div>` : ""}
                     </div>
                   </div>
                 </div>`;
@@ -2004,8 +2009,28 @@
       if (!isAdult) return;
       const d = ensureDec();
       if (!Array.isArray(d.routeIds)) d.routeIds = [];
+      if (!Array.isArray(d.routeVetoes)) d.routeVetoes = [];
       const id = b.dataset.ptRoute;
-      d.routeIds = d.routeIds.includes(id) ? d.routeIds.filter(x => x !== id) : [...d.routeIds, id];
+      if (d.routeIds.includes(id)) {
+        d.routeIds = d.routeIds.filter(x => x !== id);
+      } else {
+        d.routeIds.push(id);
+        d.routeVetoes = d.routeVetoes.filter(x => x !== id);
+      }
+      saveState(); renderPtR1();
+    }));
+    document.querySelectorAll("[data-pt-route-veto]").forEach(b => b.addEventListener("click", () => {
+      if (!isAdult) return;
+      const d = ensureDec();
+      if (!Array.isArray(d.routeIds)) d.routeIds = [];
+      if (!Array.isArray(d.routeVetoes)) d.routeVetoes = [];
+      const id = b.dataset.ptRouteVeto;
+      if (d.routeVetoes.includes(id)) {
+        d.routeVetoes = d.routeVetoes.filter(x => x !== id);
+      } else {
+        d.routeVetoes.push(id);
+        d.routeIds = d.routeIds.filter(x => x !== id);
+      }
       saveState(); renderPtR1();
     }));
     document.querySelectorAll("[data-pt-preview]").forEach(el => el.addEventListener("click", () => {
@@ -2518,10 +2543,11 @@
               ${funkleDec.birthdayText ? `<div><strong>Note:</strong> ${esc(funkleDec.birthdayText)}</div>` : ""}
             </div>` : ""}
           <div class="glass-sub p-3 space-y-1.5">
-            <div class="font-bold uppercase" style="color:var(--muted);">Route Votes</div>
+            <div class="font-bold uppercase" style="color:var(--muted);">Route Votes &amp; Vetoes</div>
             ${(trip.ptRoutes || []).map(rt => {
               const who = Object.entries(decs).filter(([, d]) => (d?.routeIds || []).includes(rt.id)).map(([uid]) => uid);
-              return `<div class="flex items-center justify-between gap-2"><span class="truncate">${esc(rt.name)}</span><span class="flex items-center gap-1.5 shrink-0">${avStack(who)}<strong>${who.length}</strong></span></div>`;
+              const vetoWho = Object.entries(decs).filter(([, d]) => (d?.routeVetoes || []).includes(rt.id)).map(([uid]) => uid);
+              return `<div class="flex items-center justify-between gap-2"><span class="truncate">${esc(rt.name)}</span><span class="flex items-center gap-2 shrink-0"><span class="flex items-center gap-1" style="color:var(--good);">${avStack(who)}<strong>+${who.length}</strong></span>${vetoWho.length ? `<span class="flex items-center gap-1" style="color:var(--bad);">${avStack(vetoWho)}<strong>-${vetoWho.length}</strong></span>` : ""}</span></div>`;
             }).join("")}
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">

@@ -1213,3 +1213,31 @@ html, body {
   transform: scale(1.25);
 }
 
+/* Subtle translucent red route veto button */
+.btn-veto-soft {
+  background: rgba(220, 38, 38, 0.08);
+  border: 1px solid rgba(220, 38, 38, 0.24);
+  color: #b91c1c;
+  border-radius: 999px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.btn-veto-soft:hover {
+  background: rgba(220, 38, 38, 0.14);
+}
+.btn-veto-soft.active {
+  background: rgba(220, 38, 38, 0.18);
+  border-color: rgba(220, 38, 38, 0.55);
+  color: #991b1b;
+}
+.pt-route-card.vetoed {
+  border-color: rgba(220, 38, 38, 0.42);
+}
+.pt-route-card.vetoed .pt-dec-stamp {
+  background: rgba(220, 38, 38, 0.85);
+  opacity: 1;
+  transform: scale(1);
+}
+
+
