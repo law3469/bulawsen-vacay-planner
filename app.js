@@ -2285,6 +2285,298 @@
     return name.replace(/[^a-zA-Z]/g, "").slice(0, 3).toUpperCase() || "STP";
   }
 
+  const PT_STOP_GUIDES = {
+    lisbon: {
+      title: "Lisbon",
+      vibe: "Hills, tiles & riverfront light",
+      photos: [
+        "assets/portugal/hl_lisbon.jpg",
+        "assets/portugal/stops/lisbon_2.jpg",
+        "assets/portugal/stops/lisbon_3.jpg"
+      ],
+      pages: [
+        { label: "Icons & Trams", items: ["Alfama Tram 28", "Belém Tower Stroll", "Santa Justa Lift", "Miradouro Sunset"] },
+        { label: "Ocean & Culture", items: ["Oceanário de Lisboa", "Tile Painting Class", "Carmo Convent Arches", "MAAT Roof Walk"] },
+        { label: "Parks & River", items: ["Tagus Sailboat Ride", "Jardim da Estrela", "Docas Waterfront", "Príncipe Real Garden"] },
+        { label: "Food & Sweets", items: ["Pastéis de Belém", "Time Out Market", "Bica Coffee Stop", "Fado Dinner Night"] }
+      ],
+      routeEntry: {
+        rt_iberia: { photo: 1, page: 0 },
+        rt_coast: { photo: 2, page: 2 },
+        rt_azores: { photo: 0, page: 1 },
+        rt_marrakech: { photo: 1, page: 3 },
+        rt_budapest: { photo: 2, page: 2 }
+      }
+    },
+    algarve: {
+      title: "Algarve",
+      vibe: "Golden sea cliffs & warm pools",
+      photos: [
+        "assets/portugal/hl_algarve.jpg",
+        "assets/portugal/stops/algarve_2.jpg",
+        "assets/portugal/stops/algarve_3.jpg"
+      ],
+      pages: [
+        { label: "Caves & Cliffs", items: ["Benagil Sea Cave", "Ponta da Piedade", "Kayak Rock Arches", "Seven Hanging Trail"] },
+        { label: "Beaches & Coves", items: ["Praia da Marinha", "Praia da Falésia", "Tide Pool Explore", "Morning Cove Swim"] },
+        { label: "Family Fun", items: ["Heated Villa Pool", "Dolphin Boat Cruise", "Castle Hill Picnic", "Mini Golf Evening"] },
+        { label: "Towns & Sunsets", items: ["Lagos Old Town", "Alvor Boardwalk", "Sunset Cliff View", "Seafood Cataplana"] }
+      ],
+      routeEntry: {
+        rt_iberia: { photo: 1, page: 0 },
+        rt_coast: { photo: 2, page: 1 },
+        rt_azores: { photo: 0, page: 2 },
+        rt_marrakech: { photo: 1, page: 0 },
+        rt_budapest: { photo: 2, page: 3 }
+      }
+    },
+    seville: {
+      title: "Seville",
+      vibe: "Orange trees & tiled courtyards",
+      photos: [
+        "assets/portugal/hl_seville.jpg",
+        "assets/portugal/stops/seville_2.jpg",
+        "assets/portugal/stops/seville_3.jpg"
+      ],
+      pages: [
+        { label: "Royal & Iconic", items: ["Plaza de España", "Real Alcázar Gardens", "Giralda Bell Tower", "Metropol Parasol"] },
+        { label: "Stroll & Play", items: ["Canal Rowboats", "Maria Luisa Park", "Triana Bridge Walk", "Horse Carriage Loop"] },
+        { label: "Tapas & Music", items: ["Churros & Chocolate", "Courtyard Tapas", "Flamenco Matinee", "Orange Tree Plaza"] }
+      ]
+    },
+    madrid: {
+      title: "Madrid",
+      vibe: "Grand plazas & leafy parks",
+      photos: [
+        "assets/portugal/hl_madrid.jpg",
+        "assets/portugal/stops/madrid_2.jpg",
+        "assets/portugal/stops/madrid_3.jpg"
+      ],
+      pages: [
+        { label: "Parks & Lakes", items: ["Retiro Boat Pond", "Crystal Palace Walk", "Botanical Gardens", "Casa de Campo"] },
+        { label: "Plazas & Art", items: ["Plaza Mayor", "Prado Museum Highlights", "Royal Palace Courtyard", "Temple of Debod"] },
+        { label: "Eats & Strolls", items: ["San Miguel Market", "Chocolatería San Ginés", "Gran Vía Lights", "Bookstore Quarter"] }
+      ]
+    },
+    sintra: {
+      title: "Sintra",
+      vibe: "Fairytale palaces & misty pines",
+      photos: [
+        "assets/portugal/hl_sintra.jpg",
+        "assets/portugal/stops/sintra_2.jpg",
+        "assets/portugal/stops/sintra_3.jpg"
+      ],
+      pages: [
+        { label: "Palaces & Wells", items: ["Pena Palace Colors", "Initiation Spiral Well", "Moorish Castle Walls", "Monserrate Gardens"] },
+        { label: "Woods & Coast", items: ["Cabo da Roca", "Pine Forest Trail", "Mossy Grotto Walk", "Vintage Sintra Tram"] },
+        { label: "Village Treats", items: ["Travesseiro Pastry", "Historic Village Square", "Ceramic Shop Browse", "Scenic Tuk-Tuk"] }
+      ]
+    },
+    riverfront: {
+      title: "Riverfront",
+      vibe: "Pastel quays & sunset bridges",
+      photos: [
+        "assets/portugal/hl_lisbon_finale.jpg",
+        "assets/portugal/stops/riverfront_2.jpg",
+        "assets/portugal/stops/riverfront_3.jpg"
+      ],
+      pages: [
+        { label: "Water & Bridges", items: ["Wooden Boat Cruise", "Iron Bridge Walk", "Riverside Promenade", "Golden Hour Pier"] },
+        { label: "Cafes & Views", items: ["Waterfront Pastel Café", "Twilight String Lights", "Street Music Plaza", "Tile Facade Photo"] }
+      ]
+    },
+    furnas: {
+      title: "Furnas",
+      vibe: "Steaming springs & lush ferns",
+      photos: [
+        "assets/portugal/hl_furnas.jpg",
+        "assets/portugal/stops/furnas_2.jpg",
+        "assets/portugal/stops/furnas_3.jpg"
+      ],
+      pages: [
+        { label: "Hot Springs", items: ["Terra Nostra Pool", "Poça da Dona Beija", "Steaming Fumaroles", "Stone Footbridge Walk"] },
+        { label: "Lake & Gardens", items: ["Furnas Lake Loop", "Cozido Volcano Feast", "Botanical Fern Path", "Warm Tea Tasting"] }
+      ]
+    },
+    saomiguel: {
+      title: "São Miguel",
+      vibe: "Twin crater lakes & blue hydrangeas",
+      photos: [
+        "assets/portugal/hl_azores_coast.jpg",
+        "assets/portugal/stops/saomiguel_2.jpg",
+        "assets/portugal/stops/saomiguel_3.jpg"
+      ],
+      pages: [
+        { label: "Lakes & Hills", items: ["Sete Cidades View", "Twin Lakes Bridge", "Lagoa do Fogo", "Hydrangea Lane Drive"] },
+        { label: "Ocean & Tea", items: ["Whale Watching Boat", "Gorreana Tea Terrace", "Cliffside Chapel", "Pineapple Greenhouse"] }
+      ]
+    },
+    marrakech: {
+      title: "Marrakech",
+      vibe: "Lantern souks & tranquil riads",
+      photos: [
+        "assets/portugal/hl_marrakech.jpg",
+        "assets/portugal/stops/marrakech_2.jpg",
+        "assets/portugal/stops/marrakech_3.jpg"
+      ],
+      pages: [
+        { label: "Medina & Souks", items: ["Lantern Souk Stroll", "Spice Basket Alley", "Koutoubia Gardens", "Rooftop Mint Tea"] },
+        { label: "Palaces & Tiles", items: ["Majorelle Garden", "Bahia Palace Tiles", "Riad Fountain Dip", "Mosaic Craft Class"] },
+        { label: "Relax & Dine", items: ["Heated Palm Pool", "Tagine Cooking Class", "Henna Art Stop", "Lantern Courtyard Dinner"] }
+      ]
+    },
+    agafay: {
+      title: "Agafay",
+      vibe: "Rocky dunes & starry skies",
+      photos: [
+        "assets/portugal/hl_agafay.jpg",
+        "assets/portugal/stops/agafay_2.jpg",
+        "assets/portugal/stops/agafay_3.jpg"
+      ],
+      pages: [
+        { label: "Desert Days", items: ["Sunset Camel Trek", "Atlas Ridge View", "Desert Oasis Pool", "Mint Tea Tent"] },
+        { label: "Starry Nights", items: ["Campfire Story Time", "Starlight Stargazing", "Lantern Feast Dinner", "Sunrise Dune Walk"] }
+      ]
+    },
+    danube: {
+      title: "Danube",
+      vibe: "Glowing bridges & river trams",
+      photos: [
+        "assets/portugal/hl_danube.jpg",
+        "assets/portugal/stops/danube_2.jpg",
+        "assets/portugal/stops/danube_3.jpg"
+      ],
+      pages: [
+        { label: "River Sights", items: ["Twilight Boat Cruise", "Parliament Glow View", "Chain Bridge Walk", "Riverside Tram 2"] },
+        { label: "Stroll & Play", items: ["Margaret Island Bike", "Musical Fountain", "Promenade Gelato", "Sunset Quay Bench"] }
+      ]
+    },
+    buda: {
+      title: "Buda",
+      vibe: "Fairytale turrets & warm baths",
+      photos: [
+        "assets/portugal/hl_buda_baths.jpg",
+        "assets/portugal/stops/buda_2.jpg",
+        "assets/portugal/stops/buda_3.jpg"
+      ],
+      pages: [
+        { label: "Castle Hill", items: ["Fisherman's Bastion", "Castle Hill Funicular", "Matthias Church Roof", "Sunrise Turret View"] },
+        { label: "Warm Waters", items: ["Széchenyi Outdoor Pool", "Steam Bath Soak", "Gellért Tile Hall", "Courtyard Poolside"] },
+        { label: "Treats & Parks", items: ["Chimney Cake Stop", "Ruszwurm Pastry", "Cobblestone Alley", "Hilltop Lookout"] }
+      ]
+    }
+  };
+
+  function resolvePtStopKey(rawTitle) {
+    const t = String(rawTitle || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    if (!t) return null;
+    if (t.includes("lisbon") || t.includes("belem") || t.includes("alfama")) return "lisbon";
+    if (t.includes("algarve") || t.includes("lagos") || t.includes("benagil") || t.includes("faro")) return "algarve";
+    if (t.includes("seville") || t.includes("sevilla")) return "seville";
+    if (t.includes("madrid") || t.includes("retiro")) return "madrid";
+    if (t.includes("sintra") || t.includes("cascais")) return "sintra";
+    if (t.includes("riverfront") || t.includes("porto") || t.includes("ribeira")) return "riverfront";
+    if (t.includes("furnas")) return "furnas";
+    if (t.includes("sao miguel") || t.includes("azores") || t.includes("sete cidades")) return "saomiguel";
+    if (t.includes("marrakech")) return "marrakech";
+    if (t.includes("agafay")) return "agafay";
+    if (t.includes("danube")) return "danube";
+    if (t.includes("buda")) return "buda";
+    return null;
+  }
+
+  function getPtStopEntry(stopKey, routeId) {
+    const guide = PT_STOP_GUIDES[stopKey];
+    if (!guide) return { photo: 0, page: 0 };
+    const mapped = (guide.routeEntry && guide.routeEntry[routeId]) || null;
+    return mapped || { photo: 0, page: 0 };
+  }
+
+  let ptStopState = { stopKey: null, routeId: null, photoIdx: 0, pageIdx: 0 };
+
+  function renderPtStopModal() {
+    const guide = PT_STOP_GUIDES[ptStopState.stopKey];
+    if (!guide) return;
+    const trip = getTrip();
+    const user = getUser();
+    if (!trip.ptR1Decisions) trip.ptR1Decisions = {};
+    const dec = trip.ptR1Decisions[user.id] || {};
+    const hearted = Array.isArray(dec.heartedActivities) ? dec.heartedActivities : [];
+
+    const totalPhotos = guide.photos.length;
+    const pIdx = ((ptStopState.photoIdx % totalPhotos) + totalPhotos) % totalPhotos;
+    ptStopState.photoIdx = pIdx;
+
+    const totalPages = guide.pages.length;
+    const pgIdx = ((ptStopState.pageIdx % totalPages) + totalPages) % totalPages;
+    ptStopState.pageIdx = pgIdx;
+    const page = guide.pages[pgIdx];
+
+    const banner = document.getElementById("ptStopBanner");
+    if (banner) banner.style.backgroundImage = `url('${guide.photos[pIdx]}')`;
+    const titleEl = document.getElementById("ptStopTitle");
+    if (titleEl) titleEl.textContent = guide.title;
+    const vibeEl = document.getElementById("ptStopVibe");
+    if (vibeEl) vibeEl.textContent = guide.vibe;
+
+    const dotsEl = document.getElementById("ptStopPhotoDots");
+    if (dotsEl) {
+      dotsEl.innerHTML = guide.photos.map((_, i) =>
+        `<button type="button" class="pt-photo-dot ${i === pIdx ? "active" : ""}" data-stop-photo="${i}" aria-label="Photo ${i + 1}"></button>`
+      ).join("");
+      dotsEl.querySelectorAll("[data-stop-photo]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          ptStopState.photoIdx = Number(btn.dataset.stopPhoto);
+          renderPtStopModal();
+        });
+      });
+    }
+
+    const pgLabel = document.getElementById("ptStopPageLabel");
+    if (pgLabel) pgLabel.textContent = page.label;
+    const cityHeartCount = hearted.filter(k => k.startsWith(ptStopState.stopKey + ":")).length;
+    const hcEl = document.getElementById("ptStopHeartCount");
+    if (hcEl) hcEl.textContent = cityHeartCount ? `♥ ${cityHeartCount} hearted` : "Tap to heart ideas";
+
+    const pgDots = document.getElementById("ptStopPageDots");
+    if (pgDots) pgDots.textContent = `${pgIdx + 1} / ${totalPages}`;
+
+    const matrix = document.getElementById("ptStopMatrix");
+    if (matrix) {
+      matrix.innerHTML = page.items.map(item => {
+        const key = `${ptStopState.stopKey}:${item}`;
+        const isHearted = hearted.includes(key);
+        return `
+          <button type="button" class="pt-stop-act-card ${isHearted ? "hearted" : ""}" data-stop-act="${esc(key)}">
+            <span>${esc(item)}</span>
+            <span class="pt-stop-heart" aria-hidden="true">${isHearted ? "♥" : "♡"}</span>
+          </button>`;
+      }).join("");
+      matrix.querySelectorAll("[data-stop-act]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.stopAct;
+          if (!trip.ptR1Decisions[user.id]) trip.ptR1Decisions[user.id] = { routeIds: [] };
+          const d = trip.ptR1Decisions[user.id];
+          if (!Array.isArray(d.heartedActivities)) d.heartedActivities = [];
+          d.heartedActivities = d.heartedActivities.includes(key)
+            ? d.heartedActivities.filter(x => x !== key)
+            : [...d.heartedActivities, key];
+          saveState();
+          renderPtStopModal();
+        });
+      });
+    }
+  }
+
+  function openPtStopModal(stopKey, routeId) {
+    if (!PT_STOP_GUIDES[stopKey]) return;
+    const entry = getPtStopEntry(stopKey, routeId);
+    ptStopState = { stopKey, routeId: routeId || null, photoIdx: entry.photo || 0, pageIdx: entry.page || 0 };
+    renderPtStopModal();
+    document.getElementById("ptRoutePreviewModal")?.classList.add("hidden");
+    document.getElementById("ptStopModal")?.classList.remove("hidden");
+  }
+
   function openPtRoutePreview(routeId) {
     const trip = getTrip();
     const user = getUser();
@@ -2314,16 +2606,37 @@
       : [["Overview", rt.sub || "Explore at a relaxed pace.", rt.img || ""]];
     const hlBox = document.getElementById("ptPrevHighlights");
     hlBox.className = "grid grid-cols-2 gap-2";
-    hlBox.innerHTML = hl.slice(0, 4).map(([title, desc, img], i) => `
-      <div class="rounded-xl overflow-hidden border bg-white/90 flex flex-col" style="border-color: var(--border);">
-        <div class="relative h-20 bg-cover bg-center" style="background-image:${img ? `url('${esc(img)}')` : "linear-gradient(135deg,#0f766e,#d97706)"};">
-          <span style="position:absolute;top:5px;left:5px;width:18px;height:18px;border-radius:999px;background:rgba(15,23,42,0.72);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;">${i + 1}</span>
-        </div>
-        <div class="px-2 py-1.5 leading-tight">
-          <div class="font-bold text-[11px] truncate">${esc(title)}</div>
-          <div class="text-[10px] truncate" style="color:var(--muted);">${esc(desc)}</div>
-        </div>
-      </div>`).join("");
+    hlBox.innerHTML = hl.slice(0, 4).map(([title, desc, img], i) => {
+      const stopKey = resolvePtStopKey(title);
+      const guide = stopKey ? PT_STOP_GUIDES[stopKey] : null;
+      const thumb = img || (guide ? guide.photos[getPtStopEntry(stopKey, rt.id).photo || 0] : "");
+      if (stopKey) {
+        return `
+          <button type="button" class="pt-hl-btn rounded-xl overflow-hidden border bg-white/90 flex flex-col text-left" style="border-color: var(--border);" data-open-stop="${esc(stopKey)}">
+            <div class="relative h-20 w-full bg-cover bg-center" style="background-image:${thumb ? `url('${esc(thumb)}')` : "linear-gradient(135deg,#0f766e,#d97706)"};">
+              <span style="position:absolute;top:5px;left:5px;width:18px;height:18px;border-radius:999px;background:rgba(15,23,42,0.72);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;">${i + 1}</span>
+              <span style="position:absolute;bottom:4px;right:5px;padding:1px 6px;border-radius:999px;background:rgba(15,23,42,0.62);color:#fff;font-size:9px;font-weight:700;">Explore →</span>
+            </div>
+            <div class="px-2 py-1.5 leading-tight w-full">
+              <div class="font-bold text-[11px] truncate">${esc(title)}</div>
+              <div class="text-[10px] truncate" style="color:var(--muted);">${esc(desc)}</div>
+            </div>
+          </button>`;
+      }
+      return `
+        <div class="rounded-xl overflow-hidden border bg-white/90 flex flex-col" style="border-color: var(--border);">
+          <div class="relative h-20 bg-cover bg-center" style="background-image:${thumb ? `url('${esc(thumb)}')` : "linear-gradient(135deg,#0f766e,#d97706)"};">
+            <span style="position:absolute;top:5px;left:5px;width:18px;height:18px;border-radius:999px;background:rgba(15,23,42,0.72);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;">${i + 1}</span>
+          </div>
+          <div class="px-2 py-1.5 leading-tight">
+            <div class="font-bold text-[11px] truncate">${esc(title)}</div>
+            <div class="text-[10px] truncate" style="color:var(--muted);">${esc(desc)}</div>
+          </div>
+        </div>`;
+    }).join("");
+    hlBox.querySelectorAll("[data-open-stop]").forEach(btn => {
+      btn.addEventListener("click", () => openPtStopModal(btn.dataset.openStop, rt.id));
+    });
 
     const voteBtn = document.getElementById("ptPrevVoteBtn");
     voteBtn.classList.toggle("hidden", !isAdult);
@@ -2828,6 +3141,29 @@
             <div class="glass-sub p-3 space-y-1.5"><div class="font-bold uppercase" style="color:var(--muted);">Lodging Must-Haves</div>${rowGroup("mustHaves", [["washer","Washer/dryer"],["heated_pool","Heated pool"],["baths","3–4+ baths"],["parks","Near parks"],["quiet","Quiet bedrooms"]], true)}</div>
             <div class="glass-sub p-3 space-y-1.5"><div class="font-bold uppercase" style="color:var(--muted);">Arrival Flexibility</div>${rowGroup("arrivalFlex", [["early","Mar 19 early"],["standard","Mar 20–Apr 3"],["late","Can stay later"]])}</div>
           </div>
+          ${(() => {
+            const heartMap = {};
+            Object.entries(decs).forEach(([uid, d]) => {
+              (d?.heartedActivities || []).forEach(key => {
+                if (!heartMap[key]) heartMap[key] = [];
+                if (!heartMap[key].includes(uid)) heartMap[key].push(uid);
+              });
+            });
+            const entries = Object.entries(heartMap).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+            if (!entries.length) return "";
+            return `
+              <div class="glass-sub p-3 space-y-1.5">
+                <div class="font-bold uppercase" style="color:#be123c;">♥ Hearted City Activities (for Round 2)</div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1">
+                  ${entries.map(([key, who]) => {
+                    const [sk, ...rest] = key.split(":");
+                    const cityLbl = (PT_STOP_GUIDES[sk] && PT_STOP_GUIDES[sk].title) || sk;
+                    const actLbl = rest.join(":");
+                    return `<div class="flex items-center justify-between gap-2"><span class="truncate"><strong>${esc(cityLbl)}:</strong> ${esc(actLbl)}</span><span class="flex items-center gap-1.5 shrink-0">${avStack(who)}<strong style="color:#be123c;">♥ ${who.length}</strong></span></div>`;
+                  }).join("")}
+                </div>
+              </div>`;
+          })()}
           ${(trip.ptR1ExpIdeas || []).length ? `<div class="glass-sub p-3 space-y-1"><div class="font-bold uppercase" style="color:var(--muted);">Family Experience Wishes</div>${trip.ptR1ExpIdeas.map(w => `<div><strong>${esc(w.by)}:</strong> ${esc(w.text)}</div>`).join("")}</div>` : ""}
           ${notes ? `<div class="glass-sub p-3 space-y-1"><div class="font-bold uppercase" style="color:var(--muted);">Adult Notes</div>${notes}</div>` : ""}
         </div>`;
@@ -3395,6 +3731,25 @@
   document.getElementById("closeCalSummaryModal").addEventListener("click", () => document.getElementById("calSummaryModal").classList.add("hidden"));
   const closePtPrev = document.getElementById("closePtPreviewModal");
   if (closePtPrev) closePtPrev.addEventListener("click", () => document.getElementById("ptRoutePreviewModal").classList.add("hidden"));
+  const ptStopModalEl = document.getElementById("ptStopModal");
+  const closePtStop = document.getElementById("closePtStopModal");
+  if (closePtStop) closePtStop.addEventListener("click", () => ptStopModalEl?.classList.add("hidden"));
+  const backPtStop = document.getElementById("ptStopBackBtn");
+  if (backPtStop) backPtStop.addEventListener("click", () => {
+    ptStopModalEl?.classList.add("hidden");
+    if (ptStopState.routeId) openPtRoutePreview(ptStopState.routeId);
+  });
+  if (ptStopModalEl) ptStopModalEl.addEventListener("click", (e) => {
+    if (e.target === ptStopModalEl) ptStopModalEl.classList.add("hidden");
+  });
+  const ptPhotoPrev = document.getElementById("ptStopPhotoPrev");
+  if (ptPhotoPrev) ptPhotoPrev.addEventListener("click", () => { ptStopState.photoIdx -= 1; renderPtStopModal(); });
+  const ptPhotoNext = document.getElementById("ptStopPhotoNext");
+  if (ptPhotoNext) ptPhotoNext.addEventListener("click", () => { ptStopState.photoIdx += 1; renderPtStopModal(); });
+  const ptPagePrev = document.getElementById("ptStopPagePrev");
+  if (ptPagePrev) ptPagePrev.addEventListener("click", () => { ptStopState.pageIdx -= 1; renderPtStopModal(); });
+  const ptPageNext = document.getElementById("ptStopPageNext");
+  if (ptPageNext) ptPageNext.addEventListener("click", () => { ptStopState.pageIdx += 1; renderPtStopModal(); });
   const closePtBld = document.getElementById("closePtBuilderModal");
   if (closePtBld) closePtBld.addEventListener("click", () => document.getElementById("ptRouteBuilderModal").classList.add("hidden"));
   const cancelPtBld = document.getElementById("cancelPtBuilderBtn");

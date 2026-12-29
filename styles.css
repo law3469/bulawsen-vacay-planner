@@ -1455,3 +1455,87 @@ html, body {
     padding: 0.65rem 0.5rem;
   }
 }
+
+/* City Stop Drill-Down Modal (3-photo banner + 2x2 activity matrix) */
+.pt-photo-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  color: #1e293b;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.pt-photo-nav:hover {
+  background: rgba(255, 255, 255, 0.96);
+  transform: translateY(-50%) scale(1.06);
+}
+.pt-photo-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.5);
+  transition: all 0.2s ease;
+}
+.pt-photo-dot.active {
+  width: 14px;
+  background: #ffffff;
+}
+.pt-hl-btn {
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.pt-hl-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--primary) !important;
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.14);
+}
+.pt-stop-act-card {
+  position: relative;
+  min-height: 76px;
+  padding: 0.7rem 0.65rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: rgba(255, 255, 255, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.pt-stop-act-card:hover {
+  transform: translateY(-1px);
+  border-color: rgba(190, 18, 60, 0.35);
+}
+.pt-stop-act-card.hearted {
+  background: rgba(255, 241, 242, 0.94);
+  border-color: rgba(225, 29, 72, 0.5);
+  color: #9f1239;
+}
+.pt-stop-heart {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  font-size: 13px;
+  line-height: 1;
+  opacity: 0.35;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.pt-stop-act-card.hearted .pt-stop-heart {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
