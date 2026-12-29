@@ -342,6 +342,7 @@
     pickerHouseholdId: state.households[0].id,
     calMonth: 5,
     calBrush: "green",
+    calQuickPaint: false,
     calMode: "single",       // "single" | "range"
     calRangeStart: null,
     lastCalNote: "",
@@ -962,6 +963,97 @@
   }
 
   // ===================== ROUND 1 (STEPPER + ICON TILES + RANGE CALENDAR) =====================
+  // ===================== SHARED TAP-A-DAY CALENDAR EDITOR =====================
+  function formatCalDateLabel(key) {
+    const dt = new Date(key + "T12:00:00");
+    return dt.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+  }
+
+  function formatCalShort(key) {
+    const dt = new Date(key + "T12:00:00");
+    return dt.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  }
+
+  function groupCalNotePills(calData) {
+    const keys = Object.keys(calData || {}).sort();
+    const groups = [];
+    for (const k of keys) {
+      const info = calData[k];
+      if (!info) continue;
+      const status = info.status === "green" ? "green" : "red";
+      const note = (info.note || "").trim();
+      const prev = groups[groups.length - 1];
+      if (prev && prev.status === status && prev.note === note) {
+        const prevDt = new Date(prev.endKey + "T12:00:00");
+        const curDt = new Date(k + "T12:00:00");
+        if (Math.round((curDt - prevDt) / 86400000) === 1) {
+          prev.endKey = k;
+          prev.label = `${formatCalShort(prev.startKey)}–${curDt.getDate()}`;
+          continue;
+        }
+      }
+      groups.push({ startKey: k, endKey: k, status, note, label: formatCalShort(k) });
+    }
+    return groups;
+  }
+
+  function openCalDayEditor(trip, hhId, key, onDone) {
+    const modal = document.getElementById("calDayModal");
+    if (!modal) return;
+    if (!trip.r1Availability[hhId]) trip.r1Availability[hhId] = {};
+    const existing = trip.r1Availability[hhId][key];
+    let selectedStatus = existing ? existing.status : (session.calBrush === "red" ? "red" : "green");
+
+    document.getElementById("calDayModalTitle").textContent = formatCalDateLabel(key);
+    const anc = document.getElementById("calDayModalAnchor");
+    if (anc) anc.classList.toggle("hidden", !(trip.template === "anchored4" && key === "2027-03-25"));
+
+    const noteInp = document.getElementById("calDayNoteInput");
+    const endInp = document.getElementById("calDayEndInput");
+    noteInp.value = existing?.note || "";
+    endInp.value = "";
+    endInp.min = key;
+
+    const syncBtns = () => {
+      modal.querySelectorAll("[data-cd-status]").forEach(btn => {
+        const st = btn.dataset.cdStatus;
+        btn.className = st === selectedStatus
+          ? (st === "green" ? "active-pos" : st === "red" ? "active-neg" : "active-zero")
+          : "";
+      });
+    };
+    syncBtns();
+
+    modal.querySelectorAll("[data-cd-status]").forEach(btn => {
+      btn.onclick = () => { selectedStatus = btn.dataset.cdStatus; syncBtns(); };
+    });
+    modal.querySelectorAll("[data-cd-chip]").forEach(chip => {
+      chip.onclick = () => { noteInp.value = chip.dataset.cdChip; noteInp.focus(); };
+    });
+
+    const close = () => modal.classList.add("hidden");
+    document.getElementById("closeCalDayModal").onclick = close;
+    document.getElementById("cancelCalDayBtn").onclick = close;
+    document.getElementById("saveCalDayBtn").onclick = () => {
+      const note = noteInp.value.trim();
+      const endKey = endInp.value && endInp.value >= key ? endInp.value : key;
+      const cur = new Date(key + "T12:00:00");
+      const end = new Date(endKey + "T12:00:00");
+      while (cur <= end) {
+        const dk = cur.toISOString().slice(0, 10);
+        if (selectedStatus === "clear") delete trip.r1Availability[hhId][dk];
+        else trip.r1Availability[hhId][dk] = { status: selectedStatus, note };
+        cur.setDate(cur.getDate() + 1);
+      }
+      saveState();
+      close();
+      if (onDone) onDone();
+    };
+
+    modal.classList.remove("hidden");
+    setTimeout(() => noteInp.focus(), 60);
+  }
+
   function renderR1() {
     const trip = getTrip();
     const user = getUser();
@@ -1182,71 +1274,62 @@
         const d = i + 1;
         const key = `2027-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
         const info = calData[key];
-        const isStart = session.calMode === "range" && session.calRangeStart === key;
-        const cls = `${info ? (info.status === "green" ? "good" : "bad") : ""} ${isStart ? "range-start" : ""}`;
+        const cls = info ? (info.status === "green" ? "good" : "bad") : "";
         return `
-          <button type="button" data-cal-day="${key}" class="cal-cell ${cls}">
-            <div class="w-full flex items-center justify-between text-[11px] font-bold leading-none">
-              <span>${d}</span>
-              <span class="text-[9px]">${info ? (info.status === "green" ? "🟢" : "🔴") : ""}</span>
-            </div>
-            ${info && info.note ? `<span class="text-[8.5px] leading-tight line-clamp-1 w-full opacity-90">${esc(info.note)}</span>` : ""}
+          <button type="button" data-cal-day="${key}" class="cal-cell ${cls}" title="${esc(info?.note || "")}">
+            <span class="cal-day-num">${d}</span>
+            ${info && info.note ? `<span class="cal-note-dot"></span><span class="cal-note-label">${esc(info.note)}</span>` : ""}
           </button>`;
       }).join("");
 
-      const grouped = {};
-      Object.entries(calData).forEach(([dt, info]) => {
-        const gk = `${info.status}||${info.note || "(no note)"}`;
-        if (!grouped[gk]) grouped[gk] = { status: info.status, note: info.note || "(no note)", count: 0 };
-        grouped[gk].count++;
-      });
-      const summaryItems = Object.values(grouped);
+      const pillItems = groupCalNotePills(calData);
 
       stepHtml = `
-        <div class="glass-panel pt-mobile-card p-3 sm:p-4 flex flex-col gap-2.5 overflow-y-auto">
+        <div class="glass-panel pt-mobile-card p-3 sm:p-4 flex flex-col gap-2 overflow-y-auto">
           <div class="cal-desktop-split grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_270px] gap-3 items-start">
             <div class="flex flex-col gap-2 min-w-0">
-              <!-- Single compact toolbar row -->
-              <div class="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
+              <!-- Ultra-slim single-row month & Quick Paint toolbar -->
+              <div class="flex items-center justify-between gap-1.5 shrink-0">
                 <div class="flex items-center gap-1">
                   <button type="button" id="calPrevBtn" class="btn-soft px-2.5 py-1 text-xs" ${mIdx <= 0 ? "disabled style='opacity:0.4'" : ""}>←</button>
-                  <span class="font-head text-sm sm:text-base font-bold min-w-[96px] text-center">${MONTHS[m].slice(0, 3)} 2027</span>
+                  <span class="font-head text-sm sm:text-base font-bold min-w-[92px] text-center">${MONTHS[m].slice(0, 3)} 2027</span>
                   <button type="button" id="calNextBtn" class="btn-soft px-2.5 py-1 text-xs" ${mIdx >= allowedMonths.length - 1 ? "disabled style='opacity:0.4'" : ""}>→</button>
                 </div>
-                <div class="flex items-center gap-1.5">
-                  <div class="seg-vote" style="min-width:106px;">
-                    <button type="button" data-cal-mode="single" class="${session.calMode === "single" ? "active-zero" : ""}" style="padding:0.28rem 0.35rem;font-size:0.68rem;">1 Day</button>
-                    <button type="button" data-cal-mode="range" class="${session.calMode === "range" ? "active-pos" : ""}" style="padding:0.28rem 0.35rem;font-size:0.68rem;">Range</button>
-                  </div>
-                  <div class="seg-vote" style="min-width:128px;">
-                    <button type="button" data-brush="green" class="${session.calBrush === "green" ? "active-pos" : ""}" style="padding:0.28rem 0.3rem;font-size:0.68rem;">Good</button>
-                    <button type="button" data-brush="red" class="${session.calBrush === "red" ? "active-neg" : ""}" style="padding:0.28rem 0.3rem;font-size:0.68rem;">Bad</button>
-                    <button type="button" data-brush="clear" class="${session.calBrush === "clear" ? "active-zero" : ""}" style="padding:0.28rem 0.3rem;font-size:0.68rem;">Clr</button>
-                  </div>
-                </div>
+                <button type="button" id="calQuickPaintToggle" class="chip py-1 px-2.5 text-[10px] font-bold shrink-0 ${session.calQuickPaint ? "active" : ""}">
+                  ${session.calQuickPaint ? "✓ Paint On" : "Quick Paint"}
+                </button>
               </div>
 
-              <!-- Slim 1-line note bar -->
-              <div class="flex items-center gap-1.5 shrink-0">
-                <input id="r1CalNoteInput" type="text" class="field-input py-1 px-2.5 text-xs flex-1" placeholder="${session.calMode === "range" && session.calRangeStart ? `Range start ${session.calRangeStart} → tap end date` : "Optional note (e.g., gymnastics, work trip)"}" value="${esc(session.lastCalNote || "")}" />
-                <button type="button" id="openCalSummaryBtn" class="btn-soft px-2.5 py-1 text-[11px] shrink-0 lg:hidden">Summary (${summaryItems.length})</button>
-              </div>
+              ${session.calQuickPaint ? `
+                <div class="seg-vote shrink-0">
+                  <button type="button" data-brush="green" class="${session.calBrush === "green" ? "active-pos" : ""}" style="padding:0.26rem 0.3rem;font-size:0.68rem;">Good</button>
+                  <button type="button" data-brush="red" class="${session.calBrush === "red" ? "active-neg" : ""}" style="padding:0.26rem 0.3rem;font-size:0.68rem;">Conflict</button>
+                  <button type="button" data-brush="clear" class="${session.calBrush === "clear" ? "active-zero" : ""}" style="padding:0.26rem 0.3rem;font-size:0.68rem;">Clear</button>
+                </div>` : `
+                <div class="text-[10px] font-medium shrink-0" style="color: var(--muted);">Tap any day to mark Good/Conflict, add a note, or set a range.</div>`}
 
-              <!-- Fluid weekday header + calendar grid -->
+              <!-- Centered weekday header + calendar grid -->
               <div class="cal-grid-dow">
                 ${DOW_LABELS.map(d => `<div class="text-center text-[10px] font-bold" style="color: var(--muted);">${d}</div>`).join("")}
               </div>
               <div class="cal-grid-wrap">
                 ${blanks}${daysHtml}
               </div>
+
+              <!-- Mobile-only single-row scrollable editable notes strip (zero vertical scroll) -->
+              <div class="cal-notes-strip no-scrollbar lg:hidden pt-0.5">
+                ${pillItems.length === 0
+                  ? `<span class="text-[10px] italic" style="color: var(--muted);">No dates marked yet — tap a day above.</span>`
+                  : pillItems.map(p => `<button type="button" data-cal-edit-pill="${p.startKey}" class="cal-note-pill ${p.status}">${p.status === "green" ? "●" : "●"} ${esc(p.label)}${p.note ? ` · ${esc(p.note)}` : ""}</button>`).join("")}
+              </div>
             </div>
 
-            <!-- Desktop-only live summary sidebar -->
+            <!-- Desktop-only live editable notes sidebar -->
             <aside class="hidden lg:flex flex-col gap-2 glass-sub p-3 text-xs">
-              <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Marked Notes · ${esc(h.name)}</div>
-              ${summaryItems.length === 0
-                ? `<div class="italic text-[11px]" style="color: var(--muted);">No dates marked yet. Pick Good or Bad, add an optional note, and tap days on the calendar.</div>`
-                : `<div class="space-y-1.5 max-h-[340px] overflow-y-auto pr-0.5">${summaryItems.map(g => `<div class="px-2.5 py-1.5 rounded-lg font-semibold flex justify-between gap-2 text-[11px]" style="background:${g.status === "green" ? "var(--good-soft)" : "var(--bad-soft)"}; color:${g.status === "green" ? "var(--good)" : "var(--bad)"};"><span class="truncate">${g.status === "green" ? "🟢" : "🔴"} ${esc(g.note)}</span><span class="shrink-0">${g.count}d</span></div>`).join("")}</div>`}
+              <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Marked Dates · ${esc(h.name)}</div>
+              ${pillItems.length === 0
+                ? `<div class="italic text-[11px]" style="color: var(--muted);">No dates marked yet. Click any day to add a status, note, or range.</div>`
+                : `<div class="flex flex-col gap-1.5 max-h-[340px] overflow-y-auto pr-0.5">${pillItems.map(p => `<button type="button" data-cal-edit-pill="${p.startKey}" class="cal-note-pill ${p.status} w-full justify-between" style="border-radius:10px;padding:0.38rem 0.6rem;"><span class="truncate">● ${esc(p.note || (p.status === "green" ? "Good" : "Conflict"))}</span><span class="shrink-0 opacity-80">${esc(p.label)}</span></button>`).join("")}</div>`}
             </aside>
           </div>
 
@@ -1444,36 +1527,22 @@
       const am = getAllowedMonths(trip); const i = am.indexOf(session.calMonth);
       if (i >= 0 && i < am.length - 1) { session.calMonth = am[i + 1]; renderR1(); }
     });
+    const qpt = document.getElementById("calQuickPaintToggle");
+    if (qpt) qpt.addEventListener("click", () => { session.calQuickPaint = !session.calQuickPaint; renderR1(); });
     document.querySelectorAll("[data-brush]").forEach(b => b.addEventListener("click", () => { session.calBrush = b.dataset.brush; renderR1(); }));
-    document.querySelectorAll("[data-cal-mode]").forEach(b => b.addEventListener("click", () => { session.calMode = b.dataset.calMode; session.calRangeStart = null; renderR1(); }));
-    const noteInp = document.getElementById("r1CalNoteInput");
-    if (noteInp) noteInp.addEventListener("input", () => { session.lastCalNote = noteInp.value; });
-
+    document.querySelectorAll("[data-cal-edit-pill]").forEach(b => b.addEventListener("click", () => {
+      openCalDayEditor(trip, h.id, b.dataset.calEditPill, renderR1);
+    }));
     document.querySelectorAll("[data-cal-day]").forEach(b => b.addEventListener("click", () => {
       const key = b.dataset.calDay;
-      if (!trip.r1Availability[h.id]) trip.r1Availability[h.id] = {};
-      if (session.calMode === "range") {
-        if (!session.calRangeStart) {
-          session.calRangeStart = key;
-          renderR1();
-          return;
-        }
-        const [a, z] = [session.calRangeStart, key].sort();
-        const cur = new Date(a + "T12:00:00");
-        const end = new Date(z + "T12:00:00");
-        while (cur <= end) {
-          const dk = cur.toISOString().slice(0, 10);
-          if (session.calBrush === "clear") delete trip.r1Availability[h.id][dk];
-          else trip.r1Availability[h.id][dk] = { status: session.calBrush, note: session.lastCalNote || "" };
-          cur.setDate(cur.getDate() + 1);
-        }
-        session.calRangeStart = null;
-        saveState(); toast(`Range updated (${a.slice(5)} → ${z.slice(5)})`); renderR1();
+      if (session.calQuickPaint) {
+        if (!trip.r1Availability[h.id]) trip.r1Availability[h.id] = {};
+        if (session.calBrush === "clear") delete trip.r1Availability[h.id][key];
+        else trip.r1Availability[h.id][key] = { status: session.calBrush, note: (trip.r1Availability[h.id][key]?.note) || "" };
+        saveState(); renderR1();
         return;
       }
-      if (session.calBrush === "clear") delete trip.r1Availability[h.id][key];
-      else trip.r1Availability[h.id][key] = { status: session.calBrush, note: session.lastCalNote || "" };
-      saveState(); renderR1();
+      openCalDayEditor(trip, h.id, key, renderR1);
     }));
   }
 
@@ -1987,14 +2056,15 @@
         const d = i + 1;
         const key = `2027-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
         const info = calData[key];
-        const cls = info ? (info.status === "green" ? "cal-green" : "cal-red") : "";
+        const cls = info ? (info.status === "green" ? "good" : "bad") : "";
         const isAnchor = key === "2027-03-25";
         return `<button type="button" data-pt-cal-day="${key}" class="cal-cell ${cls}" style="${isAnchor ? "outline:2px solid var(--accent);" : ""}" title="${esc(info?.note || (isAnchor ? "AIMA Biometrics & Funkle's 29th!" : ""))}">
-          <div class="w-full flex justify-between items-start"><span class="font-bold text-[11px] leading-none">${d}</span>${info ? `<span class="text-[8px]">${info.status === "green" ? "🟢" : "🔴"}</span>` : (isAnchor ? `<span class="text-[8px]">★</span>` : "")}</div>
-          ${info?.note ? `<span class="text-[8px] leading-tight line-clamp-1">${esc(info.note)}</span>` : ""}
+          ${isAnchor ? `<span class="cal-anchor-star">★</span>` : ""}
+          <span class="cal-day-num">${d}</span>
+          ${info && info.note ? `<span class="cal-note-dot"></span><span class="cal-note-label">${esc(info.note)}</span>` : ""}
         </button>`;
       }).join("");
-      const ptMarked = Object.entries(calData).sort(([a],[b]) => a.localeCompare(b));
+      const ptPills = groupCalNotePills(calData);
       bodyHtml = `
         <div class="panel-scroll flex flex-col gap-2 text-xs">
           <div class="cal-desktop-split grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_270px] gap-3 items-start">
@@ -2007,27 +2077,38 @@
                   ).join("")}
                 </div>
               </div>
-              <div class="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
+              <div class="flex items-center justify-between gap-1.5 shrink-0">
                 <div class="flex items-center gap-1">
                   <button type="button" id="ptCalPrev" class="btn-soft px-2.5 py-1 text-xs" ${mIdx <= 0 ? "disabled style='opacity:0.4'" : ""}>←</button>
                   <span class="font-head text-sm font-bold min-w-[92px] text-center">${MONTHS[m].slice(0, 3)} 2027</span>
                   <button type="button" id="ptCalNext" class="btn-soft px-2.5 py-1 text-xs" ${mIdx >= allowedMonths.length - 1 ? "disabled style='opacity:0.4'" : ""}>→</button>
                 </div>
-                <div class="text-[10px] font-semibold" style="color: var(--muted);">★ Thu Mar 25 anchor</div>
+                <div class="flex items-center gap-1.5">
+                  <span class="hidden sm:inline text-[10px] font-semibold" style="color: var(--muted);">★ Mar 25</span>
+                  <button type="button" id="ptCalQuickPaintToggle" class="chip py-1 px-2.5 text-[10px] font-bold shrink-0 ${session.calQuickPaint ? "active" : ""}">
+                    ${session.calQuickPaint ? "✓ Paint On" : "Quick Paint"}
+                  </button>
+                </div>
               </div>
-              <div class="flex gap-1.5 items-center shrink-0">
-                <div class="seg-vote" style="min-width:120px;">
+              ${session.calQuickPaint ? `
+                <div class="seg-vote shrink-0">
                   <button type="button" data-brush="green" class="${session.calBrush === "green" ? "active-pos" : ""}" style="padding:0.25rem 0.3rem;font-size:0.68rem;">Good</button>
                   <button type="button" data-brush="red" class="${session.calBrush === "red" ? "active-neg" : ""}" style="padding:0.25rem 0.3rem;font-size:0.68rem;">Conflict</button>
                   <button type="button" data-brush="clear" class="${session.calBrush === "clear" ? "active-zero" : ""}" style="padding:0.25rem 0.3rem;font-size:0.68rem;">Clear</button>
-                </div>
-                <input id="ptCalNoteInput" type="text" class="field-input py-1 text-xs flex-1" value="${esc(session.lastCalNote)}" placeholder="e.g. Arriving 1 day early..." />
-              </div>
+                </div>` : `
+                <div class="text-[10px] font-medium shrink-0" style="color: var(--muted);">Tap any day to mark Good/Conflict, add a note, or set a range.</div>`}
               <div class="cal-grid-dow">${DOW_LABELS.map(d => `<div class="text-center text-[10px] font-bold" style="color:var(--muted);">${d}</div>`).join("")}</div>
               <div class="cal-grid-wrap">${blanks}${daysHtml}</div>
+
+              <!-- Mobile-only single-row scrollable editable notes strip -->
+              <div class="cal-notes-strip no-scrollbar lg:hidden pt-0.5">
+                ${ptPills.length === 0
+                  ? `<span class="text-[10px] italic" style="color: var(--muted);">No dates marked yet — tap a day above.</span>`
+                  : ptPills.map(p => `<button type="button" data-pt-cal-edit-pill="${p.startKey}" class="cal-note-pill ${p.status}">● ${esc(p.label)}${p.note ? ` · ${esc(p.note)}` : ""}</button>`).join("")}
+              </div>
             </div>
 
-            <!-- Desktop-only Arrival & Notes sidebar -->
+            <!-- Desktop-only Arrival & Editable Notes sidebar -->
             <aside class="hidden lg:flex flex-col gap-3 glass-sub p-3 text-xs">
               <div class="space-y-1.5">
                 <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Arrival Window</div>
@@ -2043,9 +2124,9 @@
               </div>
               <div class="space-y-1.5 pt-2 border-t" style="border-color: var(--border);">
                 <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Marked Dates · ${esc(h.name)}</div>
-                ${ptMarked.length === 0
+                ${ptPills.length === 0
                   ? `<div class="italic text-[11px]" style="color: var(--muted);">No dates marked yet.</div>`
-                  : `<div class="space-y-1 max-h-[210px] overflow-y-auto pr-0.5">${ptMarked.map(([dk, info]) => `<div class="px-2 py-1 rounded-lg text-[10px] font-semibold flex justify-between gap-2" style="background:${info.status === "green" ? "var(--good-soft)" : "var(--bad-soft)"}; color:${info.status === "green" ? "var(--good)" : "var(--bad)"};"><span class="truncate">${info.status === "green" ? "🟢" : "🔴"} ${esc(info.note || dk)}</span><span class="shrink-0 opacity-80">${dk.slice(5)}</span></div>`).join("")}</div>`}
+                  : `<div class="flex flex-col gap-1.5 max-h-[210px] overflow-y-auto pr-0.5">${ptPills.map(p => `<button type="button" data-pt-cal-edit-pill="${p.startKey}" class="cal-note-pill ${p.status} w-full justify-between" style="border-radius:10px;padding:0.35rem 0.55rem;"><span class="truncate">● ${esc(p.note || (p.status === "green" ? "Good" : "Conflict"))}</span><span class="shrink-0 opacity-80">${esc(p.label)}</span></button>`).join("")}</div>`}
               </div>
             </aside>
           </div>
@@ -2172,15 +2253,22 @@
     const cp = document.getElementById("ptCalPrev"), cn = document.getElementById("ptCalNext");
     if (cp) cp.addEventListener("click", () => { const am = getAllowedMonths(trip); const i = am.indexOf(session.calMonth); if (i > 0) { session.calMonth = am[i - 1]; renderPtR1(); } });
     if (cn) cn.addEventListener("click", () => { const am = getAllowedMonths(trip); const i = am.indexOf(session.calMonth); if (i >= 0 && i < am.length - 1) { session.calMonth = am[i + 1]; renderPtR1(); } });
+    const pqpt = document.getElementById("ptCalQuickPaintToggle");
+    if (pqpt) pqpt.addEventListener("click", () => { session.calQuickPaint = !session.calQuickPaint; renderPtR1(); });
     document.querySelectorAll("[data-brush]").forEach(b => b.addEventListener("click", () => { session.calBrush = b.dataset.brush; renderPtR1(); }));
-    const ptNote = document.getElementById("ptCalNoteInput");
-    if (ptNote) ptNote.addEventListener("input", () => { session.lastCalNote = ptNote.value; });
+    document.querySelectorAll("[data-pt-cal-edit-pill]").forEach(b => b.addEventListener("click", () => {
+      openCalDayEditor(trip, h.id, b.dataset.ptCalEditPill, renderPtR1);
+    }));
     document.querySelectorAll("[data-pt-cal-day]").forEach(b => b.addEventListener("click", () => {
       const key = b.dataset.ptCalDay;
-      if (!trip.r1Availability[h.id]) trip.r1Availability[h.id] = {};
-      if (session.calBrush === "clear") delete trip.r1Availability[h.id][key];
-      else trip.r1Availability[h.id][key] = { status: session.calBrush, note: session.lastCalNote.trim() };
-      saveState(); renderPtR1();
+      if (session.calQuickPaint) {
+        if (!trip.r1Availability[h.id]) trip.r1Availability[h.id] = {};
+        if (session.calBrush === "clear") delete trip.r1Availability[h.id][key];
+        else trip.r1Availability[h.id][key] = { status: session.calBrush, note: (trip.r1Availability[h.id][key]?.note) || "" };
+        saveState(); renderPtR1();
+        return;
+      }
+      openCalDayEditor(trip, h.id, key, renderPtR1);
     }));
   }
 
