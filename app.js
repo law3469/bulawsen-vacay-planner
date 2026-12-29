@@ -1815,32 +1815,26 @@
                 : `background:linear-gradient(135deg,#0f766e,#0d9488 45%,#d97706);`;
               return `
                 <div class="pt-route-card ${on ? "active" : ""} ${vetoed ? "vetoed" : ""}" style="display:flex;flex-direction:column;">
-                  <div data-pt-preview="${rt.id}" class="pt-route-banner" style="${bgStyle};cursor:pointer;">
+                  <div data-pt-preview="${rt.id}" class="pt-route-banner" style="${bgStyle};cursor:pointer;" title="${esc(rt.name)}">
                     <div class="pt-route-scrim"></div>
                     <span class="pt-dec-stamp" style="top:5px;right:5px;z-index:2;">${vetoed ? "✕" : "✓"}</span>
-                    <div style="position:absolute;left:6px;right:6px;bottom:5px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:3px;">
+                    <div style="position:absolute;left:6px;right:6px;bottom:6px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:3px;">
                       ${dotStrip(rt.codes)}
                       ${rt.proposedBy && !["Plan Doc","Sheet Idea","Plan"].includes(rt.proposedBy) ? `<span class="text-[8px] font-bold px-1.5 py-0.5 rounded-full truncate max-w-[64px]" style="background:rgba(255,255,255,0.9);color:var(--text);">${esc(rt.proposedBy)}</span>` : ""}
                     </div>
                   </div>
-                  <div class="p-2 flex-1 flex flex-col justify-between gap-1.5">
-                    <div data-pt-preview="${rt.id}" style="cursor:pointer;">
-                      <div class="font-bold text-[11px] sm:text-xs leading-tight">${esc(rt.name)}</div>
-                      <div class="text-[9px] sm:text-[10px] mt-0.5 line-clamp-1" style="color: var(--muted);">${esc(rt.sub || "")}</div>
-                    </div>
-                    <div class="flex items-center justify-between gap-1 pt-1 border-t" style="border-color: var(--border);">
-                      <button type="button" data-pt-preview="${rt.id}" class="text-[9px] sm:text-[10px] font-bold underline decoration-dotted shrink-0" style="color: var(--primary);">Info</button>
-                      ${isAdult ? `
-                        <div class="flex items-center gap-1">
-                          <button type="button" data-pt-route-veto="${rt.id}" class="btn-veto-soft ${vetoed ? "active" : ""} px-1.5 py-0.5 text-[9px] sm:text-[10px]" title="Soft veto this route">${vetoed ? "✕" : "Veto"}</button>
-                          <button type="button" data-pt-route="${rt.id}" class="${on ? "btn-primary" : "btn-soft"} px-2 py-0.5 text-[9px] sm:text-[10px]">${on ? "✓" : "Vote"}</button>
-                        </div>` : ""}
-                    </div>
+                  <div class="px-2 py-1.5 flex items-center justify-between gap-1">
+                    <button type="button" data-pt-preview="${rt.id}" class="text-[10px] sm:text-[11px] font-bold underline decoration-dotted shrink-0" style="color: var(--primary);">Info</button>
+                    ${isAdult ? `
+                      <div class="flex items-center gap-1">
+                        <button type="button" data-pt-route-veto="${rt.id}" class="btn-veto-soft ${vetoed ? "active" : ""} px-1.5 py-0.5 text-[9px] sm:text-[10px]" title="Soft veto this route">${vetoed ? "✕" : "Veto"}</button>
+                        <button type="button" data-pt-route="${rt.id}" class="${on ? "btn-primary" : "btn-soft"} px-2 py-0.5 text-[9px] sm:text-[10px]">${on ? "✓" : "Vote"}</button>
+                      </div>` : ""}
                   </div>
                 </div>`;
             }).join("")}
             ${isAdult ? `
-              <button type="button" id="openPtBuilderBtn" class="pt-route-card flex flex-col items-center justify-center p-3 text-center gap-1" style="border-style:dashed;border-color:rgba(15,118,110,0.45);background:rgba(15,118,110,0.04);min-height:124px;">
+              <button type="button" id="openPtBuilderBtn" class="pt-route-card flex flex-col items-center justify-center p-2.5 text-center gap-1" style="border-style:dashed;border-color:rgba(15,118,110,0.45);background:rgba(15,118,110,0.04);min-height:118px;">
                 <span class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-base" style="background:rgba(15,118,110,0.12);color:var(--primary);">+</span>
                 <span class="font-bold text-[11px]" style="color:var(--primary);">Build Route</span>
                 <span class="text-[9px]" style="color:var(--muted);">2–4 stops</span>
@@ -2006,7 +2000,7 @@
     }
 
     document.getElementById("panel-r1").innerHTML = `
-      <div class="glass-panel panel-fill p-2.5 sm:p-4 gap-1.5 sm:gap-2">
+      <div class="glass-panel panel-fill pt-mobile-card p-2.5 sm:p-4 gap-1.5 sm:gap-2">
         <div class="hidden sm:flex items-center justify-between gap-2 shrink-0">
           <div>
             <span class="font-head text-lg font-bold mr-2">Portugal · Gather &amp; Route</span>
