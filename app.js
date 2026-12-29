@@ -2647,68 +2647,110 @@
     const trip = getTrip();
     let bodyHtml = "";
 
+    if (!["rounds", "digest", "builder", "families"].includes(session.adminTab)) session.adminTab = "rounds";
+    if (!session.adminDigestView) session.adminDigestView = "summary";
+
     if (session.adminTab === "rounds") {
       const roundDefs = getTripRoundDefs(trip);
       const allowedM = getAllowedMonths(trip);
       bodyHtml = `
-        <div class="glass-panel p-4 sm:p-5 space-y-3.5 text-xs">
+        <div class="glass-panel p-3.5 sm:p-5 space-y-3 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-head text-lg font-bold">Manage Vacations &amp; Rounds</h3>
-            <span class="glass-sub px-2.5 py-1 font-semibold" style="color: var(--primary);">${state.trips.length} vacations</span>
+            <h3 class="font-head text-base sm:text-lg font-bold">Manage Vacations &amp; Rounds</h3>
+            <span class="glass-sub px-2.5 py-0.5 font-semibold text-[11px]" style="color: var(--primary);">${state.trips.length} vacations</span>
           </div>
-          <div class="flex flex-wrap gap-1.5">
-            ${state.trips.map(t => `<button type="button" data-adm-trip="${t.id}" class="chip ${t.id === trip.id ? "active" : ""}">${esc(t.title)}${t.template === "anchored4" ? " · 4R" : " · 5R"}${t.status === "archived" ? " 📦" : ""}</button>`).join("")}
-          </div>
-          <div class="glass-sub p-3 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="font-bold">Invited Households (${(trip.invitedHouseholds || []).length})</div>
-              <span class="text-[10px]" style="color: var(--muted);">${trip.template === "anchored4" ? "4-Round Anchored Template" : "5-Round Full Brainstorm"}</span>
-            </div>
-            <div class="flex flex-wrap gap-1.5">
-              ${state.households.map(hh => {
-                const on = (trip.invitedHouseholds || []).includes(hh.id);
-                return `<button type="button" data-inv-hh="${hh.id}" class="chip ${on ? "active" : ""}">${on ? "✓ " : ""}${esc(hh.name)}</button>`;
-              }).join("")}
-            </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-            ${roundDefs.map(([rk, label]) => `
-              <div class="glass-sub px-3 py-2 flex items-center justify-between gap-2">
-                <span class="font-bold">${esc(label)}</span>
-                <div class="flex gap-3">
-                  <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" data-round-open="${rk}" ${trip.rounds[rk]?.open ? "checked" : ""} /> Open</label>
-                  <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" data-round-reveal="${rk}" ${trip.rounds[rk]?.revealed ? "checked" : ""} /> Reveal</label>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">
+            <!-- Left column: Active trip, rounds Open/Reveal pill toggles, invited households -->
+            <div class="space-y-2.5">
+              <div class="glass-sub p-3 space-y-2">
+                <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Active Vacation</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${state.trips.map(t => `<button type="button" data-adm-trip="${t.id}" class="chip ${t.id === trip.id ? "active" : ""}">${esc(t.title)}${t.template === "anchored4" ? " · 4R" : " · 5R"}${t.status === "archived" ? " 📦" : ""}</button>`).join("")}
                 </div>
-              </div>`).join("")}
-          </div>
-          <div class="glass-sub p-3 space-y-1.5">
-            <div class="font-bold">Calendar Months (${allowedM.map(i => MONTHS[i].slice(0, 3)).join(", ")})</div>
-            <div class="flex flex-wrap gap-1">
-              ${MONTHS.map((mn, i) => {
-                const on = allowedM.includes(i);
-                return `<button type="button" data-trip-month="${i}" class="chip py-0.5 px-2 text-[10px] ${on ? "active" : ""}">${mn.slice(0, 3)}</button>`;
-              }).join("")}
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 pt-2 border-t" style="border-color: var(--border);">
-            <label class="font-bold" style="color: var(--muted);">Season / Window:</label>
-            <input id="adminSeasonInput" type="text" class="field-input py-1 text-xs flex-1 min-w-[160px]" value="${esc(trip.lockedSeason || "")}" />
-          </div>
-          <div class="glass-sub p-3 space-y-2 border" style="border-color: rgba(15,118,110,0.28);">
-            <div class="font-bold" style="color: var(--primary);">+ Kick Off a New Vacation</div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <input id="newTripTitle" type="text" class="field-input py-1 text-xs" placeholder="Trip name (e.g. Ski Week 2028)" />
-              <select id="newTripTemplate" class="field-input py-1 text-xs">
-                <option value="standard5">5-Round Full Brainstorm</option>
-                <option value="anchored4">4-Round Anchored Route</option>
-              </select>
-              <input id="newTripYear" type="number" class="field-input py-1 text-xs" value="2028" min="2027" max="2032" />
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap gap-2">
-                ${state.households.map(hh => `<label class="flex items-center gap-1 text-[11px] cursor-pointer"><input type="checkbox" data-new-trip-hh="${hh.id}" checked /> ${esc(hh.name)}</label>`).join("")}
               </div>
-              <button type="button" id="adminNewTripBtn" class="btn-primary px-3.5 py-1.5 text-xs shrink-0">+ Create Vacation</button>
+              <div class="glass-sub p-3 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Rounds · Open &amp; Reveal</span>
+                  <span class="text-[10px]" style="color: var(--muted);">${trip.template === "anchored4" ? "4R Anchored" : "5R Full"}</span>
+                </div>
+                <div class="space-y-1.5">
+                  ${roundDefs.map(([rk, label]) => {
+                    const isOpen = Boolean(trip.rounds[rk]?.open);
+                    const isRev = Boolean(trip.rounds[rk]?.revealed);
+                    return `
+                      <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white/75 border" style="border-color: var(--border);">
+                        <span class="font-bold truncate">${esc(label)}</span>
+                        <div class="flex gap-1.5 shrink-0">
+                          <button type="button" data-round-open-btn="${rk}" class="chip py-0.5 px-2 text-[10px] ${isOpen ? "active" : ""}">${isOpen ? "Open" : "Locked"}</button>
+                          <button type="button" data-round-reveal-btn="${rk}" class="chip py-0.5 px-2 text-[10px] ${isRev ? "active" : ""}">${isRev ? "Revealed" : "Hidden"}</button>
+                        </div>
+                      </div>`;
+                  }).join("")}
+                </div>
+              </div>
+              <div class="glass-sub p-3 space-y-1.5">
+                <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Invited Households (${(trip.invitedHouseholds || []).length})</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${state.households.map(hh => {
+                    const on = (trip.invitedHouseholds || []).includes(hh.id);
+                    return `<button type="button" data-inv-hh="${hh.id}" class="chip ${on ? "active" : ""}">${on ? "✓ " : ""}${esc(hh.name)}</button>`;
+                  }).join("")}
+                </div>
+              </div>
+            </div>
+
+            <!-- Right column: Calendar months, season window, collapsible New Trip & Backend Sync -->
+            <div class="space-y-2.5">
+              <div class="glass-sub p-3 space-y-2">
+                <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Calendar Months (${allowedM.map(i => MONTHS[i].slice(0, 3)).join(", ")})</div>
+                <div class="grid grid-cols-6 gap-1">
+                  ${MONTHS.map((mn, i) => {
+                    const on = allowedM.includes(i);
+                    return `<button type="button" data-trip-month="${i}" class="chip py-1 px-1 text-[10px] text-center justify-center ${on ? "active" : ""}">${mn.slice(0, 3)}</button>`;
+                  }).join("")}
+                </div>
+              </div>
+              <div class="glass-sub p-3 space-y-1.5">
+                <label for="adminSeasonInput" class="block text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Season / Window Label</label>
+                <input id="adminSeasonInput" type="text" class="field-input py-1.5 text-xs" value="${esc(trip.lockedSeason || "")}" />
+              </div>
+
+              <details class="glass-sub p-3 group">
+                <summary class="font-bold cursor-pointer list-none flex items-center justify-between" style="color: var(--primary);">
+                  <span>+ Kick Off a New Vacation</span>
+                  <span class="text-[10px] opacity-70">Toggle ▾</span>
+                </summary>
+                <div class="space-y-2 pt-2.5 mt-2 border-t" style="border-color: var(--border);">
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <input id="newTripTitle" type="text" class="field-input py-1 text-xs" placeholder="Trip name (e.g. Ski 2028)" />
+                    <select id="newTripTemplate" class="field-input py-1 text-xs">
+                      <option value="standard5">5-Round Brainstorm</option>
+                      <option value="anchored4">4-Round Anchored</option>
+                    </select>
+                    <input id="newTripYear" type="number" class="field-input py-1 text-xs" value="2028" min="2027" max="2032" />
+                  </div>
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap gap-2">
+                      ${state.households.map(hh => `<label class="flex items-center gap-1 text-[11px] cursor-pointer"><input type="checkbox" data-new-trip-hh="${hh.id}" checked /> ${esc(hh.name)}</label>`).join("")}
+                    </div>
+                    <button type="button" id="adminNewTripBtn" class="btn-primary px-3.5 py-1.5 text-xs shrink-0">+ Create</button>
+                  </div>
+                </div>
+              </details>
+
+              <details class="glass-sub p-3">
+                <summary class="font-bold cursor-pointer list-none flex items-center justify-between" style="color: var(--muted);">
+                  <span>Connection &amp; Reset (Cloudflare D1)</span>
+                  <span class="text-[10px] opacity-70">Toggle ▾</span>
+                </summary>
+                <div class="space-y-2 pt-2.5 mt-2 border-t" style="border-color: var(--border);">
+                  <input id="adminApiUrl" type="url" class="field-input py-1 text-xs" value="${esc(state.settings.apiUrl)}" placeholder="https://bulawsen-vacay-api.law3469.workers.dev" />
+                  <div class="flex gap-2">
+                    <button type="button" id="saveApiBtn" class="btn-primary px-3.5 py-1.5 text-xs">Save URL</button>
+                    <button type="button" id="resetDemoBtn" class="btn-soft px-3.5 py-1.5 text-xs" style="color: var(--bad);">Wipe Local Data</button>
+                  </div>
+                </div>
+              </details>
             </div>
           </div>
         </div>`;
@@ -2959,58 +3001,92 @@
         </div>`;
     }
 
-    if (session.adminTab === "heatmap") {
-      const m = session.adminCalMonth;
-      const blanks = Array.from({ length: START_DOW_2027[m] }, () => `<div class="min-h-[50px]"></div>`).join("");
-      const heatDays = Array.from({ length: DAYS_IN_MONTH_2027[m] }, (_, i) => {
-        const d = i + 1;
-        const key = `2027-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-        let g = 0, r = 0, notes = [];
-        state.households.forEach(hh => {
-          const info = (trip.r1Availability[hh.id] || {})[key];
-          if (info) { if (info.status === "green") g++; if (info.status === "red") r++; if (info.note) notes.push(`${hh.name}: ${info.note}`); }
-        });
-        const cls = r > 0 && g === 0 ? "heat-bad" : r > 0 ? "heat-mixed" : g > 0 ? "heat-good" : "";
-        return `<div class="cal-cell ${cls}" style="cursor:default;min-height:50px;" title="${esc(notes.join(" | "))}"><div class="w-full flex justify-between text-[11px] font-bold"><span>${d}</span><span>${g ? `🟢${g}` : ""}${r ? `🔴${r}` : ""}</span></div>${notes[0] ? `<span class="text-[9px] line-clamp-1">${esc(notes[0])}</span>` : ""}</div>`;
-      }).join("");
-      bodyHtml = `
-        <div class="glass-panel panel-fill p-3 sm:p-4 gap-2">
-          <div class="flex items-center justify-between shrink-0">
-            <h3 class="font-head text-base sm:text-lg font-bold">2027 Overlap Heatmap</h3>
-            <div class="flex items-center gap-1.5">
-              <button type="button" id="adminCalPrev" class="btn-soft px-3 py-1 text-xs" ${m === 0 ? "disabled" : ""}>←</button>
-              <span class="text-xs font-bold min-w-[92px] text-center">${MONTHS[m].slice(0, 3)} 2027</span>
-              <button type="button" id="adminCalNext" class="btn-soft px-3 py-1 text-xs" ${m === 11 ? "disabled" : ""}>→</button>
+    if (session.adminTab === "digest") {
+      const digestViewToggle = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div class="seg-vote" style="min-width:190px;">
+            <button type="button" data-dview="summary" class="${session.adminDigestView === "summary" ? "active-zero" : ""}" style="padding:0.28rem 0.6rem;font-size:0.72rem;">Summary</button>
+            <button type="button" data-dview="heatmap" class="${session.adminDigestView === "heatmap" ? "active-zero" : ""}" style="padding:0.28rem 0.6rem;font-size:0.72rem;">Heatmap</button>
+          </div>
+          ${session.adminDigestView === "summary" ? `<button type="button" id="copyDigestBtn" class="btn-soft px-3 py-1 text-[11px]">Copy Summary</button>` : ""}
+        </div>`;
+      if (session.adminDigestView === "heatmap") {
+        ensureCalMonthInTrip(trip);
+        const allowedM = getAllowedMonths(trip);
+        const m = session.adminCalMonth;
+        const mIdx = allowedM.indexOf(m);
+        const blanks = Array.from({ length: START_DOW_2027[m] }, () => `<div></div>`).join("");
+        const heatDays = Array.from({ length: DAYS_IN_MONTH_2027[m] }, (_, i) => {
+          const d = i + 1;
+          const key = `2027-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+          let g = 0, r = 0, notes = [];
+          state.households.forEach(hh => {
+            const info = (trip.r1Availability[hh.id] || {})[key];
+            if (info) { if (info.status === "green") g++; if (info.status === "red") r++; if (info.note) notes.push(`${hh.name}: ${info.note}`); }
+          });
+          const cls = r > 0 && g === 0 ? "heat-bad" : r > 0 ? "heat-mixed" : g > 0 ? "heat-good" : "";
+          const sel = session.adminHeatSelectedDay === key;
+          return `<button type="button" data-heat-day="${key}" class="cal-cell ${cls}" style="${sel ? "outline:2px solid var(--primary);" : ""}" title="${esc(notes.join(" | "))}">
+            <span class="cal-day-num">${d}</span>
+            ${(g || r) ? `<span class="text-[9px] font-bold leading-none opacity-85">${g ? `+${g}` : ""}${g && r ? "/" : ""}${r ? `-${r}` : ""}</span>` : ""}
+          </button>`;
+        }).join("");
+        const selKey = session.adminHeatSelectedDay;
+        const selRows = selKey ? state.households.map(hh => {
+          const info = (trip.r1Availability[hh.id] || {})[selKey];
+          return info ? `<div class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold" style="background:${info.status === "green" ? "var(--good-soft)" : "var(--bad-soft)"};color:${info.status === "green" ? "var(--good)" : "var(--bad)"};">${esc(hh.name)}: ${info.status === "green" ? "Good" : "Conflict"}${info.note ? ` · ${esc(info.note)}` : ""}</div>` : "";
+        }).filter(Boolean).join("") : "";
+        bodyHtml = `
+          <div class="glass-panel p-3.5 sm:p-5 space-y-2.5 text-xs">
+            ${digestViewToggle}
+            <div class="cal-desktop-split grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_270px] gap-3 items-start">
+              <div class="space-y-2 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-head text-base sm:text-lg font-bold">${esc(trip.title)} · Overlap</h3>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" id="adminCalPrev" class="btn-soft px-2.5 py-1 text-xs" ${mIdx <= 0 ? "disabled style='opacity:0.4'" : ""}>←</button>
+                    <span class="text-xs font-bold min-w-[84px] text-center">${MONTHS[m].slice(0, 3)} 2027</span>
+                    <button type="button" id="adminCalNext" class="btn-soft px-2.5 py-1 text-xs" ${mIdx >= allowedM.length - 1 ? "disabled style='opacity:0.4'" : ""}>→</button>
+                  </div>
+                </div>
+                <div class="cal-grid-dow">${DOW_LABELS.map(d => `<div class="text-center text-[10px] font-bold" style="color:var(--muted);">${d}</div>`).join("")}</div>
+                <div class="cal-grid-wrap">${blanks}${heatDays}</div>
+              </div>
+              <aside class="glass-sub p-3 space-y-1.5 text-xs">
+                <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">${selKey ? formatCalDateLabel(selKey) : "Day Breakdown"}</div>
+                ${selKey ? (selRows || `<div class="italic text-[11px]" style="color: var(--muted);">No households marked this date.</div>`) : `<div class="italic text-[11px]" style="color: var(--muted);">Tap any day on the heatmap to see who marked it.</div>`}
+              </aside>
             </div>
-          </div>
-          <div class="cal-grid-dow">${DOW_LABELS.map(d => `<div class="text-center text-[10px] font-bold" style="color:var(--muted);">${d}</div>`).join("")}</div>
-          <div class="cal-grid-wrap">${blanks}${heatDays}</div>
-        </div>`;
-    }
-
-    if (session.adminTab === "backend") {
-      bodyHtml = `
-        <div class="glass-panel p-5 space-y-3">
-          <h3 class="font-head text-lg font-bold">Cloudflare Worker + D1 Connection</h3>
-          <input id="adminApiUrl" type="url" class="field-input text-xs" value="${esc(state.settings.apiUrl)}" placeholder="https://bulawsen-vacay-api.law3469.workers.dev" />
-          <div class="flex gap-2">
-            <button type="button" id="saveApiBtn" class="btn-primary px-4 py-2 text-xs">Save URL</button>
-            <button type="button" id="resetDemoBtn" class="btn-soft px-4 py-2 text-xs" style="color: var(--bad);">Wipe Local Data</button>
-          </div>
-        </div>`;
+          </div>`;
+      } else {
+        bodyHtml = digestViewToggle + bodyHtml;
+      }
     }
 
     document.getElementById("panel-admin").innerHTML = `
-      <div class="admin-underline-tabs no-scrollbar shrink-0">
-        ${[["rounds","Rounds"],["digest","Digest"],["builder","Builder"],["families","Families"],["heatmap","Heatmap"],["backend","Backend"]]
-          .map(([k,l]) => `<button type="button" data-atab="${k}" class="admin-utab ${session.adminTab === k ? "active" : ""}">${l}</button>`).join("")}
+      <div class="glass-sub admin-bar shrink-0 flex items-center justify-between gap-2 px-2.5 sm:px-3 py-1">
+        <div class="admin-underline-tabs no-scrollbar flex-1" style="border-bottom:none;padding:0;">
+          ${[["rounds","Trips"],["digest","Digest"],["builder","Builder"],["families","Families"]]
+            .map(([k,l]) => `<button type="button" data-atab="${k}" class="admin-utab ${session.adminTab === k ? "active" : ""}">${l}</button>`).join("")}
+        </div>
+        <button type="button" id="adminBackToTripBtn" class="btn-soft px-2.5 py-1 text-[11px] shrink-0">← Back</button>
       </div>
-      <div class="${session.adminTab === "heatmap" ? "panel-fill" : "panel-scroll space-y-3 pr-0.5"}">${bodyHtml}</div>
+      <div class="panel-scroll space-y-3 pr-0.5">${bodyHtml}</div>
     `;
     const activeAdmTab = document.querySelector("#panel-admin .admin-utab.active");
     if (activeAdmTab && activeAdmTab.scrollIntoView) activeAdmTab.scrollIntoView({ inline: "center", block: "nearest" });
 
     document.querySelectorAll("[data-atab]").forEach(b => b.addEventListener("click", () => { session.adminTab = b.dataset.atab; renderAdmin(); }));
+    document.querySelectorAll("[data-dview]").forEach(b => b.addEventListener("click", () => { session.adminDigestView = b.dataset.dview; renderAdmin(); }));
+    const backBtn = document.getElementById("adminBackToTripBtn");
+    if (backBtn) backBtn.addEventListener("click", () => { session.activeTab = "r1"; renderHeader(); renderActivePanel(); });
+    const copyBtn = document.getElementById("copyDigestBtn");
+    if (copyBtn) copyBtn.addEventListener("click", () => {
+      const txt = (document.querySelector("#panel-admin .panel-scroll")?.innerText || "").trim();
+      if (navigator.clipboard && txt) navigator.clipboard.writeText(txt).then(() => toast("Summary copied!")).catch(() => toast("Copy failed"));
+      else toast("Nothing to copy");
+    });
+    document.querySelectorAll("[data-heat-day]").forEach(b => b.addEventListener("click", () => { session.adminHeatSelectedDay = b.dataset.heatDay; renderAdmin(); }));
     document.querySelectorAll("[data-adm-trip]").forEach(b => b.addEventListener("click", () => { selectActiveTrip(b.dataset.admTrip); renderAdmin(); }));
     document.querySelectorAll("[data-inv-hh]").forEach(b => b.addEventListener("click", () => {
       const hhId = b.dataset.invHh;
@@ -3036,8 +3112,16 @@
       ensureCalMonthInTrip(trip);
       saveState(); renderAdmin();
     }));
-    document.querySelectorAll("[data-round-open]").forEach(cb => cb.addEventListener("change", () => { trip.rounds[cb.dataset.roundOpen].open = cb.checked; saveState(); }));
-    document.querySelectorAll("[data-round-reveal]").forEach(cb => cb.addEventListener("change", () => { trip.rounds[cb.dataset.roundReveal].revealed = cb.checked; saveState(); toast("Reveal updated!"); }));
+    document.querySelectorAll("[data-round-open-btn]").forEach(b => b.addEventListener("click", () => {
+      const rk = b.dataset.roundOpenBtn;
+      trip.rounds[rk].open = !trip.rounds[rk].open;
+      saveState(); renderAdmin();
+    }));
+    document.querySelectorAll("[data-round-reveal-btn]").forEach(b => b.addEventListener("click", () => {
+      const rk = b.dataset.roundRevealBtn;
+      trip.rounds[rk].revealed = !trip.rounds[rk].revealed;
+      saveState(); toast("Reveal updated!"); renderAdmin();
+    }));
     const sInp = document.getElementById("adminSeasonInput");
     if (sInp) sInp.addEventListener("change", () => { trip.lockedSeason = sInp.value.trim() || "TBD"; saveState(); });
     const ntBtn = document.getElementById("adminNewTripBtn");
@@ -3158,8 +3242,14 @@
     }));
 
     const ap = document.getElementById("adminCalPrev"), an = document.getElementById("adminCalNext");
-    if (ap) ap.addEventListener("click", () => { if (session.adminCalMonth > 0) { session.adminCalMonth--; renderAdmin(); } });
-    if (an) an.addEventListener("click", () => { if (session.adminCalMonth < 11) { session.adminCalMonth++; renderAdmin(); } });
+    if (ap) ap.addEventListener("click", () => {
+      const am = getAllowedMonths(trip); const i = am.indexOf(session.adminCalMonth);
+      if (i > 0) { session.adminCalMonth = am[i - 1]; renderAdmin(); }
+    });
+    if (an) an.addEventListener("click", () => {
+      const am = getAllowedMonths(trip); const i = am.indexOf(session.adminCalMonth);
+      if (i >= 0 && i < am.length - 1) { session.adminCalMonth = am[i + 1]; renderAdmin(); }
+    });
     const sa = document.getElementById("saveApiBtn");
     if (sa) sa.addEventListener("click", () => { state.settings.apiUrl = document.getElementById("adminApiUrl").value.trim(); saveState(); renderHeader(); toast("Saved URL!"); });
     const rd = document.getElementById("resetDemoBtn");
