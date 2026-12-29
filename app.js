@@ -653,7 +653,7 @@
   function applyTheme(t) { document.body.setAttribute("data-theme", t || "coastal"); }
 
   function syncTheme() {
-    const trip = getActiveTrip();
+    const trip = getTrip();
     const packKey = getTripThemePackKey(trip);
     const pack = THEME_PACKS[packKey] || THEME_PACKS.summer;
     applyTheme("coastal");
@@ -702,6 +702,8 @@
     return `<span class="${textCls} leading-none">${esc(val || "🧑")}</span>`;
   }
 
+  const AVATAR_VARIANTS_READY = new Set(["chs_mom", "chs_dad", "chs_k1", "chs_k2"]);
+
   function openEmojiPicker(onPick, person = null) {
     session.emojiCallback = onPick;
     const grid = document.getElementById("emojiModalGrid");
@@ -714,7 +716,7 @@
         { suffix: "3", lbl: "Retro" }
       ];
       html += `<div class="col-span-6 pb-2 mb-1 border-b space-y-2" style="border-color: var(--border);">
-        <div class="text-[11px] font-bold uppercase tracking-wide" style="color: var(--muted);">4 Custom Avatar Styles</div>
+        <div class="text-[11px] font-bold uppercase tracking-wide" style="color: var(--muted);">4 Base Styles</div>
         <div class="grid grid-cols-4 gap-1.5">
           ${styles.map(s => {
             const path = `assets/avatars/${person.avatarBase}_${s.suffix}.jpg`;
@@ -726,14 +728,34 @@
           }).join("")}
         </div>
       </div>`;
+
+      if (AVATAR_VARIANTS_READY.has(person.avatarBase)) {
+        const varStyles = [
+          { key: "pixar", lbl: "Pixar" },
+          { key: "wc", lbl: "Watercolor" },
+          { key: "vec", lbl: "Vector" },
+          { key: "retro", lbl: "Retro" }
+        ];
+        html += `<div class="col-span-6 space-y-1.5 pt-1">
+          <div class="text-[11px] font-bold uppercase tracking-wide" style="color: var(--muted);">Custom Activities & Looks (16)</div>
+          <div class="grid grid-cols-4 gap-1.5 max-h-[46dvh] overflow-y-auto pr-0.5">
+            ${varStyles.flatMap(vs => [1, 2, 3, 4].map(i => {
+              const path = `assets/avatars/variants/${person.avatarBase}_${vs.key}_${i}.jpg`;
+              const active = person.avatar === path;
+              return `<button type="button" data-em="${path}" class="relative aspect-square rounded-xl overflow-hidden border-2 bg-white/90 hover:scale-105 transition p-0" style="border-color:${active ? "var(--primary)" : "var(--border)"};" title="${vs.lbl} ${i}">
+                <img src="${path}" alt="${vs.lbl} ${i}" class="w-full h-full object-cover" loading="lazy" />
+              </button>`;
+            })).join("")}
+          </div>
+        </div>`;
+      } else {
+        html += `<div class="col-span-6 glass-sub p-3 text-center text-xs" style="color: var(--muted);">
+          Personalized activity & look avatars for <strong>${esc(person.nickname || person.name)}</strong> are up next!
+        </div>`;
+      }
+    } else {
+      html += `<div class="col-span-6 glass-sub p-3 text-center text-xs" style="color: var(--muted);">Pick a family member first to view their custom avatars.</div>`;
     }
-    // Fun non-emoji alternative: other family portrait styles
-    html += `<div class="col-span-6 text-[11px] font-bold uppercase tracking-wide pt-1" style="color: var(--muted);">Other Family Portraits</div>`;
-    html += state.roster.filter(p => p.avatarBase).map(p =>
-      `<button type="button" data-em="assets/avatars/${p.avatarBase}_pixar.jpg" class="h-11 rounded-xl flex items-center justify-center bg-white/80 border hover:scale-105 transition" style="border-color: var(--border);" title="${esc(p.nickname || p.name)}">
-        <img src="assets/avatars/${p.avatarBase}_pixar.jpg" alt="${esc(p.nickname || p.name)}" class="avatar-img avatar-img-md" />
-      </button>`
-    ).join("");
     grid.innerHTML = html;
     grid.querySelectorAll("[data-em]").forEach(btn => btn.addEventListener("click", () => {
       document.getElementById("emojiModal").classList.add("hidden");
