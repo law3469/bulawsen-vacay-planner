@@ -21,7 +21,8 @@
     { key: "shared_house", icon: "🏡", label: "Big shared house" },
     { key: "condos", icon: "🏘️", label: "Separate condos" },
     { key: "cabins", icon: "🌲", label: "Cabins / cottages" },
-    { key: "resort", icon: "🏨", label: "Resort / hotel" },
+    { key: "resort", icon: "🏝️", label: "Resort" },
+    { key: "hotel", icon: "🏨", label: "Hotel" },
     { key: "lodge", icon: "🏔️", label: "Boutique lodge" }
   ];
 
