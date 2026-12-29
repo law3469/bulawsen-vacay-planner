@@ -499,8 +499,8 @@
   function getTripRoundDefs(trip) {
     if (trip && trip.template === "anchored4") {
       return [
-        ["r1", "1. Big Decisions"],
-        ["r2", "2. Pick Stays"],
+        ["r1", "1. Gather & Route"],
+        ["r2", "2. Lock & Stays"],
         ["r3", "3. Experiences"],
         ["r4", "4. Final Outline"]
       ];
@@ -1444,15 +1444,38 @@
     const isFunkle = user.householdId === "bro";
     if (!trip.ptRoutes) trip.ptRoutes = [];
     if (!trip.ptR1Decisions) trip.ptR1Decisions = {};
+    if (!trip.ptR1ExpIdeas) trip.ptR1ExpIdeas = [];
     const dec = trip.ptR1Decisions[user.id] || {
-      routeIds: [], extraNight: "", birthdayPlan: "", lodgingStyle: "", sevilleVibe: "", note: ""
+      routeIds: [], experiences: [], pace: "", rhythm: [], vetoes: [],
+      lodgingStyle: "", mustHaves: [], arrivalFlex: "",
+      birthdayVibe: [], birthdayText: "", note: ""
     };
-    const step = session.ptR1Step || "decisions";
+    const validSteps = ["routes", "exp", "pace", "cal"];
+    const step = validSteps.includes(session.ptR1Step) ? session.ptR1Step : "routes";
     const h = getHousehold(user.householdId);
     const allowedMonths = getAllowedMonths(trip);
     ensureCalMonthInTrip(trip);
     const m = session.calMonth;
     const mIdx = allowedMonths.indexOf(m);
+
+    const PT_EXP_OPTS = [
+      { key: "beach", img: "assets/icons/beach.png", label: "Beaches & Coves" },
+      { key: "boat", img: "assets/icons/travel_ferry_boat.png", label: "Boat & Sea Caves" },
+      { key: "castles", img: "assets/icons/historic_towns.png", label: "Castles & Towns" },
+      { key: "thermal", img: "assets/icons/pool.png", label: "Pools & Thermal" },
+      { key: "hiking", img: "assets/icons/hiking.png", label: "Cliffs & Nature" },
+      { key: "food", img: "assets/icons/food_culture.png", label: "Food & Tapas" },
+      { key: "museums", img: "assets/icons/museums.png", label: "Museums & Art" },
+      { key: "shows", img: "assets/icons/live_shows.png", label: "Shows & Culture" },
+      { key: "animals", img: "assets/icons/animals.png", label: "Ocean & Wildlife" },
+      { key: "island", img: "assets/icons/island_hopping.png", label: "Island Day" },
+      { key: "trains", img: "assets/icons/trains.png", label: "Trains & Trams" },
+      { key: "relax", img: "assets/icons/relax_unplug.png", label: "Relax & Unplug" }
+    ];
+    const PT_RHYTHM = [["early", "Early risers"], ["rest", "Afternoon rest / pool"], ["carfree", "Car-free in cities"]];
+    const PT_VETOES = [["mid_flight", "Extra mid-trip flights"], ["long_drive", "Long drives (>2.5h)"], ["late_crowds", "Late-night crowds"], ["stairs", "Steep hills / stairs"], ["packed", "Packed schedules"], ["borders", "Border crossings"]];
+    const PT_MUSTS = [["washer", "Washer / dryer"], ["heated_pool", "Heated pool"], ["baths", "3–4+ full baths"], ["parks", "Walkable to parks"], ["quiet", "Quiet bedrooms"]];
+    const PT_BDAY_VIBES = [["boat", "Boat & adventure"], ["sunset", "Sunset dinner"], ["rooftop", "Rooftop drinks"], ["beach", "Chill beach day"]];
 
     const decTile = (field, val, lbl, sub, iconHtml, isAccent = false) => {
       const on = dec[field] === val;
@@ -1471,52 +1494,7 @@
     const funkleImg = funklePerson && isImgAvatar(funklePerson.avatar) ? funklePerson.avatar : "assets/avatars/funkle_pixar.jpg";
 
     let bodyHtml = "";
-    if (step === "decisions") {
-      bodyHtml = `
-        <div class="panel-scroll space-y-2 pr-0.5 text-xs">
-          <div class="glass-sub p-2 space-y-1.5">
-            <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Extra Night Split (2A vs 2B)</div>
-            <div class="grid grid-cols-3 gap-1.5">
-              ${decTile("extraNight", "2a", "2A: Algarve", "3n villa & pool", `<img src="assets/icons/pool.png" alt="" class="vec-icon vec-icon-sm" />`)}
-              ${decTile("extraNight", "2b", "2B: Lisbon", "3n Sintra day", `<img src="assets/icons/historic_towns.png" alt="" class="vec-icon vec-icon-sm" />`)}
-              ${decTile("extraNight", "either", "Either", "Happy w/ both", `<img src="assets/icons/compass.png" alt="" class="vec-icon vec-icon-sm" />`)}
-            </div>
-          </div>
-          <div class="glass-sub p-2 space-y-1.5" style="border-color: rgba(217,119,6,0.35);">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--accent);">Funkle's 29th Birthday · Thu Mar 25</span>
-              ${isFunkle ? `<span class="text-[9px] font-bold px-2 py-0.5 rounded-full" style="background:var(--accent-soft);color:var(--accent);">VIP Tie-Breaker</span>` : ""}
-            </div>
-            <div class="grid grid-cols-3 gap-1.5">
-              ${decTile("birthdayPlan", "plan_a", "Plan A", "Benagil + sunset", `<img src="assets/icons/travel_ferry_boat.png" alt="" class="vec-icon vec-icon-sm" />`, true)}
-              ${decTile("birthdayPlan", "plan_b", "Plan B", "Seville tapas", `<img src="assets/icons/food_culture.png" alt="" class="vec-icon vec-icon-sm" />`, true)}
-              ${decTile("birthdayPlan", "funkle", "Funkle's Call", "Birthday VIP!", `<img src="${esc(funkleImg)}" alt="Funkle" class="avatar-img" style="width:24px;height:24px;border-radius:999px;border:1.5px solid var(--accent);" />`, true)}
-            </div>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
-            <div class="glass-sub p-2 space-y-1.5">
-              <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Lodging Style</div>
-              <div class="grid grid-cols-3 gap-1.5">
-                ${decTile("lodgingStyle", "together", "4-BR Together", "One shared base", `<img src="assets/icons/shared_house.png" alt="" class="vec-icon vec-icon-sm" />`)}
-                ${decTile("lodgingStyle", "hotels", "Hotels", "Family rooms", `<img src="assets/icons/hotel.png" alt="" class="vec-icon vec-icon-sm" />`)}
-                ${decTile("lodgingStyle", "mix", "Mix", "Best of both", `<span class="inline-flex items-center -space-x-1"><img src="assets/icons/shared_house.png" alt="" class="vec-icon" style="width:18px;height:18px;" /><img src="assets/icons/hotel.png" alt="" class="vec-icon" style="width:18px;height:18px;" /></span>`)}
-              </div>
-            </div>
-            <div class="glass-sub p-2 space-y-1.5">
-              <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Seville Vibe (Easter)</div>
-              <div class="grid grid-cols-3 gap-1.5">
-                ${decTile("sevilleVibe", "triana", "Triana", "Parade & river", `<img src="assets/icons/live_shows.png" alt="" class="vec-icon vec-icon-sm" />`)}
-                ${decTile("sevilleVibe", "porvenir", "El Porvenir", "Quiet & park", `<img src="assets/icons/relax_unplug.png" alt="" class="vec-icon vec-icon-sm" />`)}
-                ${decTile("sevilleVibe", "either", "Either", "Both sound fun", `<img src="assets/icons/compass.png" alt="" class="vec-icon vec-icon-sm" />`)}
-              </div>
-            </div>
-          </div>
-          <div class="flex gap-2 items-center">
-            <input id="ptR1Note" type="text" class="field-input py-1.5 text-xs flex-1" value="${esc(dec.note || "")}" ${!isAdult ? "disabled" : ""} placeholder="Any wishes, must-dos, or downtime requests..." />
-            ${isAdult ? `<button type="button" id="ptR1SaveNote" class="btn-primary px-3.5 py-1.5 text-xs shrink-0">Save</button>` : ""}
-          </div>
-        </div>`;
-    } else if (step === "routes") {
+    if (step === "routes") {
       bodyHtml = `
         <div class="panel-scroll space-y-2 pr-0.5 text-xs">
           <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Tap all route(s) you're excited about</div>
@@ -1548,7 +1526,113 @@
               <input id="ptNewRouteName" type="text" class="field-input py-1 text-xs flex-1 min-w-[150px]" placeholder="Propose another route (e.g. Lisbon → Porto → Douro)..." />
               <input id="ptNewRouteSub" type="text" class="field-input py-1 text-xs w-40" placeholder="Short vibe (optional)" />
               <button type="button" id="ptAddRouteBtn" class="btn-primary px-3 py-1 text-xs shrink-0">+ Propose</button>
+            </div>` : `<div class="text-[10px] italic" style="color: var(--muted);">Kids can vote on Experiences in the next tab!</div>`}
+        </div>`;
+    } else if (step === "exp") {
+      // Unlocked for EVERYONE traveling — Adults + Kids!
+      const myExps = dec.experiences || [];
+      bodyHtml = `
+        <div class="panel-scroll space-y-2 pr-0.5 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">What sounds most fun? (Adults + Kids)</span>
+            <span class="text-[10px] font-bold" style="color: var(--primary);">${myExps.length} picked</span>
+          </div>
+          <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-1.5">
+            ${PT_EXP_OPTS.map(opt => {
+              const on = myExps.includes(opt.key);
+              return `<button type="button" data-pt-r1-exp="${opt.key}" class="icon-tile exp-tile ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><img src="${opt.img}" alt="" class="vec-icon" /><span>${esc(opt.label)}</span></button>`;
+            }).join("")}
+          </div>
+          ${trip.ptR1ExpIdeas.length ? `
+            <div class="glass-sub p-2 space-y-1">
+              <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Family Wishes</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${trip.ptR1ExpIdeas.map(w => `<span class="bg-white/85 border rounded-full px-2.5 py-0.5 text-[11px]" style="border-color:var(--border);">${esc(w.text)} <span class="opacity-60">(${esc(w.by)})</span></span>`).join("")}
+              </div>
             </div>` : ""}
+          <div class="glass-sub p-2 flex gap-1.5 items-center">
+            <input id="ptR1WishInput" type="text" class="field-input py-1 text-xs flex-1" placeholder="Add a wish or must-do idea (${esc(user.nickname || user.name)})..." />
+            <button type="button" id="ptR1WishBtn" class="btn-primary px-3 py-1 text-xs shrink-0">+ Add</button>
+          </div>
+        </div>`;
+    } else if (step === "pace") {
+      bodyHtml = `
+        <div class="panel-scroll space-y-2 pr-0.5 text-xs">
+          ${isFunkle ? `
+            <div class="glass-sub p-2.5 space-y-2" style="border: 1.5px solid rgba(217,119,6,0.45); background: rgba(217,119,6,0.06);">
+              <div class="flex items-center gap-2">
+                <img src="${esc(funkleImg)}" alt="Funkle" class="avatar-img" style="width:28px;height:28px;border-radius:999px;border:1.5px solid var(--accent);" />
+                <div>
+                  <div class="text-xs font-bold" style="color: #9a3412;">Your 29th Birthday Wishes · Thu Mar 25</div>
+                  <div class="text-[10px]" style="color: var(--muted);">Only visible to you &amp; Admin — tell us what you want!</div>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${PT_BDAY_VIBES.map(([k, lbl]) => {
+                  const on = (dec.birthdayVibe || []).includes(k);
+                  return `<button type="button" data-pt-multi="birthdayVibe" data-val="${k}" class="chip ${on ? "active" : ""}">${on ? "✓ " : ""}${esc(lbl)}</button>`;
+                }).join("")}
+              </div>
+              <div class="flex gap-1.5 items-start">
+                <textarea id="ptBdayText" rows="2" class="field-input py-1.5 text-xs flex-1" placeholder="Write your dream 29th birthday plan, food, vibe, or must-have...">${esc(dec.birthdayText || "")}</textarea>
+                <button type="button" id="ptBdaySaveBtn" class="btn-primary px-3 py-1.5 text-xs shrink-0">Save</button>
+              </div>
+            </div>` : ""}
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <div class="glass-sub p-2 space-y-1.5">
+              <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Ideal Trip Pace</div>
+              <div class="seg-vote">
+                ${[["relaxed","Relaxed"],["balanced","Balanced"],["see_all","See-it-all"]].map(([v, l]) =>
+                  `<button type="button" data-pt-dec="pace" data-val="${v}" ${!isAdult ? "disabled" : ""} class="${dec.pace === v ? "active-pos" : ""}">${l}</button>`
+                ).join("")}
+              </div>
+            </div>
+            <div class="glass-sub p-2 space-y-1.5">
+              <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Daily Rhythm (multi-select)</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${PT_RHYTHM.map(([k, lbl]) => {
+                  const on = (dec.rhythm || []).includes(k);
+                  return `<button type="button" data-pt-multi="rhythm" data-val="${k}" ${!isAdult ? "disabled" : ""} class="chip ${on ? "active" : ""}">${on ? "✓ " : ""}${esc(lbl)}</button>`;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+
+          <div class="veto-box space-y-1.5">
+            <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--bad);">Please Skip / Soft Veto (tap to flag)</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${PT_VETOES.map(([k, lbl]) => {
+                const on = (dec.vetoes || []).includes(k);
+                return `<button type="button" data-pt-multi="vetoes" data-val="${k}" ${!isAdult ? "disabled" : ""} class="veto-chip ${on ? "active" : ""}">${on ? "✕ " : ""}${esc(lbl)}</button>`;
+              }).join("")}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <div class="glass-sub p-2 space-y-1.5">
+              <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Lodging Style</div>
+              <div class="grid grid-cols-3 gap-1.5">
+                ${decTile("lodgingStyle", "together", "4-BR Together", "One base", `<img src="assets/icons/shared_house.png" alt="" class="vec-icon vec-icon-sm" />`)}
+                ${decTile("lodgingStyle", "hotels", "Hotels", "Family rms", `<img src="assets/icons/hotel.png" alt="" class="vec-icon vec-icon-sm" />`)}
+                ${decTile("lodgingStyle", "mix", "Mix", "Best of both", `<span class="inline-flex items-center -space-x-1"><img src="assets/icons/shared_house.png" alt="" class="vec-icon" style="width:18px;height:18px;" /><img src="assets/icons/hotel.png" alt="" class="vec-icon" style="width:18px;height:18px;" /></span>`)}
+              </div>
+            </div>
+            <div class="glass-sub p-2 space-y-1.5">
+              <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Lodging Must-Haves (for Round 2)</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${PT_MUSTS.map(([k, lbl]) => {
+                  const on = (dec.mustHaves || []).includes(k);
+                  return `<button type="button" data-pt-multi="mustHaves" data-val="${k}" ${!isAdult ? "disabled" : ""} class="chip ${on ? "active" : ""}">${on ? "✓ " : ""}${esc(lbl)}</button>`;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+
+          <div class="flex gap-2 items-center">
+            <input id="ptR1Note" type="text" class="field-input py-1.5 text-xs flex-1" value="${esc(dec.note || "")}" ${!isAdult ? "disabled" : ""} placeholder="Any other notes or wishes for the group?" />
+            ${isAdult ? `<button type="button" id="ptR1SaveNote" class="btn-primary px-3.5 py-1.5 text-xs shrink-0">Save</button>` : ""}
+          </div>
         </div>`;
     } else {
       const calData = trip.r1Availability[h.id] || {};
@@ -1565,7 +1649,15 @@
         </button>`;
       }).join("");
       bodyHtml = `
-        <div class="panel-scroll flex flex-col gap-2">
+        <div class="panel-scroll flex flex-col gap-2 text-xs">
+          <div class="glass-sub p-2 flex flex-wrap items-center justify-between gap-1.5 shrink-0">
+            <span class="text-[10px] font-bold uppercase" style="color: var(--muted);">Arrival Flexibility</span>
+            <div class="flex flex-wrap gap-1.5">
+              ${[["early","Arriving Mar 19 early"],["standard","Mar 20–Apr 3"],["late","Can stay later"]].map(([v,l]) =>
+                `<button type="button" data-pt-dec="arrivalFlex" data-val="${v}" ${!isAdult ? "disabled" : ""} class="chip py-0.5 px-2 text-[10px] ${dec.arrivalFlex === v ? "active" : ""}">${l}</button>`
+              ).join("")}
+            </div>
+          </div>
           <div class="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
             <div class="flex items-center gap-1">
               <button type="button" id="ptCalPrev" class="btn-soft px-2.5 py-1 text-xs" ${mIdx <= 0 ? "disabled style='opacity:0.4'" : ""}>←</button>
@@ -1574,7 +1666,7 @@
             </div>
             <div class="text-[10px] font-semibold" style="color: var(--muted);">Anchor: ★ Thu Mar 25 (Portimão AIMA &amp; Bday)</div>
           </div>
-          <div class="flex gap-1.5 items-center text-xs shrink-0">
+          <div class="flex gap-1.5 items-center shrink-0">
             <div class="seg-vote" style="min-width:120px;">
               <button type="button" data-brush="green" class="${session.calBrush === "green" ? "active-pos" : ""}" style="padding:0.25rem 0.3rem;font-size:0.68rem;">Good</button>
               <button type="button" data-brush="red" class="${session.calBrush === "red" ? "active-neg" : ""}" style="padding:0.25rem 0.3rem;font-size:0.68rem;">Conflict</button>
@@ -1591,10 +1683,10 @@
       <div class="glass-panel panel-fill p-3 sm:p-4 gap-2">
         <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
           <div>
-            <span class="font-head text-base sm:text-lg font-bold mr-2">Portugal · Big Decisions</span>
+            <span class="font-head text-base sm:text-lg font-bold mr-2">Portugal · Gather &amp; Route</span>
             <span class="text-[11px] font-semibold" style="color: var(--muted);">Mar 20–Apr 3, 2027</span>
           </div>
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1" style="background:rgba(15,118,110,0.12);color:var(--primary);">${renderAvatar(user.avatar, "avatar-img-xs", "text-xs")}<span>${esc(user.nickname || user.name)}${isAdult ? "" : " · Preview"}</span></span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1" style="background:rgba(15,118,110,0.12);color:var(--primary);">${renderAvatar(user.avatar, "avatar-img-xs", "text-xs")}<span>${esc(user.nickname || user.name)}${isAdult ? "" : " · Kid Vote"}</span></span>
         </div>
         <div class="pt-timeline no-scrollbar shrink-0">
           <span class="pt-tl-node">Mar 20 · LIS</span>
@@ -1606,26 +1698,68 @@
           <span class="pt-tl-node">Apr 3 · CHS</span>
         </div>
         <div class="seg-vote shrink-0">
-          <button type="button" data-pt-r1="decisions" class="${step === "decisions" ? "active-zero" : ""}">Decisions</button>
-          <button type="button" data-pt-r1="routes" class="${step === "routes" ? "active-zero" : ""}">Route Options (${trip.ptRoutes.length})</button>
-          <button type="button" data-pt-r1="cal" class="${step === "cal" ? "active-zero" : ""}">Mar–Apr Dates</button>
+          <button type="button" data-pt-r1="routes" class="${step === "routes" ? "active-zero" : ""}">Routes</button>
+          <button type="button" data-pt-r1="exp" class="${step === "exp" ? "active-zero" : ""}">Experiences</button>
+          <button type="button" data-pt-r1="pace" class="${step === "pace" ? "active-zero" : ""}">Pace &amp; Lodging</button>
+          <button type="button" data-pt-r1="cal" class="${step === "cal" ? "active-zero" : ""}">Dates</button>
         </div>
         ${bodyHtml}
       </div>`;
 
     const ensureDec = () => {
-      if (!trip.ptR1Decisions[user.id]) trip.ptR1Decisions[user.id] = { routeIds: [], extraNight: "", birthdayPlan: "", lodgingStyle: "", sevilleVibe: "", note: "" };
+      if (!trip.ptR1Decisions[user.id]) trip.ptR1Decisions[user.id] = {
+        routeIds: [], experiences: [], pace: "", rhythm: [], vetoes: [],
+        lodgingStyle: "", mustHaves: [], arrivalFlex: "",
+        birthdayVibe: [], birthdayText: "", note: ""
+      };
       return trip.ptR1Decisions[user.id];
     };
-    document.querySelectorAll("[data-pt-r1]").forEach(b => b.addEventListener("click", () => { session.ptR1Step = b.dataset.ptR1; renderPtR1(); }));
+    const syncPtDrafts = () => {
+      const d = ensureDec();
+      const bt = document.getElementById("ptBdayText"); if (bt && isFunkle) d.birthdayText = bt.value;
+      const ni = document.getElementById("ptR1Note"); if (ni && isAdult) d.note = ni.value;
+    };
+    document.querySelectorAll("[data-pt-r1]").forEach(b => b.addEventListener("click", () => { syncPtDrafts(); session.ptR1Step = b.dataset.ptR1; renderPtR1(); }));
     document.querySelectorAll("[data-pt-dec]").forEach(b => b.addEventListener("click", () => {
       if (!isAdult) return;
+      syncPtDrafts();
       const d = ensureDec();
       d[b.dataset.ptDec] = d[b.dataset.ptDec] === b.dataset.val ? "" : b.dataset.val;
       saveState(); renderPtR1();
     }));
+    document.querySelectorAll("[data-pt-multi]").forEach(b => b.addEventListener("click", () => {
+      const field = b.dataset.ptMulti;
+      if (field === "birthdayVibe" ? !isFunkle : !isAdult) return;
+      syncPtDrafts();
+      const d = ensureDec();
+      if (!Array.isArray(d[field])) d[field] = [];
+      const val = b.dataset.val;
+      d[field] = d[field].includes(val) ? d[field].filter(x => x !== val) : [...d[field], val];
+      saveState(); renderPtR1();
+    }));
+    document.querySelectorAll("[data-pt-r1-exp]").forEach(b => b.addEventListener("click", () => {
+      const d = ensureDec();
+      if (!Array.isArray(d.experiences)) d.experiences = [];
+      const k = b.dataset.ptR1Exp;
+      d.experiences = d.experiences.includes(k) ? d.experiences.filter(x => x !== k) : [...d.experiences, k];
+      saveState(); renderPtR1();
+    }));
+    const wishBtn = document.getElementById("ptR1WishBtn");
+    if (wishBtn) wishBtn.addEventListener("click", () => {
+      const inp = document.getElementById("ptR1WishInput");
+      const text = (inp?.value || "").trim();
+      if (!text) return;
+      trip.ptR1ExpIdeas.push({ id: "w_" + Date.now(), text, by: user.nickname || user.name });
+      saveState(); toast("Wish added!"); renderPtR1();
+    });
+    const bdaySave = document.getElementById("ptBdaySaveBtn");
+    if (bdaySave) bdaySave.addEventListener("click", () => {
+      if (!isFunkle) return;
+      ensureDec().birthdayText = (document.getElementById("ptBdayText")?.value || "").trim();
+      saveState(); toast("Birthday wishes saved (private to you & Admin)!");
+    });
     const sn = document.getElementById("ptR1SaveNote");
-    if (sn) sn.addEventListener("click", () => { ensureDec().note = document.getElementById("ptR1Note").value.trim(); saveState(); toast("Saved!"); });
+    if (sn) sn.addEventListener("click", () => { ensureDec().note = (document.getElementById("ptR1Note")?.value || "").trim(); saveState(); toast("Saved!"); });
     document.querySelectorAll("[data-pt-route]").forEach(b => b.addEventListener("click", () => {
       if (!isAdult) return;
       const d = ensureDec();
@@ -1671,14 +1805,25 @@
     const staysInStop = trip.ptStays.filter(s => s.stop === activeStop);
     const usedInStop = staysInStop.filter(s => (myVotes.stayIds || []).includes(s.id)).length;
 
+    const myR2 = myVotes;
     document.getElementById("panel-r2").innerHTML = `
-      <div class="glass-panel panel-fill p-3 sm:p-4 gap-2.5">
+      <div class="glass-panel panel-fill p-3 sm:p-4 gap-2">
         <div class="flex flex-wrap items-center justify-between gap-2 shrink-0 text-xs">
           <div>
-            <span class="font-head text-base sm:text-lg font-bold mr-2">Pick Stays · ${esc(activeStop)}</span>
+            <span class="font-head text-base sm:text-lg font-bold mr-2">Lock Plan &amp; Stays · ${esc(activeStop)}</span>
             <span style="color: var(--muted);">No prices shown</span>
           </div>
           <span class="glass-sub px-2.5 py-1 font-bold" style="color: var(--primary);">${budget > 0 ? `${usedInStop} / ${budget} pick${budget > 1 ? "s" : ""} here` : "Read-Only Preview"}</span>
+        </div>
+        <div class="glass-sub p-2 flex flex-wrap items-center justify-between gap-2 text-[11px] shrink-0">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="font-bold uppercase text-[10px]" style="color: var(--muted);">Night Split:</span>
+            ${[["2a","2A: 3n Algarve"],["2b","2B: 3n Lisbon"],["either","Either"]].map(([v,l]) => `<button type="button" data-r2-lock="extraNight" data-val="${v}" ${budget === 0 ? "disabled" : ""} class="chip py-0.5 px-2 text-[10px] ${myR2.extraNight === v ? "active" : ""}">${l}</button>`).join("")}
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="font-bold uppercase text-[10px]" style="color: var(--muted);">Seville:</span>
+            ${[["triana","Triana"],["porvenir","El Porvenir"],["either","Either"]].map(([v,l]) => `<button type="button" data-r2-lock="sevilleVibe" data-val="${v}" ${budget === 0 ? "disabled" : ""} class="chip py-0.5 px-2 text-[10px] ${myR2.sevilleVibe === v ? "active" : ""}">${l}</button>`).join("")}
+          </div>
         </div>
         <div class="flex flex-wrap gap-1.5 shrink-0">
           ${stops.map(st => {
@@ -1716,6 +1861,13 @@
       </div>`;
 
     document.querySelectorAll("[data-pt-stop]").forEach(b => b.addEventListener("click", () => { session.ptStopFilter = b.dataset.ptStop; renderPtR2(); }));
+    document.querySelectorAll("[data-r2-lock]").forEach(b => b.addEventListener("click", () => {
+      if (budget === 0) return;
+      if (!trip.ptStayVotes[user.id]) trip.ptStayVotes[user.id] = { stayIds: [] };
+      const v = trip.ptStayVotes[user.id];
+      v[b.dataset.r2Lock] = v[b.dataset.r2Lock] === b.dataset.val ? "" : b.dataset.val;
+      saveState(); renderPtR2();
+    }));
     document.querySelectorAll("[data-pt-stay-vote]").forEach(b => b.addEventListener("click", () => {
       if (!trip.ptStayVotes[user.id]) trip.ptStayVotes[user.id] = { stayIds: [] };
       const v = trip.ptStayVotes[user.id];
@@ -1980,27 +2132,35 @@
             : `<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-white text-[10px]" title="${esc(p.nickname || p.name)}">${esc(p.avatar || "🧑")}</span>`;
         }).join("")}</span>`;
       };
-      const rowGroup = (field, opts) => opts.map(([val, lbl]) => {
-        const who = Object.entries(decs).filter(([, d]) => d && d[field] === val).map(([uid]) => uid);
-        return `<div class="flex items-center justify-between gap-2"><span>${esc(lbl)}</span><span class="flex items-center gap-1.5">${avStack(who)}<strong>${who.length}</strong></span></div>`;
+      const rowGroup = (field, opts, isArr = false) => opts.map(([val, lbl]) => {
+        const who = Object.entries(decs).filter(([, d]) => d && (isArr ? (d[field] || []).includes(val) : d[field] === val)).map(([uid]) => uid);
+        return `<div class="flex items-center justify-between gap-2"><span>${esc(lbl)}</span><span class="flex items-center gap-1.5 shrink-0">${avStack(who)}<strong>${who.length}</strong></span></div>`;
       }).join("");
       const notes = Object.entries(decs).filter(([, d]) => d && d.note).map(([uid, d]) => {
         const p = state.roster.find(x => x.id === uid);
         return `<div><strong>${esc(p ? (p.nickname || p.name) : uid)}:</strong> ${esc(d.note)}</div>`;
       }).join("");
-      const responded = Object.keys(decs).length;
+      const funklePerson = state.roster.find(p => p.householdId === "bro");
+      const funkleDec = funklePerson ? (decs[funklePerson.id] || {}) : {};
+      const respondedAdults = invitedAdults.filter(p => decs[p.id]).length;
+      const expKeys = [
+        ["beach","Beaches & Coves"],["boat","Boat & Sea Caves"],["castles","Castles & Towns"],
+        ["thermal","Pools & Thermal"],["hiking","Cliffs & Nature"],["food","Food & Tapas"],
+        ["museums","Museums & Art"],["shows","Shows & Culture"],["animals","Ocean & Wildlife"],
+        ["island","Island Day"],["trains","Trains & Trams"],["relax","Relax & Unplug"]
+      ];
       bodyHtml = `
         <div class="glass-panel p-5 space-y-3.5 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="font-head text-lg font-bold">${esc(trip.title)} · Round 1 Digest</h3>
-            <span class="glass-sub px-2.5 py-1 font-bold" style="color: var(--primary);">${responded} / ${invitedAdults.length} adults responded</span>
+            <span class="glass-sub px-2.5 py-1 font-bold" style="color: var(--primary);">${respondedAdults} / ${invitedAdults.length} adults responded</span>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div class="glass-sub p-3 space-y-1.5"><div class="font-bold uppercase" style="color:var(--muted);">Extra Night Split</div>${rowGroup("extraNight", [["2a","2A: Algarve"],["2b","2B: Lisbon/Sintra"],["either","Either"]])}</div>
-            <div class="glass-sub p-3 space-y-1.5" style="border-color:rgba(217,119,6,0.35);"><div class="font-bold uppercase" style="color:var(--accent);">Funkle's 29th Birthday</div>${rowGroup("birthdayPlan", [["plan_a","Plan A: Benagil + sunset"],["plan_b","Plan B: Seville tapas"],["funkle","Funkle's Call"]])}</div>
-            <div class="glass-sub p-3 space-y-1.5"><div class="font-bold uppercase" style="color:var(--muted);">Lodging Style</div>${rowGroup("lodgingStyle", [["together","4-BR Together"],["hotels","Hotels"],["mix","Mix"]])}</div>
-            <div class="glass-sub p-3 space-y-1.5"><div class="font-bold uppercase" style="color:var(--muted);">Seville Vibe</div>${rowGroup("sevilleVibe", [["triana","Triana"],["porvenir","El Porvenir"],["either","Either"]])}</div>
-          </div>
+          ${(funkleDec.birthdayText || (funkleDec.birthdayVibe || []).length) ? `
+            <div class="glass-sub p-3 space-y-1" style="border:1.5px solid rgba(217,119,6,0.4);background:rgba(217,119,6,0.06);">
+              <div class="font-bold uppercase" style="color:#9a3412;">Funkle's 29th Birthday Wishes (Admin View)</div>
+              ${(funkleDec.birthdayVibe || []).length ? `<div><strong>Vibes:</strong> ${esc(funkleDec.birthdayVibe.join(", "))}</div>` : ""}
+              ${funkleDec.birthdayText ? `<div><strong>Note:</strong> ${esc(funkleDec.birthdayText)}</div>` : ""}
+            </div>` : ""}
           <div class="glass-sub p-3 space-y-1.5">
             <div class="font-bold uppercase" style="color:var(--muted);">Route Votes</div>
             ${(trip.ptRoutes || []).map(rt => {
@@ -2008,7 +2168,25 @@
               return `<div class="flex items-center justify-between gap-2"><span class="truncate">${esc(rt.name)}</span><span class="flex items-center gap-1.5 shrink-0">${avStack(who)}<strong>${who.length}</strong></span></div>`;
             }).join("")}
           </div>
-          ${notes ? `<div class="glass-sub p-3 space-y-1"><div class="font-bold uppercase" style="color:var(--muted);">Wishes &amp; Notes</div>${notes}</div>` : ""}
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div class="glass-sub p-3 space-y-1.5"><div class="font-bold uppercase" style="color:var(--muted);">Experiences (Adults + Kids)</div>${rowGroup("experiences", expKeys, true)}</div>
+            <div class="glass-sub p-3 space-y-1.5">
+              <div class="font-bold uppercase" style="color:var(--muted);">Pace &amp; Rhythm</div>
+              ${rowGroup("pace", [["relaxed","Relaxed"],["balanced","Balanced"],["see_all","See-it-all"]])}
+              <div class="pt-1 border-t" style="border-color:var(--border);">${rowGroup("rhythm", [["early","Early risers"],["rest","Afternoon rest"],["carfree","Car-free"]], true)}</div>
+            </div>
+            <div class="glass-sub p-3 space-y-1.5">
+              <div class="font-bold uppercase" style="color:var(--bad);">Please Skip (Vetoes)</div>
+              ${rowGroup("vetoes", [["mid_flight","Mid-trip flights"],["long_drive","Long drives"],["late_crowds","Late crowds"],["stairs","Steep hills/stairs"],["packed","Packed schedules"],["borders","Border crossings"]], true)}
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="glass-sub p-3 space-y-1.5"><div class="font-bold uppercase" style="color:var(--muted);">Lodging Style</div>${rowGroup("lodgingStyle", [["together","4-BR Together"],["hotels","Hotels"],["mix","Mix"]])}</div>
+            <div class="glass-sub p-3 space-y-1.5"><div class="font-bold uppercase" style="color:var(--muted);">Lodging Must-Haves</div>${rowGroup("mustHaves", [["washer","Washer/dryer"],["heated_pool","Heated pool"],["baths","3–4+ baths"],["parks","Near parks"],["quiet","Quiet bedrooms"]], true)}</div>
+            <div class="glass-sub p-3 space-y-1.5"><div class="font-bold uppercase" style="color:var(--muted);">Arrival Flexibility</div>${rowGroup("arrivalFlex", [["early","Mar 19 early"],["standard","Mar 20–Apr 3"],["late","Can stay later"]])}</div>
+          </div>
+          ${(trip.ptR1ExpIdeas || []).length ? `<div class="glass-sub p-3 space-y-1"><div class="font-bold uppercase" style="color:var(--muted);">Family Experience Wishes</div>${trip.ptR1ExpIdeas.map(w => `<div><strong>${esc(w.by)}:</strong> ${esc(w.text)}</div>`).join("")}</div>` : ""}
+          ${notes ? `<div class="glass-sub p-3 space-y-1"><div class="font-bold uppercase" style="color:var(--muted);">Adult Notes</div>${notes}</div>` : ""}
         </div>`;
     } else if (session.adminTab === "digest") {
       const avgLen = getAvgTripLength(trip);
