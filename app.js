@@ -987,7 +987,7 @@
       const showVeto = String(travel.maxStops || "1") !== "1";
 
       stepHtml = `
-        <div class="glass-panel panel-fill p-3 sm:p-4 gap-2.5">
+        <div class="glass-panel panel-fill pt-mobile-card p-3 sm:p-4 gap-2.5">
           <!-- Option A 3-way sub-tab toggle -->
           <div class="seg-vote shrink-0">
             <button type="button" data-r1-vtab="lodging" class="${vt === "lodging" ? "active-zero" : ""}">Lodging</button>
@@ -1119,7 +1119,7 @@
       const expData = activeMember ? (trip.r1KidIdeas[activeMember.id] || { vibes: [], notes: [] }) : null;
 
       stepHtml = `
-        <div class="glass-panel panel-fill p-3 sm:p-4 gap-2.5">
+        <div class="glass-panel panel-fill pt-mobile-card p-3 sm:p-4 gap-2.5">
           <!-- Single-row horizontal avatar strip (never wraps!) -->
           <div class="avatar-strip no-scrollbar">
             ${members.map(m => `
@@ -1200,7 +1200,7 @@
       const summaryItems = Object.values(grouped);
 
       stepHtml = `
-        <div class="glass-panel p-3 sm:p-4 flex flex-col gap-2.5 overflow-y-auto">
+        <div class="glass-panel pt-mobile-card p-3 sm:p-4 flex flex-col gap-2.5 overflow-y-auto">
           <!-- Single compact toolbar row -->
           <div class="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
             <div class="flex items-center gap-1">
