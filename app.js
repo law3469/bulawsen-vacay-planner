@@ -1329,27 +1329,19 @@
             </div>
             <div class="glass-sub px-2.5 py-1.5 flex items-center justify-between gap-2 flex-nowrap">
               <div class="text-xs font-bold leading-tight whitespace-nowrap shrink-0">Max Stay Locations</div>
-              <div class="seg-vote shrink-0" style="min-width: 158px;">
+              <div class="seg-vote shrink-0" style="min-width: 146px;">
                 ${MAX_STOPS_OPTS.map(ms => {
                   const active = String(travel.maxStops || "1") === ms;
                   return `<button type="button" data-max-stops="${ms}" ${!isAdult ? "disabled" : ""} class="${active ? "active-pos" : ""}">${ms}</button>`;
                 }).join("")}
               </div>
             </div>
-            ${showVeto ? `
-              <div class="veto-box space-y-1">
-                <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--bad);">Veto between stops (tap to rule out)</div>
-                <div class="flex flex-wrap gap-1.5">
-                  ${BETWEEN_VETO_OPTS.map(opt => {
-                    const on = (travel.betweenVeto || []).includes(opt.key);
-                    return `<button type="button" data-bv="${opt.key}" ${!isAdult ? "disabled" : ""} class="veto-chip ${on ? "active" : ""}">${on ? "✕ " : ""}${esc(opt.label)}</button>`;
-                  }).join("")}
-                </div>
-              </div>` : ""}
             <div class="space-y-1">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Vacation Concepts</span>
-                <span class="text-[9.5px] italic" style="color: var(--muted);">Vote each location</span>
+                ${showVeto
+                  ? `<button type="button" id="openBetweenVetoBtn" class="veto-chip ${(travel.betweenVeto || []).length ? "active" : ""}" style="padding:0.14rem 0.5rem;font-size:10px;">${(travel.betweenVeto || []).length ? `✕ Vetoes (${(travel.betweenVeto || []).length})` : "Vetoes ✎"}</button>`
+                  : `<span class="text-[9.5px] italic" style="color: var(--muted);">Vote each location</span>`}
               </div>
               <div class="sc-grid">
                 ${SUMMER_CONCEPTS.map(c => {
@@ -1649,23 +1641,45 @@
       t.updatedAt = new Date().toISOString();
       saveState(); renderR1();
     }));
+    function openBetweenVetoModal() {
+      const modal = document.getElementById("betweenVetoModal");
+      const body = document.getElementById("betweenVetoModalBody");
+      const countEl = document.getElementById("betweenVetoModalCount");
+      if (!modal || !body) return;
+      const draw = () => {
+        const t = ensureTravel();
+        const cur = Array.isArray(t.betweenVeto) ? t.betweenVeto : [];
+        body.innerHTML = BETWEEN_VETO_OPTS.map(opt => {
+          const on = cur.includes(opt.key);
+          return `<button type="button" data-modal-bv="${opt.key}" ${!isAdult ? "disabled" : ""} class="veto-chip ${on ? "active" : ""}">${on ? "✕ " : ""}${esc(opt.label)}</button>`;
+        }).join("");
+        if (countEl) countEl.textContent = cur.length ? `${cur.length} vetoed` : "No vetoes yet";
+        body.querySelectorAll("[data-modal-bv]").forEach(b => b.addEventListener("click", () => {
+          if (!isAdult) return;
+          const tr = ensureTravel();
+          const k = b.dataset.modalBv;
+          tr.betweenVeto = tr.betweenVeto.includes(k) ? tr.betweenVeto.filter(x => x !== k) : [...tr.betweenVeto, k];
+          tr.updatedAt = new Date().toISOString();
+          saveState();
+          draw();
+          renderR1();
+        }));
+      };
+      draw();
+      modal.classList.remove("hidden");
+    }
     document.querySelectorAll("[data-max-stops]").forEach(btn => btn.addEventListener("click", () => {
       if (!isAdult) return;
       syncVibeDraft();
       const t = ensureTravel();
-      t.maxStops = btn.dataset.maxStops;
+      const nextVal = btn.dataset.maxStops;
+      t.maxStops = nextVal;
       t.updatedAt = new Date().toISOString();
       saveState(); renderR1();
+      if (nextVal !== "1") openBetweenVetoModal();
     }));
-    document.querySelectorAll("[data-bv]").forEach(btn => btn.addEventListener("click", () => {
-      if (!isAdult) return;
-      syncVibeDraft();
-      const t = ensureTravel();
-      const k = btn.dataset.bv;
-      t.betweenVeto = t.betweenVeto.includes(k) ? t.betweenVeto.filter(x => x !== k) : [...t.betweenVeto, k];
-      t.updatedAt = new Date().toISOString();
-      saveState(); renderR1();
-    }));
+    const openBvBtn = document.getElementById("openBetweenVetoBtn");
+    if (openBvBtn) openBvBtn.addEventListener("click", openBetweenVetoModal);
     document.querySelectorAll("[data-sc-vote]").forEach(btn => btn.addEventListener("click", () => {
       if (!isAdult) return;
       syncVibeDraft();
@@ -4001,6 +4015,14 @@
   });
   if (ptStopModalEl) ptStopModalEl.addEventListener("click", (e) => {
     if (e.target === ptStopModalEl) ptStopModalEl.classList.add("hidden");
+  });
+  const bvModalEl = document.getElementById("betweenVetoModal");
+  const closeBv = document.getElementById("closeBetweenVetoModal");
+  if (closeBv) closeBv.addEventListener("click", () => bvModalEl?.classList.add("hidden"));
+  const doneBv = document.getElementById("doneBetweenVetoModal");
+  if (doneBv) doneBv.addEventListener("click", () => bvModalEl?.classList.add("hidden"));
+  if (bvModalEl) bvModalEl.addEventListener("click", (e) => {
+    if (e.target === bvModalEl) bvModalEl.classList.add("hidden");
   });
   const ptPhotoPrev = document.getElementById("ptStopPhotoPrev");
   if (ptPhotoPrev) ptPhotoPrev.addEventListener("click", () => { ptStopState.photoIdx -= 1; renderPtStopModal(); });
