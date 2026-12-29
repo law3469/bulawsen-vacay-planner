@@ -1119,51 +1119,42 @@
       const expData = activeMember ? (trip.r1KidIdeas[activeMember.id] || { vibes: [], notes: [] }) : null;
 
       stepHtml = `
-        <div class="glass-panel panel-fill pt-mobile-card p-3 sm:p-4 gap-2.5">
+        <div class="glass-panel panel-fill pt-mobile-card p-2.5 sm:p-4 gap-2">
           <!-- Single-row horizontal avatar strip (never wraps!) -->
           <div class="avatar-strip no-scrollbar">
             ${members.map(m => `
-              <button type="button" data-select-kid="${m.id}" class="avatar-tile ${m.id === activeMember.id ? "active" : ""}">
-                ${renderAvatar(m.avatar, "avatar-img-md", "text-lg")}
+              <button type="button" data-select-kid="${m.id}" class="avatar-tile avatar-tile-sm ${m.id === activeMember.id ? "active" : ""}">
+                ${renderAvatar(m.avatar, "avatar-img-sm", "text-base")}
                 <span class="text-[10px] font-bold truncate max-w-full">${esc(m.nickname || m.name)}</span>
               </button>`).join("")}
           </div>
 
-          <div class="glass-sub panel-fill p-3 gap-2">
-            <div class="flex items-center justify-between shrink-0">
-              <div class="flex items-center gap-2 font-bold text-xs sm:text-sm">
-                ${renderAvatar(activeMember.avatar, "avatar-img-sm", "text-base")}
-                <span>${esc(activeMember.nickname || activeMember.name)}</span>
-              </div>
-              <span class="text-[10px] font-semibold" style="color: ${activeMember.role === "adult" || activeMember.role === "kid_8plus" ? "var(--good)" : "var(--muted)"};">
-                ${activeMember.role === "adult" ? "Adult" : activeMember.role === "kid_8plus" ? "R3 Voter (8+)" : ROLE_LABELS[activeMember.role]}
-              </span>
-            </div>
-
+          <div class="glass-sub p-2 sm:p-3 flex flex-col gap-1.5 min-h-0">
             <div class="grid grid-cols-3 sm:grid-cols-6 gap-1 shrink-0">
               ${KID_VIBES.map(v => {
                 const on = (expData.vibes || []).includes(v.key) || (expData.vibes || []).includes(v.label);
-                return `<button type="button" data-kid-vibe="${v.key}" class="icon-tile exp-tile ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><img src="${v.img}" alt="" class="vec-icon" /><span>${v.label}</span></button>`;
+                return `<button type="button" data-kid-vibe="${v.key}" class="icon-tile exp-tile exp-tile-compact ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><img src="${v.img}" alt="" class="vec-icon" /><span>${v.label}</span></button>`;
               }).join("")}
             </div>
 
             <div class="flex gap-1.5 shrink-0">
-              <input id="r1KidNoteInput" type="text" class="field-input flex-1 py-1.5 text-xs" placeholder="Add idea for ${esc(activeMember.nickname || activeMember.name)}..." />
-              <button type="button" id="r1AddKidNoteBtn" class="btn-primary px-3.5 py-1.5 text-xs shrink-0">Add</button>
+              <input id="r1KidNoteInput" type="text" class="field-input flex-1 py-1 px-2.5 text-xs" placeholder="Add idea for ${esc(activeMember.nickname || activeMember.name)}..." />
+              <button type="button" id="r1AddKidNoteBtn" class="btn-primary px-3 py-1 text-xs shrink-0">Add</button>
             </div>
 
-            <ul class="panel-scroll space-y-1 text-xs">
-              ${expData.notes.length === 0 ? `<li class="italic text-[11px]" style="color: var(--muted);">No ideas added yet.</li>` : expData.notes.map((n, idx) => `
-                <li class="flex items-center justify-between gap-2 px-2.5 py-1 rounded-lg bg-white/80 border" style="border-color: var(--border);">
-                  <span>✨ ${esc(n)}</span>
-                  <button type="button" data-del-kid-note="${idx}" class="opacity-60 hover:opacity-100 font-bold">✕</button>
-                </li>`).join("")}
-            </ul>
+            ${expData.notes.length > 0 ? `
+              <ul class="space-y-1 text-xs max-h-[84px] overflow-y-auto pr-0.5">
+                ${expData.notes.map((n, idx) => `
+                  <li class="flex items-center justify-between gap-2 px-2.5 py-1 rounded-lg bg-white/80 border" style="border-color: var(--border);">
+                    <span>✨ ${esc(n)}</span>
+                    <button type="button" data-del-kid-note="${idx}" class="opacity-60 hover:opacity-100 font-bold">✕</button>
+                  </li>`).join("")}
+              </ul>` : ""}
           </div>
 
-          <div class="flex items-center justify-between pt-2 border-t shrink-0" style="border-color: var(--border);">
-            <button type="button" data-r1-go="cal" class="btn-soft px-3 py-1.5 text-xs">← Calendar</button>
-            <button type="button" data-r1-go="vibe" class="btn-primary px-3.5 py-1.5 text-xs">Next: Lodging →</button>
+          <div class="flex items-center justify-between pt-1.5 border-t shrink-0" style="border-color: var(--border);">
+            <button type="button" data-r1-go="cal" class="btn-soft px-3 py-1 text-xs">← Calendar</button>
+            <button type="button" data-r1-go="vibe" class="btn-primary px-3.5 py-1 text-xs">Next: Lodging →</button>
           </div>
         </div>`;
     }

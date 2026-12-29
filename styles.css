@@ -1166,6 +1166,20 @@ html, body {
   .pt-mobile-card > .panel-scroll {
     padding-bottom: 0.4rem !important;
   }
+  .avatar-tile-sm {
+    min-width: 58px;
+    padding: 0.28rem 0.35rem;
+    gap: 0.18rem;
+  }
+  .exp-tile-compact {
+    padding: 0.28rem 0.2rem !important;
+    gap: 0.12rem !important;
+    font-size: 0.63rem !important;
+  }
+  .exp-tile-compact .vec-icon {
+    width: 24px !important;
+    height: 24px !important;
+  }
   .glass-modal {
     max-height: 80dvh !important;
     margin-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
