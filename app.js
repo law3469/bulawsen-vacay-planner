@@ -432,15 +432,168 @@
     return createSeedState();
   }
 
+  let syncTimer = null;
+  let syncInFlight = false;
+  let syncPending = false;
+  let syncStatusText = "";
+  let syncStatusColor = "";
+  const deletedItemIds = new Set();
+
+  function setSyncBadge(text, color) {
+    syncStatusText = text;
+    syncStatusColor = color;
+    const badge = document.getElementById("backendStatusBadge");
+    if (badge) {
+      badge.textContent = text;
+      badge.style.color = color;
+    }
+  }
+
+  function mergeById(remoteArr, localArr) {
+    const map = new Map();
+    (Array.isArray(remoteArr) ? remoteArr : []).forEach(it => {
+      if (it && it.id && !deletedItemIds.has(it.id)) map.set(it.id, it);
+    });
+    (Array.isArray(localArr) ? localArr : []).forEach(it => {
+      if (it && it.id && !deletedItemIds.has(it.id)) map.set(it.id, it);
+    });
+    return [...map.values()];
+  }
+
+  function mergeRemoteAndLocal(remote, local, user, isAdminEdit) {
+    const merged = ensureStateSchema(JSON.parse(JSON.stringify(remote)));
+    const hhId = user.householdId;
+    const userId = user.id;
+    const hhMemberIds = new Set((local.roster || []).filter(p => p.householdId === hhId).map(p => p.id));
+
+    if (isAdminEdit) {
+      merged.settings = local.settings;
+      merged.households = local.households;
+      merged.roster = local.roster;
+    } else {
+      // Preserve active user's own profile nickname/avatar edits without overwriting others
+      const localMe = (local.roster || []).find(p => p.id === userId);
+      if (localMe) {
+        const idx = (merged.roster || []).findIndex(p => p.id === userId);
+        if (idx >= 0) {
+          merged.roster[idx] = { ...merged.roster[idx], nickname: localMe.nickname, avatar: localMe.avatar };
+        }
+      }
+    }
+
+    (local.trips || []).forEach(lt => {
+      let rt = (merged.trips || []).find(x => x.id === lt.id);
+      if (!rt) {
+        if (isAdminEdit) merged.trips.push(lt);
+        return;
+      }
+      if (isAdminEdit) {
+        rt.title = lt.title;
+        rt.subtitle = lt.subtitle;
+        rt.status = lt.status;
+        rt.year = lt.year;
+        rt.template = lt.template;
+        rt.invitedHouseholds = lt.invitedHouseholds;
+        rt.calMonths = lt.calMonths;
+        rt.lockedSeason = lt.lockedSeason;
+        rt.r5WinningLocation = lt.r5WinningLocation;
+        rt.rounds = lt.rounds;
+        rt.r2DateWindows = lt.r2DateWindows;
+        rt.r2Options = lt.r2Options;
+        rt.r3Options = lt.r3Options;
+        rt.r4Options = lt.r4Options;
+        rt.r5Options = lt.r5Options;
+      }
+      // Per-household slices
+      if (lt.r1Surveys && lt.r1Surveys[hhId] !== undefined) {
+        rt.r1Surveys = rt.r1Surveys || {};
+        rt.r1Surveys[hhId] = lt.r1Surveys[hhId];
+      }
+      if (lt.r1Availability && lt.r1Availability[hhId] !== undefined) {
+        rt.r1Availability = rt.r1Availability || {};
+        rt.r1Availability[hhId] = lt.r1Availability[hhId];
+      }
+      // Per-household kid/experience ideas
+      if (lt.r1KidIdeas) {
+        rt.r1KidIdeas = rt.r1KidIdeas || {};
+        hhMemberIds.forEach(mid => {
+          if (lt.r1KidIdeas[mid] !== undefined) rt.r1KidIdeas[mid] = lt.r1KidIdeas[mid];
+        });
+      }
+      // Per-user voting/travel slices
+      ["r1TravelByAdult", "r2Votes", "r3Votes", "r4Votes", "r5Votes", "ptR1Decisions", "ptStayVotes"].forEach(mapKey => {
+        if (lt[mapKey] && lt[mapKey][userId] !== undefined) {
+          rt[mapKey] = rt[mapKey] || {};
+          rt[mapKey][userId] = lt[mapKey][userId];
+        }
+      });
+      // Append-friendly shared proposal lists
+      if (lt.template === "anchored4") {
+        rt.ptRoutes = mergeById(rt.ptRoutes, lt.ptRoutes);
+        rt.ptStays = mergeById(rt.ptStays, lt.ptStays);
+        rt.ptExpIdeas = mergeById(rt.ptExpIdeas, lt.ptExpIdeas);
+        rt.ptR1ExpIdeas = mergeById(rt.ptR1ExpIdeas, lt.ptR1ExpIdeas);
+      }
+    });
+    return merged;
+  }
+
+  let pendingAdminSave = false;
+  async function flushRemoteSave() {
+    const api = (state.settings.apiUrl || "").replace(/\/+$/, "");
+    if (!api || !session.unlocked) return;
+    if (syncInFlight) { syncPending = true; return; }
+    syncInFlight = true;
+    const isAdminEdit = pendingAdminSave;
+    pendingAdminSave = false;
+    setSyncBadge("Saving…", "var(--accent)");
+    try {
+      const headers = { "X-Passcode": state.settings.familyPasscode || "family2027" };
+      let payloadState = state;
+      try {
+        const getRes = await fetch(`${api}/api/state`, { headers });
+        const getData = await getRes.json();
+        if (getRes.ok && getData && getData.ok && getData.state) {
+          payloadState = mergeRemoteAndLocal(getData.state, state, getUser(), isAdminEdit);
+          const preservedUrl = api;
+          state = payloadState;
+          state.settings.apiUrl = preservedUrl;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+        }
+      } catch (_) {}
+      const postRes = await fetch(`${api}/api/state`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...headers },
+        body: JSON.stringify({ state: payloadState })
+      });
+      if (postRes.ok) {
+        setSyncBadge("Saved ✓", "var(--good)");
+        clearTimeout(flushRemoteSave._fadeT);
+        flushRemoteSave._fadeT = setTimeout(() => {
+          if (!syncInFlight && !syncPending) setSyncBadge("Cloudflare D1 Live", "var(--good)");
+        }, 2500);
+      } else {
+        setSyncBadge("Saved locally", "var(--accent)");
+      }
+    } catch (_) {
+      setSyncBadge("Saved locally", "var(--accent)");
+    } finally {
+      syncInFlight = false;
+      if (syncPending) {
+        syncPending = false;
+        flushRemoteSave();
+      }
+    }
+  }
+
   function saveState() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    if (session.activeTab === "admin") pendingAdminSave = true;
     const api = (state.settings.apiUrl || "").replace(/\/+$/, "");
     if (api && session.unlocked) {
-      fetch(`${api}/api/state`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-Passcode": state.settings.familyPasscode || "" },
-        body: JSON.stringify({ state })
-      }).catch(() => {});
+      setSyncBadge("Saving…", "var(--accent)");
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(flushRemoteSave, 300);
     }
   }
 
@@ -639,8 +792,13 @@
     document.getElementById("headerTitle").textContent = state.settings.appTitle;
     document.getElementById("gateTitle").textContent = state.settings.appTitle;
     const badge = document.getElementById("backendStatusBadge");
-    badge.textContent = state.settings.apiUrl ? "Cloudflare D1 Live" : "Local Mode";
-    badge.style.color = state.settings.apiUrl ? "var(--good)" : "var(--accent)";
+    if (syncStatusText) {
+      badge.textContent = syncStatusText;
+      badge.style.color = syncStatusColor || "var(--good)";
+    } else {
+      badge.textContent = state.settings.apiUrl ? "Cloudflare D1 Live" : "Local Mode";
+      badge.style.color = state.settings.apiUrl ? "var(--good)" : "var(--accent)";
+    }
 
     const trip = getTrip();
     document.getElementById("headerTripBtn").textContent = trip.title + (trip.status === "archived" ? " (Archived)" : "");
@@ -1905,6 +2063,7 @@
     delBtn.classList.toggle("hidden", !canDel);
     delBtn.onclick = () => {
       if (!confirm("Remove this proposed route?")) return;
+      deletedItemIds.add(rt.id);
       trip.ptRoutes = trip.ptRoutes.filter(x => x.id !== rt.id);
       Object.values(trip.ptR1Decisions || {}).forEach(d => {
         if (Array.isArray(d.routeIds)) d.routeIds = d.routeIds.filter(x => x !== rt.id);
