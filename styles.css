@@ -823,4 +823,22 @@ html, body {
   overflow-y: auto;
 }
 
+/* Custom Modern Flat-Duotone Vector Button Icons */
+.vec-icon {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  display: inline-block;
+  flex-shrink: 0;
+  pointer-events: none;
+  transition: transform 0.14s ease;
+}
+.icon-tile:hover .vec-icon {
+  transform: scale(1.06);
+}
+.vec-icon-sm {
+  width: 22px;
+  height: 22px;
+}
+
 

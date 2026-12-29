@@ -18,35 +18,35 @@
   ];
 
   const HOUSING_STYLES = [
-    { key: "shared_house", icon: "🏡", label: "Big shared house" },
-    { key: "condos", icon: "🏘️", label: "Separate condos" },
-    { key: "cabins", icon: "🌲", label: "Cabins / cottages" },
-    { key: "resort", icon: "🏝️", label: "Resort" },
-    { key: "hotel", icon: "🏨", label: "Hotel" },
-    { key: "lodge", icon: "🏔️", label: "Boutique lodge" }
+    { key: "shared_house", img: "assets/icons/shared_house.png", label: "Big shared house" },
+    { key: "condos", img: "assets/icons/condos.png", label: "Separate condos" },
+    { key: "cabins", img: "assets/icons/cabins.png", label: "Cabins / cottages" },
+    { key: "resort", img: "assets/icons/resort.png", label: "Resort" },
+    { key: "hotel", img: "assets/icons/hotel.png", label: "Hotel" },
+    { key: "lodge", img: "assets/icons/lodge.png", label: "Boutique lodge" }
   ];
 
   const LODGING_FEATURES = [
-    { key: "kitchen", icon: "🍳", label: "Full kitchen" },
-    { key: "pool", icon: "🏊", label: "Pool / hot tub" },
-    { key: "main_floor", icon: "🛏️", label: "Main-floor bed" },
-    { key: "yard", icon: "🌳", label: "Yard / hang area" },
-    { key: "game_room", icon: "🎮", label: "Game / bunk room" },
-    { key: "walkable", icon: "🚶", label: "Walkable" },
-    { key: "accessible", icon: "♿", label: "Ramp / elevator" },
-    { key: "laundry", icon: "🧺", label: "Washer / dryer" }
+    { key: "kitchen", img: "assets/icons/kitchen.png", label: "Full kitchen" },
+    { key: "pool", img: "assets/icons/pool.png", label: "Pool / hot tub" },
+    { key: "yard_firepit", img: "assets/icons/yard_firepit.png", label: "Yard & fire pit" },
+    { key: "game_room", img: "assets/icons/game_room.png", label: "Game / bunk room" },
+    { key: "walkable", img: "assets/icons/walkable.png", label: "Walkable" },
+    { key: "laundry", img: "assets/icons/laundry.png", label: "Washer / dryer" },
+    { key: "baby_gear", img: "assets/icons/baby_gear.png", label: "Baby gear" },
+    { key: "water_bike", img: "assets/icons/water_bike.png", label: "Water / bike gear" }
   ];
 
   const KID_VIBES = [
-    { key: "beach", icon: "🏖️", label: "Beach" },
-    { key: "theme_park", icon: "🎢", label: "Theme Park" },
-    { key: "animals", icon: "🦓", label: "Animals" },
-    { key: "waterpark", icon: "🏊", label: "Waterpark" },
-    { key: "hiking", icon: "🥾", label: "Hiking" },
-    { key: "trains", icon: "🚂", label: "Trains" },
-    { key: "ice_cream", icon: "🍦", label: "Ice Cream" },
-    { key: "campfire", icon: "🏕️", label: "Campfire" },
-    { key: "museums", icon: "🎨", label: "Museums" }
+    { key: "beach", img: "assets/icons/beach.png", label: "Beach" },
+    { key: "theme_park", img: "assets/icons/theme_park.png", label: "Theme Park" },
+    { key: "animals", img: "assets/icons/animals.png", label: "Animals" },
+    { key: "waterpark", img: "assets/icons/waterpark.png", label: "Waterpark" },
+    { key: "hiking", img: "assets/icons/hiking.png", label: "Hiking" },
+    { key: "trains", img: "assets/icons/trains.png", label: "Trains" },
+    { key: "ice_cream", img: "assets/icons/ice_cream.png", label: "Ice Cream" },
+    { key: "campfire", img: "assets/icons/campfire.png", label: "Campfire" },
+    { key: "museums", img: "assets/icons/museums.png", label: "Museums" }
   ];
 
   const THEME_META = [
@@ -361,9 +361,8 @@
                 <div class="text-[10px] font-bold uppercase tracking-wide mb-1" style="color: var(--muted);">Housing Styles (multi-select)</div>
                 <div class="grid grid-cols-3 gap-1.5">
                   ${HOUSING_STYLES.map(opt => {
-                    const label = `${opt.icon} ${opt.label}`;
-                    const on = (survey.housingStyles || []).includes(label) || (survey.housingStyles || []).includes(opt.key);
-                    return `<button type="button" data-housing-style="${opt.key}" class="icon-tile tight-tile ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><span class="text-base">${opt.icon}</span><span>${esc(opt.label)}</span></button>`;
+                    const on = (survey.housingStyles || []).includes(opt.key) || (survey.housingStyles || []).includes(opt.label);
+                    return `<button type="button" data-housing-style="${opt.key}" class="icon-tile tight-tile ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><img src="${opt.img}" alt="" class="vec-icon" /><span>${esc(opt.label)}</span></button>`;
                   }).join("")}
                 </div>
               </div>
@@ -371,9 +370,8 @@
                 <div class="text-[10px] font-bold uppercase tracking-wide mb-1" style="color: var(--muted);">Preferred Features (multi-select)</div>
                 <div class="grid grid-cols-4 gap-1.5">
                   ${LODGING_FEATURES.map(opt => {
-                    const label = `${opt.icon} ${opt.label}`;
-                    const on = (survey.lodgingFeatures || []).includes(label) || (survey.lodgingFeatures || []).includes(opt.key);
-                    return `<button type="button" data-lodging-feature="${opt.key}" class="icon-tile tight-tile ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><span class="text-base">${opt.icon}</span><span>${esc(opt.label)}</span></button>`;
+                    const on = (survey.lodgingFeatures || []).includes(opt.key) || (survey.lodgingFeatures || []).includes(opt.label);
+                    return `<button type="button" data-lodging-feature="${opt.key}" class="icon-tile tight-tile ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><img src="${opt.img}" alt="" class="vec-icon" /><span>${esc(opt.label)}</span></button>`;
                   }).join("")}
                 </div>
               </div>
@@ -465,8 +463,8 @@
 
             <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5 shrink-0">
               ${KID_VIBES.map(v => {
-                const on = (expData.vibes || []).includes(v.key) || (expData.vibes || []).includes(`${v.icon} ${v.label}`);
-                return `<button type="button" data-kid-vibe="${v.key}" class="icon-tile tight-tile ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><span class="text-base">${v.icon}</span><span>${v.label}</span></button>`;
+                const on = (expData.vibes || []).includes(v.key) || (expData.vibes || []).includes(v.label);
+                return `<button type="button" data-kid-vibe="${v.key}" class="icon-tile tight-tile ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><img src="${v.img}" alt="" class="vec-icon" /><span>${v.label}</span></button>`;
               }).join("")}
             </div>
 
