@@ -1832,6 +1832,11 @@
               }).join("")}
             </div>
           </div>
+
+          <div class="flex gap-2 items-center">
+            <input id="ptPaceNote" type="text" class="field-input py-1.5 text-xs flex-1" value="${esc(dec.paceNote || "")}" ${!isAdult ? "disabled" : ""} placeholder="Add comments about pace, rhythm, or vetoes..." />
+            ${isAdult ? `<button type="button" id="ptPaceSaveNote" class="btn-primary px-3.5 py-1.5 text-xs shrink-0">Save</button>` : ""}
+          </div>
         </div>`;
     } else if (step === "lodging") {
       bodyHtml = `
@@ -1943,6 +1948,7 @@
     const syncPtDrafts = () => {
       const d = ensureDec();
       const bt = document.getElementById("ptBdayText"); if (bt && isFunkle) d.birthdayText = bt.value;
+      const pn = document.getElementById("ptPaceNote"); if (pn && isAdult) d.paceNote = pn.value;
       const ni = document.getElementById("ptR1Note"); if (ni && isAdult) d.note = ni.value;
     };
     document.querySelectorAll("[data-pt-r1]").forEach(b => b.addEventListener("click", () => { syncPtDrafts(); session.ptR1Step = b.dataset.ptR1; renderPtR1(); }));
@@ -1984,6 +1990,8 @@
       ensureDec().birthdayText = (document.getElementById("ptBdayText")?.value || "").trim();
       saveState(); toast("Birthday wishes saved (private to you & Admin)!");
     });
+    const psn = document.getElementById("ptPaceSaveNote");
+    if (psn) psn.addEventListener("click", () => { ensureDec().paceNote = (document.getElementById("ptPaceNote")?.value || "").trim(); saveState(); toast("Saved!"); });
     const sn = document.getElementById("ptR1SaveNote");
     if (sn) sn.addEventListener("click", () => { ensureDec().note = (document.getElementById("ptR1Note")?.value || "").trim(); saveState(); toast("Saved!"); });
     document.querySelectorAll("[data-pt-route]").forEach(b => b.addEventListener("click", () => {
@@ -2473,9 +2481,12 @@
         const who = Object.entries(decs).filter(([, d]) => d && (isArr ? (d[field] || []).includes(val) : d[field] === val)).map(([uid]) => uid);
         return `<div class="flex items-center justify-between gap-2"><span>${esc(lbl)}</span><span class="flex items-center gap-1.5 shrink-0">${avStack(who)}<strong>${who.length}</strong></span></div>`;
       }).join("");
-      const notes = Object.entries(decs).filter(([, d]) => d && d.note).map(([uid, d]) => {
+      const notes = Object.entries(decs).filter(([, d]) => d && (d.paceNote || d.note)).map(([uid, d]) => {
         const p = state.roster.find(x => x.id === uid);
-        return `<div><strong>${esc(p ? (p.nickname || p.name) : uid)}:</strong> ${esc(d.note)}</div>`;
+        const parts = [];
+        if (d.paceNote) parts.push(`Pace: ${d.paceNote}`);
+        if (d.note) parts.push(`Lodging: ${d.note}`);
+        return `<div><strong>${esc(p ? (p.nickname || p.name) : uid)}:</strong> ${esc(parts.join(" · "))}</div>`;
       }).join("");
       const funklePerson = state.roster.find(p => p.householdId === "bro");
       const funkleDec = funklePerson ? (decs[funklePerson.id] || {}) : {};
