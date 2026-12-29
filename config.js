@@ -8,7 +8,7 @@
  */
 window.FAMILY_TRIP_CONFIG = {
   APP_TITLE: "A BuLawSen Kinda Vacay Planner",
-  API_URL: "",
+  API_URL: "https://bulawsen-vacay-api.law3469.workers.dev",
   DEFAULT_FAMILY_PASSCODE: "family2027", // Only used in local/demo mode
   DEFAULT_ADMIN_PIN: "2027"              // Only used in local/demo mode
 };
