@@ -3066,7 +3066,7 @@
     document.getElementById("panel-admin").innerHTML = `
       <div class="glass-sub admin-bar shrink-0 flex items-center justify-between gap-2 px-2.5 sm:px-3 py-1">
         <div class="admin-underline-tabs no-scrollbar flex-1" style="border-bottom:none;padding:0;">
-          ${[["rounds","Trips"],["digest","Digest"],["builder","Builder"],["families","Families"]]
+          ${[["rounds","Trips"],["digest","Digest"],["builder","Builder"],["families","Households"]]
             .map(([k,l]) => `<button type="button" data-atab="${k}" class="admin-utab ${session.adminTab === k ? "active" : ""}">${l}</button>`).join("")}
         </div>
         <button type="button" id="adminBackToTripBtn" class="btn-soft px-2.5 py-1 text-[11px] shrink-0">← Back</button>
