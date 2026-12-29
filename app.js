@@ -207,50 +207,50 @@
           id: "rt_iberia", name: "Lisbon → Algarve → Seville → Madrid", sub: "Classic Iberia Easter · 13 nights",
           img: "assets/portugal/route_iberia.jpg", codes: ["LIS", "FAO", "SVQ", "MAD"],
           highlights: [
-            ["Lisbon", "Oceanário sea otters, yellow trams & Sintra fairytale castles"],
-            ["Algarve", "Heated cliffside pool, Benagil sea caves & Portimão anchor"],
-            ["Seville", "Easter processions, Plaza de España boats & tapas"],
-            ["Madrid", "El Retiro rowboats, park picnics & museums"]
+            ["Lisbon", "Trams & Oceanário", "assets/portugal/hl_lisbon.jpg"],
+            ["Algarve", "Sea caves & pool", "assets/portugal/hl_algarve.jpg"],
+            ["Seville", "Canal boats & tapas", "assets/portugal/hl_seville.jpg"],
+            ["Madrid", "Retiro park & boats", "assets/portugal/hl_madrid.jpg"]
           ]
         },
         {
-          id: "rt_coast", name: "Lisbon → Algarve (3n) → Cascais/Sintra → Lisbon", sub: "All-Portugal Coastal pace",
+          id: "rt_coast", name: "Lisbon → Algarve → Cascais / Sintra", sub: "All-Portugal Coastal pace",
           img: "assets/portugal/route_coast.jpg", codes: ["LIS", "FAO", "SIN", "LIS"],
           highlights: [
-            ["Lisbon", "Gentle arrival by parks, playgrounds & riverside pastéis"],
-            ["Algarve", "Relaxed 3-night villa exhale, beach coves & Thu Mar 25 anchor"],
-            ["Cascais / Sintra", "Unhurried fairytale palaces & oceanfront bike paths"],
-            ["Lisbon Finale", "Easy car-free farewell dinner & quick LIS airport hop"]
+            ["Lisbon", "Trams & parks", "assets/portugal/hl_lisbon.jpg"],
+            ["Algarve", "3n villa & coves", "assets/portugal/hl_algarve.jpg"],
+            ["Sintra", "Fairytale castles", "assets/portugal/hl_sintra.jpg"],
+            ["Riverfront", "Sunset pastéis", "assets/portugal/hl_lisbon_finale.jpg"]
           ]
         },
         {
-          id: "rt_azores", name: "Lisbon → Algarve → Azores (São Miguel)", sub: "Volcanic lakes, hot springs & whales",
+          id: "rt_azores", name: "Lisbon → Algarve → Azores", sub: "Crater lakes & hot springs",
           img: "assets/portugal/route_azores.jpg", codes: ["LIS", "FAO", "PDL"],
           highlights: [
-            ["Lisbon", "Streetcars, waterfront views & warm custard tarts"],
-            ["Algarve", "Sandstone cliffs, pool lounging & Portimão anchor"],
-            ["Furnas Valley", "Steaming thermal botanical pools framed by hydrangeas"],
-            ["São Miguel Coast", "Emerald crater lake viewpoints & whale/dolphin watching"]
+            ["Lisbon", "Trams & waterfront", "assets/portugal/hl_lisbon.jpg"],
+            ["Algarve", "Cliffs & pool", "assets/portugal/hl_algarve.jpg"],
+            ["Furnas", "Warm thermal pools", "assets/portugal/hl_furnas.jpg"],
+            ["São Miguel", "Crater lakes & whales", "assets/portugal/hl_azores_coast.jpg"]
           ]
         },
         {
-          id: "rt_marrakech", name: "Lisbon → Algarve → Marrakech & Agafay", sub: "Warm desert pools, souks & camel rides",
+          id: "rt_marrakech", name: "Lisbon → Algarve → Marrakech", sub: "Warm desert pools & lanterns",
           img: "assets/portugal/route_marrakech.jpg", codes: ["LIS", "FAO", "RAK"],
           highlights: [
-            ["Lisbon", "Playgrounds, Oceanário & easy city sightseeing"],
-            ["Algarve", "Heated villa pool, sea arches & Thu Mar 25 anchor"],
-            ["Marrakech Oasis", "Sunny palm-lined resort pools & palace gardens"],
-            ["Agafay Desert", "Golden-hour camel rides & lantern-lit courtyard dinners"]
+            ["Lisbon", "Trams & Oceanário", "assets/portugal/hl_lisbon.jpg"],
+            ["Algarve", "Sea arches & pool", "assets/portugal/hl_algarve.jpg"],
+            ["Marrakech", "Palm resort pool", "assets/portugal/hl_marrakech.jpg"],
+            ["Agafay", "Camels & lanterns", "assets/portugal/hl_agafay.jpg"]
           ]
         },
         {
-          id: "rt_budapest", name: "Lisbon → Algarve → Budapest", sub: "Danube river, castle towers & thermal baths",
+          id: "rt_budapest", name: "Lisbon → Algarve → Budapest", sub: "Danube views & thermal baths",
           img: "assets/portugal/route_budapest.jpg", codes: ["LIS", "FAO", "BUD"],
           highlights: [
-            ["Lisbon", "Sunny hills, tram rides & Belém riverside walk"],
-            ["Algarve", "Golden beach recovery & Portimão biometrics anchor"],
-            ["Danube Evening", "Glowing Parliament views & family river cruise at sunset"],
-            ["Buda & Baths", "Fairytale Fisherman's Bastion, chimney cakes & warm baths"]
+            ["Lisbon", "Hills & trams", "assets/portugal/hl_lisbon.jpg"],
+            ["Algarve", "Golden cliffs & pool", "assets/portugal/hl_algarve.jpg"],
+            ["Danube", "Sunset river cruise", "assets/portugal/hl_danube.jpg"],
+            ["Buda", "Castles & warm baths", "assets/portugal/hl_buda_baths.jpg"]
           ]
         }
       ],
@@ -404,7 +404,7 @@
           if (def) {
             if (!r.img) r.img = def.img;
             if (!Array.isArray(r.codes)) r.codes = def.codes;
-            if (!Array.isArray(r.highlights) || !r.highlights.length) r.highlights = def.highlights;
+            if (!Array.isArray(r.highlights) || !r.highlights.length || !r.highlights[0][2]) r.highlights = def.highlights;
             if (r.proposedBy === "Plan Doc" || r.proposedBy === "Sheet Idea") delete r.proposedBy;
           }
         });
@@ -1699,7 +1699,7 @@
       bodyHtml = `
         <div class="panel-scroll space-y-2 pr-0.5 text-xs">
           <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Tap a route for 4-point highlights · Tap Vote to pick</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+          <div class="grid grid-cols-2 lg:grid-cols-3 gap-2">
             ${trip.ptRoutes.map(rt => {
               const on = (dec.routeIds || []).includes(rt.id);
               const bgStyle = rt.img
@@ -1709,29 +1709,29 @@
                 <div class="pt-route-card ${on ? "active" : ""}" style="display:flex;flex-direction:column;">
                   <div data-pt-preview="${rt.id}" class="pt-route-banner" style="${bgStyle};cursor:pointer;">
                     <div class="pt-route-scrim"></div>
-                    <span class="pt-dec-stamp" style="top:6px;right:6px;z-index:2;">✓</span>
-                    <div style="position:absolute;left:8px;right:8px;bottom:6px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:4px;">
+                    <span class="pt-dec-stamp" style="top:5px;right:5px;z-index:2;">✓</span>
+                    <div style="position:absolute;left:6px;right:6px;bottom:5px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:3px;">
                       ${dotStrip(rt.codes)}
-                      ${rt.proposedBy && !["Plan Doc","Sheet Idea","Plan"].includes(rt.proposedBy) ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full" style="background:rgba(255,255,255,0.9);color:var(--text);">${esc(rt.proposedBy)}</span>` : ""}
+                      ${rt.proposedBy && !["Plan Doc","Sheet Idea","Plan"].includes(rt.proposedBy) ? `<span class="text-[8px] font-bold px-1.5 py-0.5 rounded-full truncate max-w-[64px]" style="background:rgba(255,255,255,0.9);color:var(--text);">${esc(rt.proposedBy)}</span>` : ""}
                     </div>
                   </div>
-                  <div class="p-2.5 flex-1 flex flex-col justify-between gap-2">
+                  <div class="p-2 flex-1 flex flex-col justify-between gap-1.5">
                     <div data-pt-preview="${rt.id}" style="cursor:pointer;">
-                      <div class="font-bold text-xs leading-snug">${esc(rt.name)}</div>
-                      <div class="text-[10px] mt-0.5" style="color: var(--muted);">${esc(rt.sub || "")}</div>
+                      <div class="font-bold text-[11px] sm:text-xs leading-tight">${esc(rt.name)}</div>
+                      <div class="text-[9px] sm:text-[10px] mt-0.5 line-clamp-1" style="color: var(--muted);">${esc(rt.sub || "")}</div>
                     </div>
-                    <div class="flex items-center justify-between gap-1.5 pt-1.5 border-t" style="border-color: var(--border);">
-                      <button type="button" data-pt-preview="${rt.id}" class="text-[10px] font-bold underline decoration-dotted" style="color: var(--primary);">4 Highlights</button>
-                      ${isAdult ? `<button type="button" data-pt-route="${rt.id}" class="${on ? "btn-primary" : "btn-soft"} px-2.5 py-0.5 text-[10px]">${on ? "✓ Picked" : "Vote"}</button>` : ""}
+                    <div class="flex items-center justify-between gap-1 pt-1 border-t" style="border-color: var(--border);">
+                      <button type="button" data-pt-preview="${rt.id}" class="text-[9px] sm:text-[10px] font-bold underline decoration-dotted" style="color: var(--primary);">Highlights</button>
+                      ${isAdult ? `<button type="button" data-pt-route="${rt.id}" class="${on ? "btn-primary" : "btn-soft"} px-2 py-0.5 text-[10px]">${on ? "✓" : "Vote"}</button>` : ""}
                     </div>
                   </div>
                 </div>`;
             }).join("")}
             ${isAdult ? `
-              <button type="button" id="openPtBuilderBtn" class="pt-route-card flex flex-col items-center justify-center p-5 text-center gap-1.5" style="border-style:dashed;border-color:rgba(15,118,110,0.45);background:rgba(15,118,110,0.04);min-height:142px;">
-                <span class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-lg" style="background:rgba(15,118,110,0.12);color:var(--primary);">+</span>
-                <span class="font-bold text-xs" style="color:var(--primary);">Build &amp; Propose a Route</span>
-                <span class="text-[10px]" style="color:var(--muted);">Pick 2–4 stops &amp; share highlights</span>
+              <button type="button" id="openPtBuilderBtn" class="pt-route-card flex flex-col items-center justify-center p-3 text-center gap-1" style="border-style:dashed;border-color:rgba(15,118,110,0.45);background:rgba(15,118,110,0.04);min-height:124px;">
+                <span class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-base" style="background:rgba(15,118,110,0.12);color:var(--primary);">+</span>
+                <span class="font-bold text-[11px]" style="color:var(--primary);">Build Route</span>
+                <span class="text-[9px]" style="color:var(--muted);">2–4 stops</span>
               </button>` : ""}
           </div>
           ${!isAdult ? `<div class="text-[10px] italic" style="color: var(--muted);">Kids can vote on Experiences in the next tab!</div>` : ""}
@@ -2036,11 +2036,18 @@
     }
     const hl = Array.isArray(rt.highlights) && rt.highlights.length
       ? rt.highlights
-      : [["Overview", rt.sub || "Explore the stops at a relaxed family pace."]];
-    document.getElementById("ptPrevHighlights").innerHTML = hl.map(([title, desc], i) => `
-      <div class="glass-sub px-2.5 py-2 flex items-start gap-2">
-        <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5" style="background:rgba(15,118,110,0.14);color:var(--primary);">${i + 1}</span>
-        <div class="leading-snug"><strong class="font-bold">${esc(title)}:</strong> <span style="color:var(--muted);">${esc(desc)}</span></div>
+      : [["Overview", rt.sub || "Explore at a relaxed pace.", rt.img || ""]];
+    const hlBox = document.getElementById("ptPrevHighlights");
+    hlBox.className = "grid grid-cols-2 gap-2";
+    hlBox.innerHTML = hl.slice(0, 4).map(([title, desc, img], i) => `
+      <div class="rounded-xl overflow-hidden border bg-white/90 flex flex-col" style="border-color: var(--border);">
+        <div class="relative h-20 bg-cover bg-center" style="background-image:${img ? `url('${esc(img)}')` : "linear-gradient(135deg,#0f766e,#d97706)"};">
+          <span style="position:absolute;top:5px;left:5px;width:18px;height:18px;border-radius:999px;background:rgba(15,23,42,0.72);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;">${i + 1}</span>
+        </div>
+        <div class="px-2 py-1.5 leading-tight">
+          <div class="font-bold text-[11px] truncate">${esc(title)}</div>
+          <div class="text-[10px] truncate" style="color:var(--muted);">${esc(desc)}</div>
+        </div>
       </div>`).join("");
 
     const voteBtn = document.getElementById("ptPrevVoteBtn");

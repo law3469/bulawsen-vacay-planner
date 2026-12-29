@@ -1128,6 +1128,23 @@ html, body {
     font-size: 0.64rem;
   }
   .pt-route-banner {
-    height: 68px;
+    height: 62px;
+  }
+  .pt-dot-strip {
+    font-size: 0.54rem;
+    gap: 0.16rem;
+  }
+  .pt-dot-strip .seg {
+    width: 6px;
+  }
+  .app-stage {
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .panel-scroll {
+    padding-bottom: calc(1.75rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .glass-modal {
+    max-height: 82dvh !important;
+    margin-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
   }
 }
