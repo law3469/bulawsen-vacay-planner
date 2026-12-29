@@ -886,12 +886,10 @@
           { key: "vec", lbl: "Vector" },
           { key: "retro", lbl: "Retro" }
         ];
-        const perStyleCount = person.avatarBase === "boise_k4" ? 8 : 4;
-        const indices = Array.from({ length: perStyleCount }, (_, idx) => idx + 1);
         html += `<div class="col-span-6 space-y-1.5 pt-1">
-          <div class="text-[11px] font-bold uppercase tracking-wide" style="color: var(--muted);">Custom Activities & Looks (${perStyleCount * 4})</div>
+          <div class="text-[11px] font-bold uppercase tracking-wide" style="color: var(--muted);">Custom Activities & Looks (16)</div>
           <div class="grid grid-cols-4 gap-1.5 max-h-[46dvh] overflow-y-auto pr-0.5">
-            ${varStyles.flatMap(vs => indices.map(i => {
+            ${varStyles.flatMap(vs => [1, 2, 3, 4].map(i => {
               const path = `assets/avatars/variants/${person.avatarBase}_${vs.key}_${i}.jpg`;
               const active = person.avatar === path;
               return `<button type="button" data-em="${path}" class="relative aspect-square rounded-xl overflow-hidden border-2 bg-white/90 hover:scale-105 transition p-0" style="border-color:${active ? "var(--primary)" : "var(--border)"};" title="${vs.lbl} ${i}">
