@@ -614,12 +614,74 @@
     return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
+  const THEME_PACKS = {
+    summer: Array.from({ length: 10 }, (_, i) => `assets/themes/summer/summer_${String(i + 1).padStart(2, "0")}.jpg`),
+    portugal: Array.from({ length: 10 }, (_, i) => `assets/themes/portugal/pt_${String(i + 1).padStart(2, "0")}.jpg`)
+  };
+  let activeThemePackKey = null;
+  let activeThemeIdx = 0;
+  let activeBgLayer = "A";
+  let themeRotateTimer = null;
+
+  function getTripThemePackKey(trip) {
+    if (!trip) return "summer";
+    const id = String(trip.id || "").toLowerCase();
+    const title = String(trip.title || "").toLowerCase();
+    if (id.includes("pt") || title.includes("portugal")) return "portugal";
+    return "summer";
+  }
+
+  function preloadBackdrop(url) {
+    const img = new Image();
+    img.src = url;
+  }
+
+  function crossfadeBackdrop(url) {
+    const elA = document.getElementById("themeBgA");
+    const elB = document.getElementById("themeBgB");
+    if (!elA || !elB) return;
+    const nextEl = activeBgLayer === "A" ? elB : elA;
+    const prevEl = activeBgLayer === "A" ? elA : elB;
+    nextEl.style.backgroundImage = `url("${url}")`;
+    // Force reflow so opacity transition fires smoothly
+    void nextEl.offsetWidth;
+    nextEl.classList.add("is-visible");
+    prevEl.classList.remove("is-visible");
+    activeBgLayer = activeBgLayer === "A" ? "B" : "A";
+  }
+
   function applyTheme(t) { document.body.setAttribute("data-theme", t || "coastal"); }
+
   function syncTheme() {
-    if (state.settings.autoRoundTheme && state.settings.roundThemes[session.activeTab]) {
-      applyTheme(state.settings.roundThemes[session.activeTab]);
-    } else {
-      applyTheme(state.settings.globalTheme || "coastal");
+    const trip = getActiveTrip();
+    const packKey = getTripThemePackKey(trip);
+    const pack = THEME_PACKS[packKey] || THEME_PACKS.summer;
+    applyTheme("coastal");
+
+    if (packKey !== activeThemePackKey) {
+      activeThemePackKey = packKey;
+      activeThemeIdx = 0;
+      const elA = document.getElementById("themeBgA");
+      const elB = document.getElementById("themeBgB");
+      if (elA && elB) {
+        if (!elA.style.backgroundImage && !elB.style.backgroundImage) {
+          elA.style.backgroundImage = `url("${pack[0]}")`;
+          elA.classList.add("is-visible");
+          elB.classList.remove("is-visible");
+          activeBgLayer = "A";
+        } else {
+          crossfadeBackdrop(pack[0]);
+        }
+      }
+      preloadBackdrop(pack[1 % pack.length]);
+      if (themeRotateTimer) clearInterval(themeRotateTimer);
+      themeRotateTimer = setInterval(() => {
+        if (document.hidden) return;
+        const curPack = THEME_PACKS[activeThemePackKey] || THEME_PACKS.summer;
+        activeThemeIdx = (activeThemeIdx + 1) % curPack.length;
+        crossfadeBackdrop(curPack[activeThemeIdx]);
+        preloadBackdrop(curPack[(activeThemeIdx + 1) % curPack.length]);
+      }, 60000);
     }
   }
 

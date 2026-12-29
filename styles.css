@@ -117,11 +117,25 @@ html, body {
   position: fixed;
   inset: 0;
   z-index: -2;
+  background-color: #dce6e7;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.theme-bg-layer {
+  position: absolute;
+  inset: 0;
   background-image: var(--bg-image);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  transition: background-image 0.45s ease;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+  will-change: opacity;
+}
+
+.theme-bg-layer.is-visible {
+  opacity: 1;
 }
 
 .theme-scrim {
@@ -1138,14 +1152,17 @@ html, body {
     width: 6px;
   }
   .app-stage {
-    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)) !important;
+    padding-bottom: calc(2.75rem + env(safe-area-inset-bottom, 0px)) !important;
   }
   .panel-scroll {
-    padding-bottom: calc(1.75rem + env(safe-area-inset-bottom, 0px)) !important;
+    padding-bottom: calc(3.25rem + env(safe-area-inset-bottom, 0px)) !important;
   }
   .glass-modal {
-    max-height: 82dvh !important;
-    margin-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    max-height: 80dvh !important;
+    margin-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  }
+  #toast {
+    bottom: calc(1.75rem + env(safe-area-inset-bottom, 0px)) !important;
   }
 }
 
