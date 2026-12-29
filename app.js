@@ -38,15 +38,24 @@
   ];
 
   const KID_VIBES = [
-    { key: "beach", img: "assets/icons/beach.png", label: "Beach" },
-    { key: "theme_park", img: "assets/icons/theme_park.png", label: "Theme Park" },
-    { key: "animals", img: "assets/icons/animals.png", label: "Animals" },
-    { key: "waterpark", img: "assets/icons/waterpark.png", label: "Waterpark" },
-    { key: "hiking", img: "assets/icons/hiking.png", label: "Hiking" },
-    { key: "trains", img: "assets/icons/trains.png", label: "Trains" },
-    { key: "ice_cream", img: "assets/icons/ice_cream.png", label: "Ice Cream" },
-    { key: "campfire", img: "assets/icons/campfire.png", label: "Campfire" },
-    { key: "museums", img: "assets/icons/museums.png", label: "Museums" }
+    { key: "beach", img: "assets/icons/beach.png", label: "Beach & Ocean" },
+    { key: "lake_boating", img: "assets/icons/lake_boating.png", label: "Lake & Boating" },
+    { key: "waterpark", img: "assets/icons/waterpark.png", label: "Waterparks" },
+    { key: "hiking", img: "assets/icons/hiking.png", label: "Mts & Hiking" },
+    { key: "animals", img: "assets/icons/animals.png", label: "Wildlife & Zoo" },
+    { key: "national_parks", img: "assets/icons/national_parks.png", label: "National Parks" },
+    { key: "campfire", img: "assets/icons/campfire.png", label: "Campfires" },
+    { key: "theme_park", img: "assets/icons/theme_park.png", label: "Theme Parks" },
+    { key: "historic_towns", img: "assets/icons/historic_towns.png", label: "Historic Towns" },
+    { key: "museums", img: "assets/icons/museums.png", label: "Museums" },
+    { key: "trains", img: "assets/icons/trains.png", label: "Scenic Trains" },
+    { key: "food_culture", img: "assets/icons/food_culture.png", label: "Food & Culture" },
+    { key: "snow_winter", img: "assets/icons/snow_winter.png", label: "Snow & Winter" },
+    { key: "relax_unplug", img: "assets/icons/relax_unplug.png", label: "Relax & Unplug" },
+    { key: "sports_games", img: "assets/icons/sports_games.png", label: "Sports & Games" },
+    { key: "live_shows", img: "assets/icons/live_shows.png", label: "Live Shows" },
+    { key: "farms_orchards", img: "assets/icons/farms_orchards.png", label: "Farms & Orchards" },
+    { key: "island_hopping", img: "assets/icons/island_hopping.png", label: "Island Hopping" }
   ];
 
   const THEME_META = [
@@ -461,10 +470,10 @@
               </span>
             </div>
 
-            <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5 shrink-0">
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-1 shrink-0">
               ${KID_VIBES.map(v => {
                 const on = (expData.vibes || []).includes(v.key) || (expData.vibes || []).includes(v.label);
-                return `<button type="button" data-kid-vibe="${v.key}" class="icon-tile tight-tile ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><img src="${v.img}" alt="" class="vec-icon" /><span>${v.label}</span></button>`;
+                return `<button type="button" data-kid-vibe="${v.key}" class="icon-tile exp-tile ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><img src="${v.img}" alt="" class="vec-icon" /><span>${v.label}</span></button>`;
               }).join("")}
             </div>
 
