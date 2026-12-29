@@ -189,10 +189,11 @@
       lockedSeason: "Spring Break (Mar 20–Apr 3, 2027)",
       rounds: {
         r1: { open: true, revealed: false },
-        r2: { open: true, revealed: false },
+        r2: { open: false, revealed: false },
         r3: { open: false, revealed: false },
         r4: { open: false, revealed: false }
       },
+      ptR2LockedOnce: true,
       r1Surveys: {},
       r1TravelByAdult: {},
       r1KidIdeas: {},
@@ -357,6 +358,12 @@
         if (!Array.isArray(t.ptStays)) t.ptStays = [];
         if (!t.ptStayVotes) t.ptStayVotes = {};
         if (!Array.isArray(t.ptExpIdeas)) t.ptExpIdeas = [];
+        if (t.id === "trip_pt_2027" && !t.ptR2LockedOnce) {
+          t.rounds.r2.open = false;
+          t.rounds.r3.open = false;
+          t.rounds.r4.open = false;
+          t.ptR2LockedOnce = true;
+        }
       }
     });
     return s;
@@ -591,9 +598,11 @@
     const nav = document.getElementById("navTabs");
     if (nav) {
       const defs = getTripRoundDefs(trip);
-      nav.innerHTML = defs.map(([k, label]) =>
-        `<button data-tab="${k}" class="nav-tab whitespace-nowrap ${k === session.activeTab ? "active" : ""}">${esc(label)}</button>`
-      ).join("");
+      const lockSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1px;margin-left:3px;opacity:0.7;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+      nav.innerHTML = defs.map(([k, label]) => {
+        const locked = trip.rounds && trip.rounds[k] && trip.rounds[k].open === false;
+        return `<button data-tab="${k}" class="nav-tab whitespace-nowrap ${k === session.activeTab ? "active" : ""}" style="${locked ? "opacity:0.62;" : ""}">${esc(label)}${locked ? lockSvg : ""}</button>`;
+      }).join("");
       nav.querySelectorAll(".nav-tab").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
     }
     const gearBtn = document.getElementById("openAdminGearBtn");
@@ -607,9 +616,31 @@
     syncTheme(); renderHeader(); renderActivePanel();
   }
 
+  function renderLockedRound(tabId, trip) {
+    const def = getTripRoundDefs(trip).find(([k]) => k === tabId);
+    const label = def ? def[1] : tabId.toUpperCase();
+    const el = document.getElementById("panel-" + tabId);
+    if (!el) return;
+    el.innerHTML = `
+      <div class="glass-panel p-6 sm:p-8 text-center flex flex-col items-center justify-center gap-3 my-auto">
+        <div class="w-12 h-12 rounded-2xl flex items-center justify-center" style="background: rgba(15,118,110,0.1); color: var(--primary);">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <div class="font-head text-lg sm:text-xl font-bold">${esc(label)} is Locked</div>
+        <p class="text-xs sm:text-sm max-w-sm" style="color: var(--muted);">We're wrapping up Round 1 first so the outcome shapes this round. Admin can unlock it anytime in <strong>Settings (⚙) → Rounds</strong>.</p>
+        <button type="button" id="lockedGoR1Btn" class="btn-primary px-4 py-2 text-xs mt-1">← Back to Round 1</button>
+      </div>`;
+    const btn = document.getElementById("lockedGoR1Btn");
+    if (btn) btn.addEventListener("click", () => switchTab("r1"));
+  }
+
   function renderActivePanel() {
     const trip = getTrip();
     if (session.activeTab === "admin") { renderAdmin(); return; }
+    if (trip.rounds && trip.rounds[session.activeTab] && trip.rounds[session.activeTab].open === false) {
+      renderLockedRound(session.activeTab, trip);
+      return;
+    }
     if (trip.template === "anchored4") {
       if (session.activeTab === "r1") renderPtR1();
       if (session.activeTab === "r2") renderPtR2();
