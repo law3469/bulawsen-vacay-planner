@@ -2740,27 +2740,6 @@
         </div>`;
     }
 
-    if (session.adminTab === "themes") {
-      bodyHtml = `
-        <div class="glass-panel p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-head text-lg font-bold">Global Theme</h3>
-            <label class="flex items-center gap-2 text-xs cursor-pointer"><input id="adminAutoRoundTheme" type="checkbox" ${state.settings.autoRoundTheme ? "checked" : ""} /><span>Different theme per round</span></label>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            ${THEME_META.map(t => `<button type="button" data-pick-global-theme="${t.id}" class="theme-thumb ${state.settings.globalTheme === t.id ? "active" : ""}" style="background-image:url('${t.img}')"><span class="theme-thumb-label">${t.label}</span></button>`).join("")}
-          </div>
-          ${state.settings.autoRoundTheme ? `
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2 border-t text-xs" style="border-color: var(--border);">
-              ${["r1", "r2", "r3", "r4", "r5"].map(rk => `
-                <div class="glass-sub p-2.5 space-y-1.5">
-                  <div class="font-bold uppercase">Round ${rk[1]}</div>
-                  <div class="grid grid-cols-2 gap-1">${THEME_META.map(t => `<button type="button" data-rt="${rk}:${t.id}" class="h-8 rounded-lg border-2 bg-cover bg-center" style="background-image:url('${t.img}');border-color:${state.settings.roundThemes[rk] === t.id ? "var(--primary)" : "transparent"};"></button>`).join("")}</div>
-                </div>`).join("")}
-            </div>` : ""}
-        </div>`;
-    }
-
     if (session.adminTab === "heatmap") {
       const m = session.adminCalMonth;
       const blanks = Array.from({ length: START_DOW_2027[m] }, () => `<div class="min-h-[50px]"></div>`).join("");
@@ -2804,7 +2783,7 @@
 
     document.getElementById("panel-admin").innerHTML = `
       <div class="admin-underline-tabs no-scrollbar shrink-0">
-        ${[["rounds","Rounds"],["digest","Digest"],["builder","Builder"],["families","Families"],["themes","Themes"],["heatmap","Heatmap"],["backend","Backend"]]
+        ${[["rounds","Rounds"],["digest","Digest"],["builder","Builder"],["families","Families"],["heatmap","Heatmap"],["backend","Backend"]]
           .map(([k,l]) => `<button type="button" data-atab="${k}" class="admin-utab ${session.adminTab === k ? "active" : ""}">${l}</button>`).join("")}
       </div>
       <div class="${session.adminTab === "heatmap" ? "panel-fill" : "panel-scroll space-y-3 pr-0.5"}">${bodyHtml}</div>
@@ -2959,10 +2938,6 @@
       saveState(); renderHeader(); renderAdmin();
     }));
 
-    document.querySelectorAll("[data-pick-global-theme]").forEach(b => b.addEventListener("click", () => { state.settings.globalTheme = b.dataset.pickGlobalTheme; saveState(); syncTheme(); renderAdmin(); }));
-    const autoRt = document.getElementById("adminAutoRoundTheme");
-    if (autoRt) autoRt.addEventListener("change", () => { state.settings.autoRoundTheme = autoRt.checked; saveState(); syncTheme(); renderAdmin(); });
-    document.querySelectorAll("[data-rt]").forEach(b => b.addEventListener("click", () => { const [rk, tid] = b.dataset.rt.split(":"); state.settings.roundThemes[rk] = tid; saveState(); syncTheme(); renderAdmin(); }));
     const ap = document.getElementById("adminCalPrev"), an = document.getElementById("adminCalNext");
     if (ap) ap.addEventListener("click", () => { if (session.adminCalMonth > 0) { session.adminCalMonth--; renderAdmin(); } });
     if (an) an.addEventListener("click", () => { if (session.adminCalMonth < 11) { session.adminCalMonth++; renderAdmin(); } });
