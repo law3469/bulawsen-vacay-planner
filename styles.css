@@ -651,6 +651,7 @@ html, body {
   display: inline-block;
   flex-shrink: 0;
 }
+.avatar-img-xs { width: 18px; height: 18px; }
 .avatar-img-sm { width: 26px; height: 26px; }
 .avatar-img-md { width: 34px; height: 34px; }
 .avatar-img-lg { width: 52px; height: 52px; }
@@ -934,3 +935,160 @@ html, body {
   color: var(--bad);
   text-decoration: line-through;
 }
+
+/* Portugal Round 1 Visual Upgrades */
+.pt-timeline {
+  display: flex;
+  align-items: center;
+  gap: 0.28rem;
+  overflow-x: auto;
+  padding: 0.35rem 0.55rem;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--border);
+  font-size: 0.65rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pt-tl-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  padding: 0.14rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(15, 118, 110, 0.08);
+  color: var(--text);
+}
+.pt-tl-node.anchor {
+  background: rgba(217, 119, 6, 0.16);
+  color: #9a3412;
+  border: 1px solid rgba(217, 119, 6, 0.35);
+}
+.pt-tl-line {
+  flex: 1 0 10px;
+  height: 1.5px;
+  background: rgba(15, 118, 110, 0.28);
+  border-radius: 999px;
+}
+
+.pt-route-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 2px solid var(--border);
+  background: rgba(255, 255, 255, 0.9);
+  text-align: left;
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+  cursor: pointer;
+}
+.pt-route-card:hover { transform: translateY(-1px); }
+.pt-route-card.active {
+  border-color: var(--primary);
+  box-shadow: 0 4px 14px rgba(15, 118, 110, 0.18);
+}
+.pt-route-banner {
+  position: relative;
+  height: 76px;
+  background-size: cover;
+  background-position: center;
+}
+@media (min-width: 640px) {
+  .pt-route-banner { height: 88px; }
+}
+.pt-route-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(15, 23, 42, 0.58) 0%, rgba(15, 23, 42, 0.06) 65%);
+}
+.pt-dot-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+.pt-dot-strip .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #fde68a;
+  display: inline-block;
+}
+.pt-dot-strip .seg {
+  width: 12px;
+  height: 1.5px;
+  background: rgba(255, 255, 255, 0.72);
+  display: inline-block;
+}
+
+.pt-dec-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.22rem;
+  padding: 0.48rem 0.35rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: rgba(255, 255, 255, 0.88);
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.15;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+.pt-dec-card.active {
+  border-color: var(--primary);
+  background: rgba(15, 118, 110, 0.1);
+  color: var(--primary);
+}
+.pt-dec-card.accent.active {
+  border-color: var(--accent);
+  background: rgba(217, 119, 6, 0.14);
+  color: #9a3412;
+}
+.pt-dec-stamp {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.56rem;
+  font-weight: 800;
+  opacity: 0;
+  transform: scale(0.75);
+  transition: all 0.12s ease;
+}
+.pt-dec-card.active .pt-dec-stamp,
+.pt-route-card.active .pt-dec-stamp {
+  opacity: 1;
+  transform: scale(1);
+}
+.pt-dec-card.accent.active .pt-dec-stamp { background: var(--accent); }
+
+.pt-avatar-stack {
+  display: inline-flex;
+  align-items: center;
+}
+.pt-avatar-stack img {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  object-fit: cover;
+  border: 1.5px solid #fff;
+  margin-left: -4px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+.pt-avatar-stack img:first-child { margin-left: 0; }
+
