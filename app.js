@@ -880,7 +880,7 @@
       badge.textContent = syncStatusText;
       badge.style.color = syncStatusColor || "var(--good)";
     } else {
-      badge.textContent = state.settings.apiUrl ? "Cloudflare D1 Live" : "Local Mode";
+      badge.innerHTML = state.settings.apiUrl ? `<span class="hidden sm:inline">Cloudflare </span>D1 Live` : `<span class="sm:hidden">Local</span><span class="hidden sm:inline">Local Mode</span>`;
       badge.style.color = state.settings.apiUrl ? "var(--good)" : "var(--accent)";
     }
 
