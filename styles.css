@@ -313,3 +313,91 @@ html, body {
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Compact Segmented Sub-Tab Bar (used in Round 1 & Admin) */
+.subtab-bar {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+  max-width: 100%;
+}
+.subtab-btn {
+  padding: 0.42rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+.subtab-btn.active {
+  background: var(--primary);
+  color: var(--primary-fg);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+/* Avatar Tile inside "Who Are You?" Picker */
+.avatar-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.65rem 0.5rem;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.78);
+  transition: all 0.12s ease;
+  cursor: pointer;
+}
+.avatar-tile:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+.avatar-tile.active {
+  background: var(--primary);
+  color: var(--primary-fg);
+  border-color: var(--primary);
+}
+
+/* Theme Thumbnail Card in Admin -> Themes */
+.theme-thumb {
+  position: relative;
+  height: 92px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid var(--border);
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: flex-end;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+.theme-thumb:hover {
+  transform: translateY(-1px);
+}
+.theme-thumb.active {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.22);
+}
+.theme-thumb-label {
+  width: 100%;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #162a30;
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(8px);
+}
+
+.avatar-pill {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+

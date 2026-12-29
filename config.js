@@ -1,13 +1,14 @@
 /**
- * Family Trip Studio — Frontend Configuration
+ * A BuLawSen Kinda Vacay Planner — Frontend Configuration
  *
- * Leave APPS_SCRIPT_URL blank to run in instant local/demo mode (saved in localStorage).
- * Once you deploy apps-script/Code.gs as a Google Apps Script Web App,
- * paste its Web App URL below (or set it in the Admin tab -> Backend Connection).
+ * Leave API_URL blank to run in instant local/demo mode (saved in localStorage).
+ * Once you deploy cloudflare-worker/ to Cloudflare Workers + D1,
+ * paste your Worker URL below (e.g. "https://bulawsen-vacay-api.<subdomain>.workers.dev")
+ * OR set it in Admin -> Backend.
  */
 window.FAMILY_TRIP_CONFIG = {
   APP_TITLE: "A BuLawSen Kinda Vacay Planner",
-  APPS_SCRIPT_URL: "",
+  API_URL: "",
   DEFAULT_FAMILY_PASSCODE: "family2027", // Only used in local/demo mode
   DEFAULT_ADMIN_PIN: "2027"              // Only used in local/demo mode
 };
