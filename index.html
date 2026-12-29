@@ -100,6 +100,72 @@
     </div>
   </div>
 
+  <!-- Portugal Route 4-Point Highlights Preview Modal -->
+  <div id="ptRoutePreviewModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4" style="background: rgba(15, 25, 30, 0.45); backdrop-filter: blur(8px);">
+    <div class="glass-modal w-full max-w-md overflow-hidden p-0">
+      <div id="ptPrevBanner" class="relative h-36 bg-cover bg-center">
+        <div class="pt-route-scrim"></div>
+        <button type="button" id="closePtPreviewModal" class="btn-soft px-2.5 py-1 text-xs" style="position:absolute;top:10px;right:10px;z-index:2;background:rgba(255,255,255,0.9);">✕</button>
+        <div style="position:absolute;left:14px;right:14px;bottom:10px;z-index:2;">
+          <div id="ptPrevDotStrip"></div>
+          <h3 id="ptPrevTitle" class="font-head text-lg font-bold text-white leading-tight mt-1" style="text-shadow:0 1px 4px rgba(0,0,0,0.45);"></h3>
+        </div>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span id="ptPrevSub" style="color: var(--muted);" class="font-medium"></span>
+          <span id="ptPrevProposer" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:rgba(15,118,110,0.1);color:var(--primary);"></span>
+        </div>
+        <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">4-Point Itinerary Highlights</div>
+        <div id="ptPrevHighlights" class="space-y-1.5"></div>
+        <div class="flex items-center justify-between gap-2 pt-2 border-t" style="border-color: var(--border);">
+          <button type="button" id="ptPrevDeleteBtn" class="hidden btn-soft px-3 py-1.5 text-xs" style="color: var(--bad);">Delete</button>
+          <div class="flex-1"></div>
+          <button type="button" id="ptPrevVoteBtn" class="btn-primary px-4 py-2 text-xs">Vote for This Route</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Portugal Build & Propose Your Own Route Modal -->
+  <div id="ptRouteBuilderModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4" style="background: rgba(15, 25, 30, 0.45); backdrop-filter: blur(8px);">
+    <div class="glass-modal w-full max-w-md p-5 space-y-3 text-xs">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="font-head text-lg font-bold">Build &amp; Propose a Route</h3>
+        <button type="button" id="closePtBuilderModal" class="btn-soft px-2.5 py-1 text-xs">✕</button>
+      </div>
+      <div class="rounded-xl px-3 py-2 text-[11px] font-semibold" style="background:rgba(217,119,6,0.12);border:1px solid rgba(217,119,6,0.35);color:#9a3412;">
+        ★ Anchor reminder: Thu Mar 25 in Portimão, Algarve is baked in.
+      </div>
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Your Stops (2–4)</span>
+          <div id="ptBldDotPreview" class="text-[10px] font-bold" style="color: var(--primary);"></div>
+        </div>
+        <div id="ptBldSelectedStops" class="flex flex-wrap gap-1.5"></div>
+        <div class="flex flex-wrap gap-1" id="ptBldQuickStops"></div>
+        <div class="flex gap-1.5">
+          <input id="ptBldCustomStop" type="text" class="field-input py-1 text-xs flex-1" placeholder="Add another city (e.g. Valencia, Málaga)..." />
+          <button type="button" id="ptBldAddCustomBtn" class="btn-soft px-3 py-1 text-xs shrink-0">+ Add</button>
+        </div>
+      </div>
+      <div class="space-y-1.5">
+        <input id="ptBldSub" type="text" class="field-input py-1 text-xs" placeholder="Short vibe (e.g. Coastal pace & castles · 13 nights)" />
+        <div class="text-[10px] font-bold uppercase tracking-wide pt-1" style="color: var(--muted);">4-Point Highlights (optional)</div>
+        <div class="grid grid-cols-1 gap-1.5">
+          <input id="ptBldH1" type="text" class="field-input py-1 text-xs" placeholder="1. Highlight (e.g. Lisbon trams & Sintra castles)" />
+          <input id="ptBldH2" type="text" class="field-input py-1 text-xs" placeholder="2. Highlight (e.g. Algarve heated pool & sea caves)" />
+          <input id="ptBldH3" type="text" class="field-input py-1 text-xs" placeholder="3. Highlight (e.g. Your 3rd stop highlight...)" />
+          <input id="ptBldH4" type="text" class="field-input py-1 text-xs" placeholder="4. Highlight (e.g. Finale highlight...)" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t" style="border-color: var(--border);">
+        <button type="button" id="cancelPtBuilderBtn" class="btn-soft px-3.5 py-1.5 text-xs">Cancel</button>
+        <button type="button" id="submitPtBuilderBtn" class="btn-primary px-4 py-1.5 text-xs">Propose Route</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Calm, Compact Sticky Header -->
   <header class="app-header">
     <div class="max-w-5xl mx-auto px-3 sm:px-4 pt-2 pb-0 space-y-1">

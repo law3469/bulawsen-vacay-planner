@@ -203,11 +203,56 @@
         }
       },
       ptRoutes: [
-        { id: "rt_iberia", name: "Lisbon → Algarve → Seville → Madrid", sub: "Classic Iberia Easter · 13 nights", img: "assets/portugal/route_iberia.jpg", codes: ["LIS", "FAO", "SVQ", "MAD"] },
-        { id: "rt_coast", name: "Lisbon → Algarve (3n) → Cascais/Sintra → Lisbon", sub: "All-Portugal Coastal pace", img: "assets/portugal/route_coast.jpg", codes: ["LIS", "FAO", "SIN", "LIS"] },
-        { id: "rt_azores", name: "Lisbon → Algarve → Azores (São Miguel)", sub: "Volcanic lakes, hot springs & whales", img: "assets/portugal/route_azores.jpg", codes: ["LIS", "FAO", "PDL"] },
-        { id: "rt_marrakech", name: "Lisbon → Algarve → Marrakech & Agafay", sub: "Warm desert pools, souks & camel rides", img: "assets/portugal/route_marrakech.jpg", codes: ["LIS", "FAO", "RAK"] },
-        { id: "rt_budapest", name: "Lisbon → Algarve → Budapest", sub: "Danube river, castle towers & thermal baths", img: "assets/portugal/route_budapest.jpg", codes: ["LIS", "FAO", "BUD"] }
+        {
+          id: "rt_iberia", name: "Lisbon → Algarve → Seville → Madrid", sub: "Classic Iberia Easter · 13 nights",
+          img: "assets/portugal/route_iberia.jpg", codes: ["LIS", "FAO", "SVQ", "MAD"],
+          highlights: [
+            ["Lisbon", "Oceanário sea otters, yellow trams & Sintra fairytale castles"],
+            ["Algarve", "Heated cliffside pool, Benagil sea caves & Portimão anchor"],
+            ["Seville", "Easter processions, Plaza de España boats & tapas"],
+            ["Madrid", "El Retiro rowboats, park picnics & museums"]
+          ]
+        },
+        {
+          id: "rt_coast", name: "Lisbon → Algarve (3n) → Cascais/Sintra → Lisbon", sub: "All-Portugal Coastal pace",
+          img: "assets/portugal/route_coast.jpg", codes: ["LIS", "FAO", "SIN", "LIS"],
+          highlights: [
+            ["Lisbon", "Gentle arrival by parks, playgrounds & riverside pastéis"],
+            ["Algarve", "Relaxed 3-night villa exhale, beach coves & Thu Mar 25 anchor"],
+            ["Cascais / Sintra", "Unhurried fairytale palaces & oceanfront bike paths"],
+            ["Lisbon Finale", "Easy car-free farewell dinner & quick LIS airport hop"]
+          ]
+        },
+        {
+          id: "rt_azores", name: "Lisbon → Algarve → Azores (São Miguel)", sub: "Volcanic lakes, hot springs & whales",
+          img: "assets/portugal/route_azores.jpg", codes: ["LIS", "FAO", "PDL"],
+          highlights: [
+            ["Lisbon", "Streetcars, waterfront views & warm custard tarts"],
+            ["Algarve", "Sandstone cliffs, pool lounging & Portimão anchor"],
+            ["Furnas Valley", "Steaming thermal botanical pools framed by hydrangeas"],
+            ["São Miguel Coast", "Emerald crater lake viewpoints & whale/dolphin watching"]
+          ]
+        },
+        {
+          id: "rt_marrakech", name: "Lisbon → Algarve → Marrakech & Agafay", sub: "Warm desert pools, souks & camel rides",
+          img: "assets/portugal/route_marrakech.jpg", codes: ["LIS", "FAO", "RAK"],
+          highlights: [
+            ["Lisbon", "Playgrounds, Oceanário & easy city sightseeing"],
+            ["Algarve", "Heated villa pool, sea arches & Thu Mar 25 anchor"],
+            ["Marrakech Oasis", "Sunny palm-lined resort pools & palace gardens"],
+            ["Agafay Desert", "Golden-hour camel rides & lantern-lit courtyard dinners"]
+          ]
+        },
+        {
+          id: "rt_budapest", name: "Lisbon → Algarve → Budapest", sub: "Danube river, castle towers & thermal baths",
+          img: "assets/portugal/route_budapest.jpg", codes: ["LIS", "FAO", "BUD"],
+          highlights: [
+            ["Lisbon", "Sunny hills, tram rides & Belém riverside walk"],
+            ["Algarve", "Golden beach recovery & Portimão biometrics anchor"],
+            ["Danube Evening", "Glowing Parliament views & family river cruise at sunset"],
+            ["Buda & Baths", "Fairytale Fisherman's Bastion, chimney cakes & warm baths"]
+          ]
+        }
       ],
       ptR1Decisions: {}, // adultId -> { routeIds: [], extraNight: "", birthdayPlan: "", lodgingStyle: "", sevilleVibe: "", note: "" }
       ptStops: ["Lisbon", "Algarve", "Seville", "Madrid"],
@@ -353,17 +398,14 @@
       if (!t.r5Votes) t.r5Votes = {};
       if (t.template === "anchored4") {
         if (!Array.isArray(t.ptRoutes)) t.ptRoutes = [];
-        const ptMeta = {
-          rt_iberia: { img: "assets/portugal/route_iberia.jpg", codes: ["LIS", "FAO", "SVQ", "MAD"] },
-          rt_coast: { img: "assets/portugal/route_coast.jpg", codes: ["LIS", "FAO", "SIN", "LIS"] },
-          rt_azores: { img: "assets/portugal/route_azores.jpg", codes: ["LIS", "FAO", "PDL"] },
-          rt_marrakech: { img: "assets/portugal/route_marrakech.jpg", codes: ["LIS", "FAO", "RAK"] },
-          rt_budapest: { img: "assets/portugal/route_budapest.jpg", codes: ["LIS", "FAO", "BUD"] }
-        };
+        const ptDefaults = createPortugalTrip().ptRoutes;
         t.ptRoutes.forEach(r => {
-          if (ptMeta[r.id]) {
-            if (!r.img) r.img = ptMeta[r.id].img;
-            if (!Array.isArray(r.codes)) r.codes = ptMeta[r.id].codes;
+          const def = ptDefaults.find(x => x.id === r.id);
+          if (def) {
+            if (!r.img) r.img = def.img;
+            if (!Array.isArray(r.codes)) r.codes = def.codes;
+            if (!Array.isArray(r.highlights) || !r.highlights.length) r.highlights = def.highlights;
+            if (r.proposedBy === "Plan Doc" || r.proposedBy === "Sheet Idea") delete r.proposedBy;
           }
         });
         if (!t.ptR1Decisions) t.ptR1Decisions = {};
@@ -1497,36 +1539,43 @@
     if (step === "routes") {
       bodyHtml = `
         <div class="panel-scroll space-y-2 pr-0.5 text-xs">
-          <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Tap all route(s) you're excited about</div>
+          <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Tap a route for 4-point highlights · Tap Vote to pick</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
             ${trip.ptRoutes.map(rt => {
               const on = (dec.routeIds || []).includes(rt.id);
               const bgStyle = rt.img
                 ? `background-image:url('${esc(rt.img)}');`
-                : `background:linear-gradient(135deg,#0f766e,#d97706);`;
+                : `background:linear-gradient(135deg,#0f766e,#0d9488 45%,#d97706);`;
               return `
-                <button type="button" data-pt-route="${rt.id}" ${!isAdult ? "disabled" : ""} class="pt-route-card ${on ? "active" : ""}">
-                  <div class="pt-route-banner" style="${bgStyle}">
+                <div class="pt-route-card ${on ? "active" : ""}" style="display:flex;flex-direction:column;">
+                  <div data-pt-preview="${rt.id}" class="pt-route-banner" style="${bgStyle};cursor:pointer;">
                     <div class="pt-route-scrim"></div>
                     <span class="pt-dec-stamp" style="top:6px;right:6px;z-index:2;">✓</span>
                     <div style="position:absolute;left:8px;right:8px;bottom:6px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:4px;">
                       ${dotStrip(rt.codes)}
-                      ${rt.proposedBy && !["Plan Doc","Sheet Idea","Plan"].includes(rt.proposedBy) ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full" style="background:rgba(255,255,255,0.88);color:var(--text);">${esc(rt.proposedBy)}</span>` : ""}
+                      ${rt.proposedBy && !["Plan Doc","Sheet Idea","Plan"].includes(rt.proposedBy) ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full" style="background:rgba(255,255,255,0.9);color:var(--text);">${esc(rt.proposedBy)}</span>` : ""}
                     </div>
                   </div>
-                  <div class="p-2.5">
-                    <div class="font-bold text-xs leading-snug">${esc(rt.name)}</div>
-                    <div class="text-[10px] mt-0.5" style="color: var(--muted);">${esc(rt.sub || "")}</div>
+                  <div class="p-2.5 flex-1 flex flex-col justify-between gap-2">
+                    <div data-pt-preview="${rt.id}" style="cursor:pointer;">
+                      <div class="font-bold text-xs leading-snug">${esc(rt.name)}</div>
+                      <div class="text-[10px] mt-0.5" style="color: var(--muted);">${esc(rt.sub || "")}</div>
+                    </div>
+                    <div class="flex items-center justify-between gap-1.5 pt-1.5 border-t" style="border-color: var(--border);">
+                      <button type="button" data-pt-preview="${rt.id}" class="text-[10px] font-bold underline decoration-dotted" style="color: var(--primary);">4 Highlights</button>
+                      ${isAdult ? `<button type="button" data-pt-route="${rt.id}" class="${on ? "btn-primary" : "btn-soft"} px-2.5 py-0.5 text-[10px]">${on ? "✓ Picked" : "Vote"}</button>` : ""}
+                    </div>
                   </div>
-                </button>`;
+                </div>`;
             }).join("")}
+            ${isAdult ? `
+              <button type="button" id="openPtBuilderBtn" class="pt-route-card flex flex-col items-center justify-center p-5 text-center gap-1.5" style="border-style:dashed;border-color:rgba(15,118,110,0.45);background:rgba(15,118,110,0.04);min-height:142px;">
+                <span class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-lg" style="background:rgba(15,118,110,0.12);color:var(--primary);">+</span>
+                <span class="font-bold text-xs" style="color:var(--primary);">Build &amp; Propose a Route</span>
+                <span class="text-[10px]" style="color:var(--muted);">Pick 2–4 stops &amp; share highlights</span>
+              </button>` : ""}
           </div>
-          ${isAdult ? `
-            <div class="glass-sub p-2 flex flex-wrap gap-1.5 items-center">
-              <input id="ptNewRouteName" type="text" class="field-input py-1 text-xs flex-1 min-w-[150px]" placeholder="Propose another route (e.g. Lisbon → Porto → Douro)..." />
-              <input id="ptNewRouteSub" type="text" class="field-input py-1 text-xs w-40" placeholder="Short vibe (optional)" />
-              <button type="button" id="ptAddRouteBtn" class="btn-primary px-3 py-1 text-xs shrink-0">+ Propose</button>
-            </div>` : `<div class="text-[10px] italic" style="color: var(--muted);">Kids can vote on Experiences in the next tab!</div>`}
+          ${!isAdult ? `<div class="text-[10px] italic" style="color: var(--muted);">Kids can vote on Experiences in the next tab!</div>` : ""}
         </div>`;
     } else if (step === "exp") {
       // Unlocked for EVERYONE traveling — Adults + Kids!
@@ -1768,15 +1817,11 @@
       d.routeIds = d.routeIds.includes(id) ? d.routeIds.filter(x => x !== id) : [...d.routeIds, id];
       saveState(); renderPtR1();
     }));
-    const addRt = document.getElementById("ptAddRouteBtn");
-    if (addRt) addRt.addEventListener("click", () => {
-      const name = document.getElementById("ptNewRouteName").value.trim();
-      if (!name) return;
-      const id = "rt_" + Date.now();
-      trip.ptRoutes.push({ id, name, sub: document.getElementById("ptNewRouteSub").value.trim() || "Proposed route", proposedBy: user.nickname || user.name });
-      ensureDec().routeIds.push(id);
-      saveState(); toast("Route proposed!"); renderPtR1();
-    });
+    document.querySelectorAll("[data-pt-preview]").forEach(el => el.addEventListener("click", () => {
+      openPtRoutePreview(el.dataset.ptPreview);
+    }));
+    const openBld = document.getElementById("openPtBuilderBtn");
+    if (openBld) openBld.addEventListener("click", openPtRouteBuilder);
     const cp = document.getElementById("ptCalPrev"), cn = document.getElementById("ptCalNext");
     if (cp) cp.addEventListener("click", () => { const am = getAllowedMonths(trip); const i = am.indexOf(session.calMonth); if (i > 0) { session.calMonth = am[i - 1]; renderPtR1(); } });
     if (cn) cn.addEventListener("click", () => { const am = getAllowedMonths(trip); const i = am.indexOf(session.calMonth); if (i >= 0 && i < am.length - 1) { session.calMonth = am[i + 1]; renderPtR1(); } });
@@ -1790,6 +1835,113 @@
       else trip.r1Availability[h.id][key] = { status: session.calBrush, note: session.lastCalNote.trim() };
       saveState(); renderPtR1();
     }));
+  }
+
+  const PT_QUICK_STOPS = [
+    ["Lisbon", "LIS"], ["Algarve", "FAO"], ["Cascais / Sintra", "SIN"],
+    ["Porto / Douro", "OPO"], ["Seville", "SVQ"], ["Madrid", "MAD"],
+    ["Azores", "PDL"], ["Marrakech", "RAK"], ["Budapest", "BUD"], ["Lagos", "LAG"]
+  ];
+  let ptBuilderStops = [["Lisbon", "LIS"], ["Algarve", "FAO"]];
+
+  function cityToCode(name) {
+    const known = PT_QUICK_STOPS.find(([n]) => n.toLowerCase() === name.toLowerCase());
+    if (known) return known[1];
+    return name.replace(/[^a-zA-Z]/g, "").slice(0, 3).toUpperCase() || "STP";
+  }
+
+  function openPtRoutePreview(routeId) {
+    const trip = getTrip();
+    const user = getUser();
+    const isAdult = user.role === "adult";
+    const rt = (trip.ptRoutes || []).find(r => r.id === routeId);
+    if (!rt) return;
+    const dec = (trip.ptR1Decisions || {})[user.id] || { routeIds: [] };
+    const picked = (dec.routeIds || []).includes(rt.id);
+
+    const banner = document.getElementById("ptPrevBanner");
+    banner.style.backgroundImage = rt.img ? `url('${rt.img}')` : "linear-gradient(135deg,#0f766e,#0d9488 45%,#d97706)";
+    document.getElementById("ptPrevTitle").textContent = rt.name;
+    document.getElementById("ptPrevSub").textContent = rt.sub || "";
+    const codes = Array.isArray(rt.codes) ? rt.codes : [];
+    document.getElementById("ptPrevDotStrip").innerHTML = codes.length
+      ? `<div class="pt-dot-strip">${codes.map((c, i) => `${i > 0 ? `<span class="seg"></span>` : ""}<span class="dot"></span><span>${esc(c)}</span>`).join("")}</div>`
+      : "";
+    const propEl = document.getElementById("ptPrevProposer");
+    if (rt.proposedBy && !["Plan Doc","Sheet Idea","Plan"].includes(rt.proposedBy)) {
+      propEl.textContent = `Proposed by ${rt.proposedBy}`;
+      propEl.classList.remove("hidden");
+    } else {
+      propEl.classList.add("hidden");
+    }
+    const hl = Array.isArray(rt.highlights) && rt.highlights.length
+      ? rt.highlights
+      : [["Overview", rt.sub || "Explore the stops at a relaxed family pace."]];
+    document.getElementById("ptPrevHighlights").innerHTML = hl.map(([title, desc], i) => `
+      <div class="glass-sub px-2.5 py-2 flex items-start gap-2">
+        <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5" style="background:rgba(15,118,110,0.14);color:var(--primary);">${i + 1}</span>
+        <div class="leading-snug"><strong class="font-bold">${esc(title)}:</strong> <span style="color:var(--muted);">${esc(desc)}</span></div>
+      </div>`).join("");
+
+    const voteBtn = document.getElementById("ptPrevVoteBtn");
+    voteBtn.classList.toggle("hidden", !isAdult);
+    voteBtn.className = `${picked ? "btn-soft" : "btn-primary"} px-4 py-2 text-xs`;
+    voteBtn.textContent = picked ? "✓ In My Picks (Remove)" : "Vote for This Route";
+    voteBtn.onclick = () => {
+      if (!trip.ptR1Decisions) trip.ptR1Decisions = {};
+      if (!trip.ptR1Decisions[user.id]) trip.ptR1Decisions[user.id] = { routeIds: [] };
+      const d = trip.ptR1Decisions[user.id];
+      if (!Array.isArray(d.routeIds)) d.routeIds = [];
+      d.routeIds = d.routeIds.includes(rt.id) ? d.routeIds.filter(x => x !== rt.id) : [...d.routeIds, rt.id];
+      saveState();
+      document.getElementById("ptRoutePreviewModal").classList.add("hidden");
+      renderPtR1();
+    };
+
+    const delBtn = document.getElementById("ptPrevDeleteBtn");
+    const canDel = rt.proposedBy && rt.proposedBy === (user.nickname || user.name);
+    delBtn.classList.toggle("hidden", !canDel);
+    delBtn.onclick = () => {
+      if (!confirm("Remove this proposed route?")) return;
+      trip.ptRoutes = trip.ptRoutes.filter(x => x.id !== rt.id);
+      Object.values(trip.ptR1Decisions || {}).forEach(d => {
+        if (Array.isArray(d.routeIds)) d.routeIds = d.routeIds.filter(x => x !== rt.id);
+      });
+      saveState();
+      document.getElementById("ptRoutePreviewModal").classList.add("hidden");
+      toast("Route removed.");
+      renderPtR1();
+    };
+
+    document.getElementById("ptRoutePreviewModal").classList.remove("hidden");
+  }
+
+  function renderPtBuilderStops() {
+    document.getElementById("ptBldDotPreview").textContent = ptBuilderStops.map(([, c]) => c).join(" → ");
+    document.getElementById("ptBldSelectedStops").innerHTML = ptBuilderStops.map(([name], i) => `
+      <span class="chip active py-0.5 px-2 text-[11px] flex items-center gap-1">${i + 1}. ${esc(name)} <button type="button" data-bld-rm="${i}" class="opacity-80 hover:opacity-100 ml-0.5">✕</button></span>`
+    ).join("");
+    document.querySelectorAll("[data-bld-rm]").forEach(b => b.addEventListener("click", () => {
+      ptBuilderStops.splice(Number(b.dataset.bldRm), 1);
+      renderPtBuilderStops();
+    }));
+    document.getElementById("ptBldQuickStops").innerHTML = PT_QUICK_STOPS.map(([name, code]) => `
+      <button type="button" data-bld-add="${esc(name)}" data-bld-code="${code}" class="chip py-0.5 px-2 text-[10px]">+ ${esc(name)}</button>`
+    ).join("");
+    document.querySelectorAll("[data-bld-add]").forEach(b => b.addEventListener("click", () => {
+      if (ptBuilderStops.length >= 4) { toast("Max 4 stops per route."); return; }
+      ptBuilderStops.push([b.dataset.bldAdd, b.dataset.bldCode]);
+      renderPtBuilderStops();
+    }));
+  }
+
+  function openPtRouteBuilder() {
+    ptBuilderStops = [["Lisbon", "LIS"], ["Algarve", "FAO"]];
+    ["ptBldCustomStop", "ptBldSub", "ptBldH1", "ptBldH2", "ptBldH3", "ptBldH4"].forEach(id => {
+      const el = document.getElementById(id); if (el) el.value = "";
+    });
+    renderPtBuilderStops();
+    document.getElementById("ptRouteBuilderModal").classList.remove("hidden");
   }
 
   function renderPtR2() {
@@ -2678,6 +2830,48 @@
   document.getElementById("pickerDoneBtn").addEventListener("click", () => document.getElementById("pickerModal").classList.add("hidden"));
   document.getElementById("closeEmojiModal").addEventListener("click", () => document.getElementById("emojiModal").classList.add("hidden"));
   document.getElementById("closeCalSummaryModal").addEventListener("click", () => document.getElementById("calSummaryModal").classList.add("hidden"));
+  const closePtPrev = document.getElementById("closePtPreviewModal");
+  if (closePtPrev) closePtPrev.addEventListener("click", () => document.getElementById("ptRoutePreviewModal").classList.add("hidden"));
+  const closePtBld = document.getElementById("closePtBuilderModal");
+  if (closePtBld) closePtBld.addEventListener("click", () => document.getElementById("ptRouteBuilderModal").classList.add("hidden"));
+  const cancelPtBld = document.getElementById("cancelPtBuilderBtn");
+  if (cancelPtBld) cancelPtBld.addEventListener("click", () => document.getElementById("ptRouteBuilderModal").classList.add("hidden"));
+  const addCustomStopBtn = document.getElementById("ptBldAddCustomBtn");
+  if (addCustomStopBtn) addCustomStopBtn.addEventListener("click", () => {
+    const inp = document.getElementById("ptBldCustomStop");
+    const name = (inp?.value || "").trim();
+    if (!name) return;
+    if (ptBuilderStops.length >= 4) { toast("Max 4 stops per route."); return; }
+    ptBuilderStops.push([name, cityToCode(name)]);
+    inp.value = "";
+    renderPtBuilderStops();
+  });
+  const submitPtBld = document.getElementById("submitPtBuilderBtn");
+  if (submitPtBld) submitPtBld.addEventListener("click", () => {
+    if (ptBuilderStops.length < 2) { toast("Pick at least 2 stops."); return; }
+    const trip = getTrip();
+    const user = getUser();
+    const name = ptBuilderStops.map(([n]) => n).join(" → ");
+    const codes = ptBuilderStops.map(([, c]) => c);
+    const sub = (document.getElementById("ptBldSub")?.value || "").trim() || `${ptBuilderStops.length} stops · Proposed`;
+    const rawH = ["ptBldH1", "ptBldH2", "ptBldH3", "ptBldH4"].map((id, i) => {
+      const txt = (document.getElementById(id)?.value || "").trim();
+      if (!txt) return null;
+      const stopLbl = ptBuilderStops[i] ? ptBuilderStops[i][0] : `Stop ${i + 1}`;
+      return [stopLbl, txt];
+    }).filter(Boolean);
+    const id = "rt_" + Date.now();
+    if (!Array.isArray(trip.ptRoutes)) trip.ptRoutes = [];
+    trip.ptRoutes.push({ id, name, sub, codes, highlights: rawH, proposedBy: user.nickname || user.name });
+    if (!trip.ptR1Decisions) trip.ptR1Decisions = {};
+    if (!trip.ptR1Decisions[user.id]) trip.ptR1Decisions[user.id] = { routeIds: [] };
+    if (!Array.isArray(trip.ptR1Decisions[user.id].routeIds)) trip.ptR1Decisions[user.id].routeIds = [];
+    trip.ptR1Decisions[user.id].routeIds.push(id);
+    saveState();
+    document.getElementById("ptRouteBuilderModal").classList.add("hidden");
+    toast("Route proposed & added to your picks!");
+    renderPtR1();
+  });
   document.getElementById("pickerEditMineBtn").addEventListener("click", () => {
     document.getElementById("pickerModal").classList.add("hidden");
     const u = getUser(); session.profileAvatarChoice = u.avatar || "😎";
