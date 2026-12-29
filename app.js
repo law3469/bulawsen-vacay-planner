@@ -128,10 +128,10 @@
   let state = loadState();
   let session = {
     unlocked: false,
-    adminUnlocked: false,
+    adminUnlocked: true,
     activeTripId: state.trips[0].id,
     activeTab: "r1",
-    r1Step: "vibe",          // "vibe" | "kids" | "cal"
+    r1Step: "cal",           // "cal" | "kids" (Experiences) | "vibe" (Lodging & Vibe)
     adminTab: "rounds",      // "rounds" | "digest" | "builder" | "families" | "themes" | "heatmap" | "backend"
     activeUserId: state.roster[0].id,
     pickerHouseholdId: state.households[0].id,
@@ -301,12 +301,6 @@
   }
 
   function switchTab(tab) {
-    if (tab === "admin" && !session.adminUnlocked) {
-      document.getElementById("adminPinError").classList.add("hidden");
-      document.getElementById("adminPinInput").value = "";
-      document.getElementById("adminPinModal").classList.remove("hidden");
-      return;
-    }
     session.activeTab = tab;
     document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
     document.getElementById("panel-" + tab).classList.remove("hidden");
@@ -412,65 +406,67 @@
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t" style="border-color: var(--border);">
+            <button type="button" data-r1-go="kids" class="btn-soft px-4 py-2 text-xs">← Experiences</button>
             <div class="flex flex-wrap items-center gap-3">
-              <button type="button" id="saveR1SurveyBtn" class="btn-primary px-4 py-2 text-xs">Save Survey</button>
               <label class="flex items-center gap-1.5 text-xs font-semibold cursor-pointer" style="color: ${survey.readyForR2 ? "var(--good)" : "var(--muted)"};">
                 <input id="r1ReadyToggle" type="checkbox" ${survey.readyForR2 ? "checked" : ""} />
                 <span>Ready for Round 2</span>
               </label>
+              <button type="button" id="saveR1SurveyBtn" class="btn-primary px-4 py-2 text-xs">Save Survey</button>
             </div>
-            <button type="button" data-r1-go="kids" class="btn-soft px-4 py-2 text-xs">Next: Kids 3+ →</button>
           </div>
         </div>`;
     }
 
     if (session.r1Step === "kids") {
-      const kids = state.roster.filter(p => p.householdId === h.id && p.role !== "adult");
-      if (kids.length && !kids.some(k => k.id === session.selectedKidId)) session.selectedKidId = kids[0].id;
-      const activeKid = kids.find(k => k.id === session.selectedKidId);
-      const kidData = activeKid ? (trip.r1KidIdeas[activeKid.id] || { vibes: [], notes: [] }) : null;
+      const members = state.roster.filter(p => p.householdId === h.id);
+      if (members.length && !members.some(k => k.id === session.selectedKidId)) {
+        const currentInHh = members.find(m => m.id === session.activeUserId);
+        session.selectedKidId = currentInHh ? currentInHh.id : members[0].id;
+      }
+      const activeMember = members.find(k => k.id === session.selectedKidId);
+      const expData = activeMember ? (trip.r1KidIdeas[activeMember.id] || { vibes: [], notes: [] }) : null;
 
       stepHtml = `
         <div class="glass-panel p-4 sm:p-5 space-y-4">
-          ${!kids.length ? `<div class="glass-sub p-6 text-center text-sm" style="color: var(--muted);">No kids listed under <strong>${esc(h.name)}</strong>.</div>` : `
-            <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
-              ${kids.map(k => `
-                <button type="button" data-select-kid="${k.id}" class="avatar-tile py-2 ${k.id === activeKid.id ? "active" : ""}">
-                  ${renderAvatar(k.avatar, "avatar-img-md", "text-xl")}
-                  <span class="text-[11px] font-bold truncate max-w-full">${esc(k.nickname || k.name)}</span>
-                </button>`).join("")}
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+            ${members.map(m => `
+              <button type="button" data-select-kid="${m.id}" class="avatar-tile py-2 ${m.id === activeMember.id ? "active" : ""}">
+                ${renderAvatar(m.avatar, "avatar-img-md", "text-xl")}
+                <span class="text-[11px] font-bold truncate max-w-full">${esc(m.nickname || m.name)}</span>
+              </button>`).join("")}
+          </div>
+          <div class="glass-sub p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2 font-bold text-sm">
+                ${renderAvatar(activeMember.avatar, "avatar-img-md", "text-xl")}
+                <span>${esc(activeMember.nickname || activeMember.name)}</span>
+              </div>
+              <span class="text-[11px] font-semibold" style="color: ${activeMember.role === "adult" || activeMember.role === "kid_8plus" ? "var(--good)" : "var(--muted)"};">
+                ${activeMember.role === "adult" ? "Adult" : activeMember.role === "kid_8plus" ? "R3 Equal Voter (8+)" : ROLE_LABELS[activeMember.role]}
+              </span>
             </div>
-            <div class="glass-sub p-4 space-y-3">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2 font-bold text-sm">
-                  ${renderAvatar(activeKid.avatar, "avatar-img-md", "text-xl")}
-                  <span>${esc(activeKid.nickname || activeKid.name)}</span>
-                </div>
-                <span class="text-[11px] font-semibold" style="color: ${activeKid.role === "kid_8plus" ? "var(--good)" : "var(--muted)"};">
-                  ${activeKid.role === "kid_8plus" ? "R3 Equal Voter (8+)" : ROLE_LABELS[activeKid.role]}
-                </span>
-              </div>
-              <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
-                ${KID_VIBES.map(v => {
-                  const on = (kidData.vibes || []).includes(v.key) || (kidData.vibes || []).includes(`${v.icon} ${v.label}`);
-                  return `<button type="button" data-kid-vibe="${v.key}" class="icon-tile py-2 ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><span class="text-base">${v.icon}</span><span>${v.label}</span></button>`;
-                }).join("")}
-              </div>
-              <div class="flex gap-2">
-                <input id="r1KidNoteInput" type="text" class="field-input flex-1 py-2 text-xs" placeholder="Add an idea for ${esc(activeKid.nickname || activeKid.name)}..." />
-                <button type="button" id="r1AddKidNoteBtn" class="btn-primary px-4 py-2 text-xs shrink-0">Add</button>
-              </div>
-              <ul class="space-y-1 text-xs">
-                ${kidData.notes.length === 0 ? `<li class="italic" style="color: var(--muted);">No ideas added yet.</li>` : kidData.notes.map((n, idx) => `
-                  <li class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-white/80 border" style="border-color: var(--border);">
-                    <span>✨ ${esc(n)}</span>
-                    <button type="button" data-del-kid-note="${idx}" class="opacity-60 hover:opacity-100 font-bold">✕</button>
-                  </li>`).join("")}
-              </ul>
-            </div>`}
+            <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+              ${KID_VIBES.map(v => {
+                const on = (expData.vibes || []).includes(v.key) || (expData.vibes || []).includes(`${v.icon} ${v.label}`);
+                return `<button type="button" data-kid-vibe="${v.key}" class="icon-tile py-2 ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><span class="text-base">${v.icon}</span><span>${v.label}</span></button>`;
+              }).join("")}
+            </div>
+            <div class="flex gap-2">
+              <input id="r1KidNoteInput" type="text" class="field-input flex-1 py-2 text-xs" placeholder="Add an experience idea for ${esc(activeMember.nickname || activeMember.name)}..." />
+              <button type="button" id="r1AddKidNoteBtn" class="btn-primary px-4 py-2 text-xs shrink-0">Add</button>
+            </div>
+            <ul class="space-y-1 text-xs">
+              ${expData.notes.length === 0 ? `<li class="italic" style="color: var(--muted);">No ideas added yet.</li>` : expData.notes.map((n, idx) => `
+                <li class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-white/80 border" style="border-color: var(--border);">
+                  <span>✨ ${esc(n)}</span>
+                  <button type="button" data-del-kid-note="${idx}" class="opacity-60 hover:opacity-100 font-bold">✕</button>
+                </li>`).join("")}
+            </ul>
+          </div>
           <div class="flex items-center justify-between pt-2 border-t" style="border-color: var(--border);">
-            <button type="button" data-r1-go="vibe" class="btn-soft px-4 py-2 text-xs">← Vibe &amp; Lodging</button>
-            <button type="button" data-r1-go="cal" class="btn-primary px-4 py-2 text-xs">Next: 2027 Calendar →</button>
+            <button type="button" data-r1-go="cal" class="btn-soft px-4 py-2 text-xs">← 2027 Calendar</button>
+            <button type="button" data-r1-go="vibe" class="btn-primary px-4 py-2 text-xs">Next: Lodging &amp; Vibe →</button>
           </div>
         </div>`;
     }
@@ -542,27 +538,24 @@
             </div>` : ""}
 
           <div class="flex items-center justify-between pt-2 border-t" style="border-color: var(--border);">
-            <button type="button" data-r1-go="kids" class="btn-soft px-4 py-2 text-xs">← Kids 3+</button>
-            <label class="flex items-center gap-1.5 text-xs font-semibold cursor-pointer" style="color: ${survey.readyForR2 ? "var(--good)" : "var(--primary)"};">
-              <input id="r1ReadyToggleCal" type="checkbox" ${survey.readyForR2 ? "checked" : ""} />
-              <span>Mark ${esc(h.name)} ready for R2</span>
-            </label>
+            <span class="text-xs font-medium" style="color: var(--muted);">Auto-saved for ${esc(h.name)}</span>
+            <button type="button" data-r1-go="kids" class="btn-primary px-4 py-2 text-xs">Next: Experiences →</button>
           </div>
         </div>`;
     }
 
     document.getElementById("panel-r1").innerHTML = `
       <div class="stepper">
-        <button type="button" data-r1-go="vibe" class="step-item ${session.r1Step === "vibe" ? "active" : survey.submitted ? "done" : ""}">
-          <span class="step-dot">${survey.submitted ? "✓" : "1"}</span><span>Vibe &amp; Lodging</span>
+        <button type="button" data-r1-go="cal" class="step-item ${session.r1Step === "cal" ? "active" : hasCal ? "done" : ""}">
+          <span class="step-dot">${hasCal ? "✓" : "1"}</span><span>2027 Calendar</span>
         </button>
         <div class="step-line"></div>
         <button type="button" data-r1-go="kids" class="step-item ${session.r1Step === "kids" ? "active" : hasKidIdeas ? "done" : ""}">
-          <span class="step-dot">${hasKidIdeas ? "✓" : "2"}</span><span>Kids 3+</span>
+          <span class="step-dot">${hasKidIdeas ? "✓" : "2"}</span><span>Experiences</span>
         </button>
         <div class="step-line"></div>
-        <button type="button" data-r1-go="cal" class="step-item ${session.r1Step === "cal" ? "active" : hasCal ? "done" : ""}">
-          <span class="step-dot">${hasCal ? "✓" : "3"}</span><span>2027 Calendar</span>
+        <button type="button" data-r1-go="vibe" class="step-item ${session.r1Step === "vibe" ? "active" : survey.submitted ? "done" : ""}">
+          <span class="step-dot">${survey.submitted ? "✓" : "3"}</span><span>Lodging &amp; Vibe</span>
         </button>
         <span class="text-[11px] font-semibold ml-auto shrink-0" style="color: var(--muted);">${esc(h.name)} · ${readyCount}/${state.households.length} ready</span>
       </div>
@@ -1266,33 +1259,53 @@
   }
 
   // ===================== GLOBAL EVENTS =====================
-  document.getElementById("gateForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const entered = document.getElementById("gatePasscodeInput").value.trim();
-    const err = document.getElementById("gateError");
+  function renderStartupPicker() {
+    const grid = document.getElementById("gateAdultsGrid");
+    if (!grid) return;
+    const adults = state.roster.filter(p => p.role === "adult");
+    grid.innerHTML = adults.map(p => {
+      const hh = getHousehold(p.householdId);
+      return `
+        <button type="button" data-start-adult="${p.id}" class="avatar-tile py-3 px-2">
+          ${renderAvatar(p.avatar, "avatar-img-lg", "text-3xl")}
+          <span class="text-xs font-bold truncate max-w-full mt-1">${esc(p.nickname || p.name)}</span>
+          <span class="text-[10px] opacity-75 truncate max-w-full">${esc(hh ? hh.name : "")}</span>
+        </button>`;
+    }).join("");
+    grid.querySelectorAll("[data-start-adult]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        session.activeUserId = btn.dataset.startAdult;
+        session.selectedKidId = null;
+        session.unlocked = true;
+        document.getElementById("gateOverlay").classList.add("hidden");
+        syncTheme(); renderHeader(); renderActivePanel();
+      });
+    });
+  }
+
+  async function loadRemoteState() {
     const api = (state.settings.apiUrl || "").replace(/\/+$/, "");
-    if (api) {
-      try {
-        const res = await fetch(`${api}/api/state`, { headers: { "X-Passcode": entered } });
-        const data = await res.json();
-        if (res.ok && data.ok) {
-          if (data.state) state = data.state;
-          state.settings.apiUrl = api; state.settings.familyPasscode = entered;
-          session.unlocked = true; document.getElementById("gateOverlay").classList.add("hidden");
-          syncTheme(); renderHeader(); renderActivePanel(); return;
+    if (!api) return;
+    try {
+      const res = await fetch(`${api}/api/state`, {
+        headers: { "X-Passcode": state.settings.familyPasscode || "family2027" }
+      });
+      const data = await res.json();
+      if (res.ok && data && data.ok && data.state) {
+        const preservedUrl = api;
+        state = data.state;
+        if (!state.settings) state.settings = {};
+        state.settings.apiUrl = preservedUrl;
+        if (!state.settings.familyPasscode) state.settings.familyPasscode = "family2027";
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+        if (!state.roster.some(p => p.id === session.activeUserId)) {
+          session.activeUserId = state.roster[0].id;
         }
-        err.textContent = data.error || "Incorrect passcode."; err.classList.remove("hidden"); return;
-      } catch (_) {
-        err.textContent = "Could not reach Cloudflare Worker API."; err.classList.remove("hidden"); return;
+        syncTheme(); renderHeader(); renderStartupPicker();
+        if (session.unlocked) renderActivePanel();
       }
-    }
-    if (entered === state.settings.familyPasscode) {
-      session.unlocked = true; document.getElementById("gateOverlay").classList.add("hidden");
-      syncTheme(); renderHeader(); renderActivePanel();
-    } else {
-      err.textContent = `Incorrect passcode (demo: ${state.settings.familyPasscode})`; err.classList.remove("hidden");
-    }
-  });
+    } catch (_) {}
+  }
 
   document.querySelectorAll(".nav-tab").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
   document.getElementById("openPickerBtn").addEventListener("click", openPickerModal);
@@ -1325,21 +1338,7 @@
     session.activeTripId = (state.trips.find(t => t.status === "active") || state.trips[0]).id;
     renderHeader(); renderActivePanel();
   });
-  document.getElementById("cancelAdminPinBtn").addEventListener("click", () => document.getElementById("adminPinModal").classList.add("hidden"));
-  document.getElementById("submitAdminPinBtn").addEventListener("click", async () => {
-    const pin = document.getElementById("adminPinInput").value.trim();
-    const err = document.getElementById("adminPinError");
-    const api = (state.settings.apiUrl || "").replace(/\/+$/, "");
-    if (api) {
-      try {
-        const res = await fetch(`${api}/api/admin/verify`, { method: "POST", headers: { "Content-Type": "application/json", "X-Admin-Pin": pin } });
-        if (res.ok) { session.adminUnlocked = true; document.getElementById("adminPinModal").classList.add("hidden"); switchTab("admin"); return; }
-        err.textContent = "Incorrect Admin PIN."; err.classList.remove("hidden"); return;
-      } catch (_) {}
-    }
-    if (pin === state.settings.adminPin) { session.adminUnlocked = true; document.getElementById("adminPinModal").classList.add("hidden"); switchTab("admin"); }
-    else { err.textContent = `Incorrect PIN (demo: ${state.settings.adminPin})`; err.classList.remove("hidden"); }
-  });
 
-  syncTheme(); renderHeader(); renderActivePanel();
+  syncTheme(); renderHeader(); renderStartupPicker(); renderActivePanel();
+  loadRemoteState();
 })();
