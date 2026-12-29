@@ -401,3 +401,242 @@ html, body {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
+/* Lighter, airier frosted glass so full-bleed backgrounds shine */
+.glass-panel {
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+/* Sleek Underline Tab Bar (replaces pill buttons in header) */
+.underline-tabs {
+  border-top: 1px solid rgba(28, 46, 51, 0.07);
+  padding-top: 0.25rem;
+}
+.nav-tab {
+  position: relative;
+  padding: 0.45rem 0.1rem 0.55rem;
+  font-size: 0.79rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.nav-tab:hover {
+  color: var(--text);
+}
+.nav-tab.active {
+  color: var(--primary);
+}
+.nav-tab.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.5px;
+  border-radius: 999px;
+  background: var(--primary);
+}
+
+/* Slim Progress Stepper (Round 1) */
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  overflow-x: auto;
+}
+.step-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  padding: 0.15rem 0.25rem;
+}
+.step-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  border: 1.5px solid var(--border);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--muted);
+}
+.step-item.active {
+  color: var(--primary);
+}
+.step-item.active .step-dot {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-fg);
+}
+.step-item.done .step-dot {
+  background: var(--good-soft);
+  border-color: var(--good);
+  color: var(--good);
+}
+.step-line {
+  flex: 1;
+  min-width: 18px;
+  height: 1.5px;
+  background: var(--border);
+}
+
+/* Compact Selectable Icon Tiles (replaces wrapped pill clouds) */
+.icon-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.22rem;
+  padding: 0.55rem 0.4rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.70);
+  color: var(--text);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+.icon-tile:hover {
+  border-color: var(--border-strong);
+  background: rgba(255, 255, 255, 0.9);
+}
+.icon-tile.active {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, rgba(255, 255, 255, 0.92));
+  color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+.icon-tile-check {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: var(--primary);
+  opacity: 0;
+}
+.icon-tile.active .icon-tile-check {
+  opacity: 1;
+}
+
+/* Single Segmented Vote Control Bar (-2 | -1 | 0 | +1 | +2) */
+.seg-vote {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.68);
+}
+.seg-vote button {
+  padding: 0.4rem 0.25rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--muted);
+  border-right: 1px solid var(--border);
+  transition: all 0.12s ease;
+  cursor: pointer;
+}
+.seg-vote button:last-child {
+  border-right: none;
+}
+.seg-vote button.active-neg {
+  background: var(--bad);
+  color: #ffffff;
+}
+.seg-vote button.active-zero {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+.seg-vote button.active-pos {
+  background: var(--good);
+  color: #ffffff;
+}
+
+/* Reaction segmented strip for R3 experiences */
+.react-strip {
+  display: inline-flex;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.72);
+  flex-shrink: 0;
+}
+.react-strip button {
+  padding: 0.24rem 0.42rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--muted);
+  border-right: 1px solid var(--border);
+  cursor: pointer;
+}
+.react-strip button:last-child { border-right: none; }
+.react-strip button.must { background: var(--good); color: #fff; }
+.react-strip button.fun { background: var(--primary); color: #fff; }
+.react-strip button.skip { background: var(--bad-soft); color: var(--bad); }
+
+/* Range-start highlight on 2027 Calendar */
+.cal-cell.range-start {
+  outline: 2.5px solid var(--primary);
+  outline-offset: -2px;
+}
+
+/* Underline sub-tabs for Admin */
+.admin-underline-tabs {
+  display: flex;
+  gap: 1.15rem;
+  overflow-x: auto;
+  border-bottom: 1px solid rgba(28, 46, 51, 0.12);
+  padding: 0 0.25rem;
+}
+.admin-utab {
+  position: relative;
+  padding: 0.5rem 0.1rem;
+  font-size: 0.79rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+}
+.admin-utab.active {
+  color: var(--primary);
+}
+.admin-utab.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: var(--primary);
+}
+
