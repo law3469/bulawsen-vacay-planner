@@ -656,3 +656,133 @@ html, body {
 .avatar-img-lg { width: 52px; height: 52px; }
 .avatar-img-xl { width: 72px; height: 72px; }
 
+/* ================= ZERO-SCROLL 100dvh APP SHELL ================= */
+html, body {
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  flex-shrink: 0;
+}
+
+.app-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tab-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.tab-panel.hidden {
+  display: none !important;
+}
+
+.panel-fill {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panel-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Fluid single-month calendar grid filling exact remaining height */
+.cal-grid-wrap {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 4px;
+}
+.cal-grid-wrap .cal-cell {
+  min-height: 0 !important;
+  height: 100%;
+  padding: 0.28rem 0.34rem;
+  border-radius: 10px;
+}
+.cal-grid-dow {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+/* Single-row horizontal avatar strip (prevents multi-row wrap for Boise Crew) */
+.avatar-strip {
+  display: flex;
+  gap: 0.38rem;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  flex-shrink: 0;
+}
+.avatar-strip .avatar-tile {
+  flex: 0 0 68px;
+  padding: 0.38rem 0.28rem;
+  border-radius: 12px;
+}
+
+/* Horizontal swipe/snap card deck on mobile, grid on desktop */
+.snap-deck {
+  display: flex;
+  gap: 0.65rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  flex: 1;
+  min-height: 0;
+  padding-bottom: 4px;
+}
+.snap-deck > * {
+  flex: 0 0 88%;
+  scroll-snap-align: center;
+  min-height: 0;
+  overflow-y: auto;
+}
+@media (min-width: 768px) {
+  .snap-deck {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow-x: visible;
+    overflow-y: auto;
+    padding-bottom: 0;
+  }
+  .snap-deck > * {
+    flex: none;
+  }
+}
+
+.tight-tile {
+  padding: 0.42rem 0.3rem;
+  font-size: 0.69rem;
+}
+
+/* Slightly tighter stepper on zero-scroll viewports */
+.stepper {
+  padding: 0.38rem 0.7rem;
+  flex-shrink: 0;
+}
+.glass-modal {
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+
+

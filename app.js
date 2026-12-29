@@ -142,6 +142,11 @@
     lastCalNote: "",
     adminCalMonth: 5,
     selectedKidId: null,
+    r1VibeTab: "lodging",    // mobile toggle: "lodging" | "vibe"
+    adminFamilyHhId: state.households[0].id,
+    adminBuilderTab: "r2",   // "r2" | "r3" | "r4"
+    r3MobileIdx: 0,
+    r4MobileIdx: 0,
     profileAvatarChoice: "😎",
     emojiCallback: null
   };
@@ -339,17 +344,53 @@
     let stepHtml = "";
 
     if (session.r1Step === "vibe") {
+      const vt = session.r1VibeTab || "lodging";
       stepHtml = `
-        <div class="glass-panel p-4 sm:p-5 space-y-4">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div class="space-y-3">
+        <div class="glass-panel panel-fill p-3 sm:p-4 gap-2.5">
+          <!-- Mobile sub-tab toggle (hidden on md+ where both columns fit side-by-side) -->
+          <div class="md:hidden seg-vote shrink-0">
+            <button type="button" data-r1-vtab="lodging" class="${vt === "lodging" ? "active-zero" : ""}">Lodging</button>
+            <button type="button" data-r1-vtab="vibe" class="${vt === "vibe" ? "active-zero" : ""}">Vibe &amp; Travel</button>
+          </div>
+
+          <div class="panel-scroll grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 pr-0.5">
+            <!-- Lodging Column -->
+            <div class="${vt === "lodging" ? "flex" : "hidden"} md:flex flex-col gap-2.5">
               <div>
-                <label class="block text-[11px] font-bold uppercase tracking-wide mb-1" style="color: var(--muted);">Dream Vacation Vibe</label>
-                <textarea id="r1Vibe" rows="3" class="field-input text-sm" placeholder="What would make this trip unforgettable?">${esc(survey.vibe)}</textarea>
+                <div class="text-[10px] font-bold uppercase tracking-wide mb-1" style="color: var(--muted);">Housing Styles (multi-select)</div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  ${HOUSING_STYLES.map(opt => {
+                    const label = `${opt.icon} ${opt.label}`;
+                    const on = (survey.housingStyles || []).includes(label) || (survey.housingStyles || []).includes(opt.key);
+                    return `<button type="button" data-housing-style="${opt.key}" class="icon-tile tight-tile ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><span class="text-base">${opt.icon}</span><span>${esc(opt.label)}</span></button>`;
+                  }).join("")}
+                </div>
               </div>
-              <div class="glass-sub p-3 space-y-1.5">
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wide mb-1" style="color: var(--muted);">Preferred Features (multi-select)</div>
+                <div class="grid grid-cols-4 gap-1.5">
+                  ${LODGING_FEATURES.map(opt => {
+                    const label = `${opt.icon} ${opt.label}`;
+                    const on = (survey.lodgingFeatures || []).includes(label) || (survey.lodgingFeatures || []).includes(opt.key);
+                    return `<button type="button" data-lodging-feature="${opt.key}" class="icon-tile tight-tile ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><span class="text-base">${opt.icon}</span><span>${esc(opt.label)}</span></button>`;
+                  }).join("")}
+                </div>
+              </div>
+              <div class="flex-1 min-h-0 flex flex-col">
+                <label class="block text-[10px] font-bold uppercase tracking-wide mb-1" style="color: var(--muted);">Lodging Notes (optional)</label>
+                <textarea id="r1LodgingNotes" rows="2" class="field-input text-xs py-1.5" placeholder="Quiet nap room, bunk room, shaded porch...">${esc(survey.lodgingNotes)}</textarea>
+              </div>
+            </div>
+
+            <!-- Vibe & Travel Column -->
+            <div class="${vt === "vibe" ? "flex" : "hidden"} md:flex flex-col gap-2.5">
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wide mb-1" style="color: var(--muted);">Dream Vacation Vibe</label>
+                <textarea id="r1Vibe" rows="2" class="field-input text-xs py-1.5" placeholder="What would make this trip unforgettable?">${esc(survey.vibe)}</textarea>
+              </div>
+              <div class="glass-sub p-2.5 space-y-1">
                 <div class="flex items-center justify-between">
-                  <label for="r1TripLength" class="text-[11px] font-bold uppercase tracking-wide" style="color: var(--muted);">Ideal Trip Length</label>
+                  <label for="r1TripLength" class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Ideal Trip Length</label>
                   <span class="text-xs font-bold" style="color: var(--primary);" id="r1TripLengthReadout">${survey.tripLength || 7} days · ${getLengthDescriptor(survey.tripLength || 7)}</span>
                 </div>
                 <input id="r1TripLength" type="range" min="3" max="15" step="1" value="${survey.tripLength || 7}" class="trip-slider" />
@@ -357,7 +398,7 @@
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <div>
-                  <label class="block text-[11px] font-bold uppercase mb-1" style="color: var(--muted);">Travel</label>
+                  <label class="block text-[10px] font-bold uppercase mb-1" style="color: var(--muted);">Travel</label>
                   <select id="r1TravelStyle" class="field-input py-1.5 text-xs">
                     <option value="drive_4" ${survey.travelStyle === "drive_4" ? "selected" : ""}>Drive ≤4 hrs</option>
                     <option value="drive_8" ${survey.travelStyle === "drive_8" ? "selected" : ""}>Drive ≤8 hrs</option>
@@ -366,53 +407,25 @@
                   </select>
                 </div>
                 <div>
-                  <label class="block text-[11px] font-bold uppercase mb-1" style="color: var(--muted);">Needs / Dietary</label>
+                  <label class="block text-[10px] font-bold uppercase mb-1" style="color: var(--muted);">Needs / Dietary</label>
                   <input id="r1Accessibility" type="text" class="field-input py-1.5 text-xs" value="${esc(survey.accessibility)}" placeholder="Stairs, allergies..." />
                 </div>
               </div>
               <div>
-                <label class="block text-[11px] font-bold uppercase mb-1" style="color: var(--muted);">Inspiration Link (optional)</label>
-                <input id="r1InspLink" type="url" class="field-input py-1.5 text-xs" value="${esc(survey.inspirationLink || "")}" placeholder="Paste an Airbnb, VRBO, or destination URL..." />
-              </div>
-            </div>
-
-            <!-- Selectable Icon Tiles (no jagged pill clouds) -->
-            <div class="space-y-3">
-              <div>
-                <div class="text-[11px] font-bold uppercase tracking-wide mb-1.5" style="color: var(--muted);">Housing Styles (multi-select)</div>
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-                  ${HOUSING_STYLES.map(opt => {
-                    const label = `${opt.icon} ${opt.label}`;
-                    const on = (survey.housingStyles || []).includes(label) || (survey.housingStyles || []).includes(opt.key);
-                    return `<button type="button" data-housing-style="${opt.key}" class="icon-tile ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><span class="text-lg">${opt.icon}</span><span>${esc(opt.label)}</span></button>`;
-                  }).join("")}
-                </div>
-              </div>
-              <div>
-                <div class="text-[11px] font-bold uppercase tracking-wide mb-1.5" style="color: var(--muted);">Preferred Features (multi-select)</div>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                  ${LODGING_FEATURES.map(opt => {
-                    const label = `${opt.icon} ${opt.label}`;
-                    const on = (survey.lodgingFeatures || []).includes(label) || (survey.lodgingFeatures || []).includes(opt.key);
-                    return `<button type="button" data-lodging-feature="${opt.key}" class="icon-tile ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><span class="text-lg">${opt.icon}</span><span>${esc(opt.label)}</span></button>`;
-                  }).join("")}
-                </div>
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold uppercase tracking-wide mb-1" style="color: var(--muted);">Lodging Write-In Notes (optional)</label>
-                <textarea id="r1LodgingNotes" rows="2" class="field-input text-xs" placeholder="Quiet nap room, bunk room, shaded porch...">${esc(survey.lodgingNotes)}</textarea>
+                <label class="block text-[10px] font-bold uppercase mb-1" style="color: var(--muted);">Inspiration Link (optional)</label>
+                <input id="r1InspLink" type="url" class="field-input py-1.5 text-xs" value="${esc(survey.inspirationLink || "")}" placeholder="Airbnb, VRBO, or destination URL..." />
               </div>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t" style="border-color: var(--border);">
-            <button type="button" data-r1-go="kids" class="btn-soft px-4 py-2 text-xs">← Experiences</button>
-            <div class="flex flex-wrap items-center gap-3">
-              <label class="flex items-center gap-1.5 text-xs font-semibold cursor-pointer" style="color: ${survey.readyForR2 ? "var(--good)" : "var(--muted)"};">
+          <div class="flex items-center justify-between gap-2 pt-2 border-t shrink-0" style="border-color: var(--border);">
+            <button type="button" data-r1-go="kids" class="btn-soft px-3 py-1.5 text-xs">← Exp.</button>
+            <div class="flex items-center gap-2.5">
+              <label class="flex items-center gap-1.5 text-[11px] font-semibold cursor-pointer" style="color: ${survey.readyForR2 ? "var(--good)" : "var(--muted)"};">
                 <input id="r1ReadyToggle" type="checkbox" ${survey.readyForR2 ? "checked" : ""} />
-                <span>Ready for Round 2</span>
+                <span>Ready R2</span>
               </label>
-              <button type="button" id="saveR1SurveyBtn" class="btn-primary px-4 py-2 text-xs">Save Survey</button>
+              <button type="button" id="saveR1SurveyBtn" class="btn-primary px-3.5 py-1.5 text-xs">Save</button>
             </div>
           </div>
         </div>`;
@@ -428,45 +441,51 @@
       const expData = activeMember ? (trip.r1KidIdeas[activeMember.id] || { vibes: [], notes: [] }) : null;
 
       stepHtml = `
-        <div class="glass-panel p-4 sm:p-5 space-y-4">
-          <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+        <div class="glass-panel panel-fill p-3 sm:p-4 gap-2.5">
+          <!-- Single-row horizontal avatar strip (never wraps!) -->
+          <div class="avatar-strip no-scrollbar">
             ${members.map(m => `
-              <button type="button" data-select-kid="${m.id}" class="avatar-tile py-2 ${m.id === activeMember.id ? "active" : ""}">
-                ${renderAvatar(m.avatar, "avatar-img-md", "text-xl")}
-                <span class="text-[11px] font-bold truncate max-w-full">${esc(m.nickname || m.name)}</span>
+              <button type="button" data-select-kid="${m.id}" class="avatar-tile ${m.id === activeMember.id ? "active" : ""}">
+                ${renderAvatar(m.avatar, "avatar-img-md", "text-lg")}
+                <span class="text-[10px] font-bold truncate max-w-full">${esc(m.nickname || m.name)}</span>
               </button>`).join("")}
           </div>
-          <div class="glass-sub p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2 font-bold text-sm">
-                ${renderAvatar(activeMember.avatar, "avatar-img-md", "text-xl")}
+
+          <div class="glass-sub panel-fill p-3 gap-2">
+            <div class="flex items-center justify-between shrink-0">
+              <div class="flex items-center gap-2 font-bold text-xs sm:text-sm">
+                ${renderAvatar(activeMember.avatar, "avatar-img-sm", "text-base")}
                 <span>${esc(activeMember.nickname || activeMember.name)}</span>
               </div>
-              <span class="text-[11px] font-semibold" style="color: ${activeMember.role === "adult" || activeMember.role === "kid_8plus" ? "var(--good)" : "var(--muted)"};">
-                ${activeMember.role === "adult" ? "Adult" : activeMember.role === "kid_8plus" ? "R3 Equal Voter (8+)" : ROLE_LABELS[activeMember.role]}
+              <span class="text-[10px] font-semibold" style="color: ${activeMember.role === "adult" || activeMember.role === "kid_8plus" ? "var(--good)" : "var(--muted)"};">
+                ${activeMember.role === "adult" ? "Adult" : activeMember.role === "kid_8plus" ? "R3 Voter (8+)" : ROLE_LABELS[activeMember.role]}
               </span>
             </div>
-            <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+
+            <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5 shrink-0">
               ${KID_VIBES.map(v => {
                 const on = (expData.vibes || []).includes(v.key) || (expData.vibes || []).includes(`${v.icon} ${v.label}`);
-                return `<button type="button" data-kid-vibe="${v.key}" class="icon-tile py-2 ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><span class="text-base">${v.icon}</span><span>${v.label}</span></button>`;
+                return `<button type="button" data-kid-vibe="${v.key}" class="icon-tile tight-tile ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><span class="text-base">${v.icon}</span><span>${v.label}</span></button>`;
               }).join("")}
             </div>
-            <div class="flex gap-2">
-              <input id="r1KidNoteInput" type="text" class="field-input flex-1 py-2 text-xs" placeholder="Add an experience idea for ${esc(activeMember.nickname || activeMember.name)}..." />
-              <button type="button" id="r1AddKidNoteBtn" class="btn-primary px-4 py-2 text-xs shrink-0">Add</button>
+
+            <div class="flex gap-1.5 shrink-0">
+              <input id="r1KidNoteInput" type="text" class="field-input flex-1 py-1.5 text-xs" placeholder="Add idea for ${esc(activeMember.nickname || activeMember.name)}..." />
+              <button type="button" id="r1AddKidNoteBtn" class="btn-primary px-3.5 py-1.5 text-xs shrink-0">Add</button>
             </div>
-            <ul class="space-y-1 text-xs">
-              ${expData.notes.length === 0 ? `<li class="italic" style="color: var(--muted);">No ideas added yet.</li>` : expData.notes.map((n, idx) => `
-                <li class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-white/80 border" style="border-color: var(--border);">
+
+            <ul class="panel-scroll space-y-1 text-xs">
+              ${expData.notes.length === 0 ? `<li class="italic text-[11px]" style="color: var(--muted);">No ideas added yet.</li>` : expData.notes.map((n, idx) => `
+                <li class="flex items-center justify-between gap-2 px-2.5 py-1 rounded-lg bg-white/80 border" style="border-color: var(--border);">
                   <span>✨ ${esc(n)}</span>
                   <button type="button" data-del-kid-note="${idx}" class="opacity-60 hover:opacity-100 font-bold">✕</button>
                 </li>`).join("")}
             </ul>
           </div>
-          <div class="flex items-center justify-between pt-2 border-t" style="border-color: var(--border);">
-            <button type="button" data-r1-go="cal" class="btn-soft px-4 py-2 text-xs">← 2027 Calendar</button>
-            <button type="button" data-r1-go="vibe" class="btn-primary px-4 py-2 text-xs">Next: Lodging &amp; Vibe →</button>
+
+          <div class="flex items-center justify-between pt-2 border-t shrink-0" style="border-color: var(--border);">
+            <button type="button" data-r1-go="cal" class="btn-soft px-3 py-1.5 text-xs">← Calendar</button>
+            <button type="button" data-r1-go="vibe" class="btn-primary px-3.5 py-1.5 text-xs">Next: Lodging →</button>
           </div>
         </div>`;
     }
@@ -474,7 +493,7 @@
     if (session.r1Step === "cal") {
       const calData = trip.r1Availability[h.id] || {};
       const m = session.calMonth;
-      const blanks = Array.from({ length: START_DOW_2027[m] }, () => `<div class="min-h-[54px]"></div>`).join("");
+      const blanks = Array.from({ length: START_DOW_2027[m] }, () => `<div></div>`).join("");
       const daysHtml = Array.from({ length: DAYS_IN_MONTH_2027[m] }, (_, i) => {
         const d = i + 1;
         const key = `2027-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
@@ -482,12 +501,12 @@
         const isStart = session.calMode === "range" && session.calRangeStart === key;
         const cls = `${info ? (info.status === "green" ? "good" : "bad") : ""} ${isStart ? "range-start" : ""}`;
         return `
-          <button type="button" data-cal-day="${key}" class="cal-cell ${cls}" style="min-height:54px;">
-            <div class="w-full flex items-center justify-between text-xs font-bold">
+          <button type="button" data-cal-day="${key}" class="cal-cell ${cls}">
+            <div class="w-full flex items-center justify-between text-[11px] font-bold leading-none">
               <span>${d}</span>
-              <span class="text-[10px]">${info ? (info.status === "green" ? "🟢" : "🔴") : ""}</span>
+              <span class="text-[9px]">${info ? (info.status === "green" ? "🟢" : "🔴") : ""}</span>
             </div>
-            ${info && info.note ? `<span class="text-[9px] leading-tight line-clamp-2 w-full opacity-90">${esc(info.note)}</span>` : ""}
+            ${info && info.note ? `<span class="text-[8.5px] leading-tight line-clamp-1 w-full opacity-90">${esc(info.note)}</span>` : ""}
           </button>`;
       }).join("");
 
@@ -497,49 +516,47 @@
         if (!grouped[gk]) grouped[gk] = { status: info.status, note: info.note || "(no note)", count: 0 };
         grouped[gk].count++;
       });
+      const summaryItems = Object.values(grouped);
 
       stepHtml = `
-        <div class="glass-panel p-4 sm:p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="glass-panel panel-fill p-2.5 sm:p-3.5 gap-2">
+          <!-- Single compact toolbar row -->
+          <div class="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
+            <div class="flex items-center gap-1">
+              <button type="button" id="calPrevBtn" class="btn-soft px-2.5 py-1 text-xs" ${m === 0 ? "disabled style='opacity:0.4'" : ""}>←</button>
+              <span class="font-head text-sm sm:text-base font-bold min-w-[96px] text-center">${MONTHS[m].slice(0, 3)} 2027</span>
+              <button type="button" id="calNextBtn" class="btn-soft px-2.5 py-1 text-xs" ${m === 11 ? "disabled style='opacity:0.4'" : ""}>→</button>
+            </div>
             <div class="flex items-center gap-1.5">
-              <button type="button" id="calPrevBtn" class="btn-soft px-3 py-1.5 text-xs" ${m === 0 ? "disabled style='opacity:0.4'" : ""}>←</button>
-              <span class="font-head text-base font-bold min-w-[116px] text-center">${MONTHS[m]} 2027</span>
-              <button type="button" id="calNextBtn" class="btn-soft px-3 py-1.5 text-xs" ${m === 11 ? "disabled style='opacity:0.4'" : ""}>→</button>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <div class="seg-vote" style="min-width:140px;">
-                <button type="button" data-cal-mode="single" class="${session.calMode === "single" ? "active-zero" : ""}">Single</button>
-                <button type="button" data-cal-mode="range" class="${session.calMode === "range" ? "active-pos" : ""}">Range</button>
+              <div class="seg-vote" style="min-width:106px;">
+                <button type="button" data-cal-mode="single" class="${session.calMode === "single" ? "active-zero" : ""}" style="padding:0.28rem 0.35rem;font-size:0.68rem;">1 Day</button>
+                <button type="button" data-cal-mode="range" class="${session.calMode === "range" ? "active-pos" : ""}" style="padding:0.28rem 0.35rem;font-size:0.68rem;">Range</button>
               </div>
-              <div class="seg-vote" style="min-width:155px;">
-                <button type="button" data-brush="green" class="${session.calBrush === "green" ? "active-pos" : ""}">Good</button>
-                <button type="button" data-brush="red" class="${session.calBrush === "red" ? "active-neg" : ""}">Bad</button>
-                <button type="button" data-brush="clear" class="${session.calBrush === "clear" ? "active-zero" : ""}">Clear</button>
+              <div class="seg-vote" style="min-width:128px;">
+                <button type="button" data-brush="green" class="${session.calBrush === "green" ? "active-pos" : ""}" style="padding:0.28rem 0.3rem;font-size:0.68rem;">Good</button>
+                <button type="button" data-brush="red" class="${session.calBrush === "red" ? "active-neg" : ""}" style="padding:0.28rem 0.3rem;font-size:0.68rem;">Bad</button>
+                <button type="button" data-brush="clear" class="${session.calBrush === "clear" ? "active-zero" : ""}" style="padding:0.28rem 0.3rem;font-size:0.68rem;">Clr</button>
               </div>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2 text-xs">
-            <input id="r1CalNoteInput" type="text" class="field-input py-1.5 text-xs flex-1 min-w-[180px]" placeholder="Optional note attached when marking (e.g., gymnastics meet, work trip)" value="${esc(session.lastCalNote || "")}" />
-            ${session.calMode === "range" ? `<span class="text-[11px] font-semibold" style="color: var(--primary);">${session.calRangeStart ? `Start: ${session.calRangeStart} → tap end date` : "Tap start date, then end date"}</span>` : ""}
+          <!-- Slim 1-line note bar -->
+          <div class="flex items-center gap-1.5 shrink-0">
+            <input id="r1CalNoteInput" type="text" class="field-input py-1 px-2.5 text-xs flex-1" placeholder="${session.calMode === "range" && session.calRangeStart ? `Range start ${session.calRangeStart} → tap end date` : "Optional note (e.g., gymnastics, work trip)"}" value="${esc(session.lastCalNote || "")}" />
+            <button type="button" id="openCalSummaryBtn" class="btn-soft px-2.5 py-1 text-[11px] shrink-0">Summary (${summaryItems.length})</button>
           </div>
 
-          <div class="grid grid-cols-7 gap-1">
+          <!-- Fluid weekday header + full-height calendar grid -->
+          <div class="cal-grid-dow">
             ${DOW_LABELS.map(d => `<div class="text-center text-[10px] font-bold" style="color: var(--muted);">${d}</div>`).join("")}
+          </div>
+          <div class="cal-grid-wrap">
             ${blanks}${daysHtml}
           </div>
 
-          ${Object.values(grouped).length ? `
-            <div class="flex flex-wrap gap-1.5 pt-1 text-[11px]">
-              ${Object.values(grouped).map(g => `
-                <span class="px-2 py-0.5 rounded-md font-semibold" style="background:${g.status === "green" ? "var(--good-soft)" : "var(--bad-soft)"}; color:${g.status === "green" ? "var(--good)" : "var(--bad)"};">
-                  ${g.status === "green" ? "🟢" : "🔴"} ${esc(g.note)} (${g.count}d)
-                </span>`).join("")}
-            </div>` : ""}
-
-          <div class="flex items-center justify-between pt-2 border-t" style="border-color: var(--border);">
-            <span class="text-xs font-medium" style="color: var(--muted);">Auto-saved for ${esc(h.name)}</span>
-            <button type="button" data-r1-go="kids" class="btn-primary px-4 py-2 text-xs">Next: Experiences →</button>
+          <div class="flex items-center justify-between pt-1.5 border-t shrink-0" style="border-color: var(--border);">
+            <span class="text-[11px] font-medium" style="color: var(--muted);">${esc(h.name)} · Auto-saved</span>
+            <button type="button" data-r1-go="kids" class="btn-primary px-3.5 py-1.5 text-xs">Next: Experiences →</button>
           </div>
         </div>`;
     }
@@ -564,6 +581,22 @@
 
     // Bind events
     document.querySelectorAll("[data-r1-go]").forEach(b => b.addEventListener("click", () => { session.r1Step = b.dataset.r1Go; renderR1(); }));
+    document.querySelectorAll("[data-r1-vtab]").forEach(b => b.addEventListener("click", () => { session.r1VibeTab = b.dataset.r1Vtab; renderR1(); }));
+    const openSum = document.getElementById("openCalSummaryBtn");
+    if (openSum) openSum.addEventListener("click", () => {
+      const calData = trip.r1Availability[h.id] || {};
+      const grouped = {};
+      Object.entries(calData).forEach(([dt, info]) => {
+        const gk = `${info.status}||${info.note || "(no note)"}`;
+        if (!grouped[gk]) grouped[gk] = { status: info.status, note: info.note || "(no note)", count: 0 };
+        grouped[gk].count++;
+      });
+      const items = Object.values(grouped);
+      document.getElementById("calSummaryModalBody").innerHTML = items.length === 0
+        ? `<div class="italic" style="color:var(--muted);">No dates marked yet for ${esc(h.name)}.</div>`
+        : items.map(g => `<div class="px-3 py-2 rounded-lg font-semibold flex justify-between" style="background:${g.status === "green" ? "var(--good-soft)" : "var(--bad-soft)"}; color:${g.status === "green" ? "var(--good)" : "var(--bad)"};"><span>${g.status === "green" ? "🟢" : "🔴"} ${esc(g.note)}</span><span>${g.count}d</span></div>`).join("");
+      document.getElementById("calSummaryModal").classList.remove("hidden");
+    });
     const ensureSurvey = () => {
       if (!trip.r1Surveys[h.id]) trip.r1Surveys[h.id] = { vibe: "", tripLength: 7, housingStyles: [], lodgingFeatures: [], lodgingNotes: "", inspirationLink: "", travelStyle: "drive_8", accessibility: "", submitted: false, readyForR2: false };
       return trip.r1Surveys[h.id];
@@ -692,7 +725,7 @@
       </div>
 
       ${trip.r2Options.length === 0 ? `<div class="glass-panel p-6 text-center text-sm" style="color: var(--muted);">No destinations added for Round 2 yet. Admins can add destinations and date windows in <strong>Admin → Builder</strong>.</div>` : `
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="snap-deck">
           ${trip.r2Options.map(opt => {
             const val = (myVote.allocations && myVote.allocations[opt.id]) || 0;
             const choices = budget === 2 ? [-2, -1, 0, 1, 2] : [-1, 0, 1];
@@ -804,7 +837,7 @@
         <span class="glass-sub px-3 py-1 font-semibold">${canVote ? "Pick #1 (+ optional #2 backup)" : "Preview only (<8)"}</span>
       </div>
       ${trip.r3Options.length === 0 ? `<div class="glass-panel p-6 text-center text-sm" style="color: var(--muted);">Round 3 isn't populated yet. Admins can add the top 3 locations &amp; experiences in <strong>Admin → Builder</strong>.</div>` : `
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="panel-scroll grid grid-cols-1 md:grid-cols-3 gap-3 pr-0.5">
           ${trip.r3Options.map(loc => {
             const is1 = myVote.locationId === loc.id;
             const is2 = myVote.backupId === loc.id;
@@ -882,7 +915,7 @@
         <span class="glass-sub px-3 py-1 font-semibold">${isAdult ? "Adults-Only Final Vote" : "🔒 Read-Only Preview"}</span>
       </div>
       ${trip.r4Options.length === 0 ? `<div class="glass-panel p-6 text-center text-sm" style="color: var(--muted);">Final 2 itineraries aren't built yet. Admins can build them in <strong>Admin → Builder</strong>.</div>` : `
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="panel-scroll grid grid-cols-1 md:grid-cols-2 gap-4 pr-0.5">
           ${trip.r4Options.map(it => {
             const picked = myVote.optionId === it.id;
             return `
@@ -1123,16 +1156,17 @@
         return `<div class="cal-cell ${cls}" style="cursor:default;min-height:50px;" title="${esc(notes.join(" | "))}"><div class="w-full flex justify-between text-[11px] font-bold"><span>${d}</span><span>${g ? `🟢${g}` : ""}${r ? `🔴${r}` : ""}</span></div>${notes[0] ? `<span class="text-[9px] line-clamp-1">${esc(notes[0])}</span>` : ""}</div>`;
       }).join("");
       bodyHtml = `
-        <div class="glass-panel p-4 sm:p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="font-head text-lg font-bold">2027 Overlap Heatmap</h3>
+        <div class="glass-panel panel-fill p-3 sm:p-4 gap-2">
+          <div class="flex items-center justify-between shrink-0">
+            <h3 class="font-head text-base sm:text-lg font-bold">2027 Overlap Heatmap</h3>
             <div class="flex items-center gap-1.5">
               <button type="button" id="adminCalPrev" class="btn-soft px-3 py-1 text-xs" ${m === 0 ? "disabled" : ""}>←</button>
-              <span class="text-xs font-bold min-w-[100px] text-center">${MONTHS[m]} 2027</span>
+              <span class="text-xs font-bold min-w-[92px] text-center">${MONTHS[m].slice(0, 3)} 2027</span>
               <button type="button" id="adminCalNext" class="btn-soft px-3 py-1 text-xs" ${m === 11 ? "disabled" : ""}>→</button>
             </div>
           </div>
-          <div class="grid grid-cols-7 gap-1">${DOW_LABELS.map(d => `<div class="text-center text-[10px] font-bold" style="color:var(--muted);">${d}</div>`).join("")}${blanks}${heatDays}</div>
+          <div class="cal-grid-dow">${DOW_LABELS.map(d => `<div class="text-center text-[10px] font-bold" style="color:var(--muted);">${d}</div>`).join("")}</div>
+          <div class="cal-grid-wrap">${blanks}${heatDays}</div>
         </div>`;
     }
 
@@ -1149,11 +1183,11 @@
     }
 
     document.getElementById("panel-admin").innerHTML = `
-      <div class="admin-underline-tabs no-scrollbar">
+      <div class="admin-underline-tabs no-scrollbar shrink-0">
         ${[["rounds","Rounds"],["digest","Digest"],["builder","Builder"],["families","Families"],["themes","Themes"],["heatmap","Heatmap"],["backend","Backend"]]
           .map(([k,l]) => `<button type="button" data-atab="${k}" class="admin-utab ${session.adminTab === k ? "active" : ""}">${l}</button>`).join("")}
       </div>
-      ${bodyHtml}
+      <div class="${session.adminTab === "heatmap" ? "panel-fill" : "panel-scroll space-y-3 pr-0.5"}">${bodyHtml}</div>
     `;
 
     document.querySelectorAll("[data-atab]").forEach(b => b.addEventListener("click", () => { session.adminTab = b.dataset.atab; renderAdmin(); }));
@@ -1312,6 +1346,7 @@
   document.getElementById("closePickerModal").addEventListener("click", () => document.getElementById("pickerModal").classList.add("hidden"));
   document.getElementById("pickerDoneBtn").addEventListener("click", () => document.getElementById("pickerModal").classList.add("hidden"));
   document.getElementById("closeEmojiModal").addEventListener("click", () => document.getElementById("emojiModal").classList.add("hidden"));
+  document.getElementById("closeCalSummaryModal").addEventListener("click", () => document.getElementById("calSummaryModal").classList.add("hidden"));
   document.getElementById("pickerEditMineBtn").addEventListener("click", () => {
     document.getElementById("pickerModal").classList.add("hidden");
     const u = getUser(); session.profileAvatarChoice = u.avatar || "😎";
