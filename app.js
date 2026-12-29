@@ -541,18 +541,18 @@
   function getTripRoundDefs(trip) {
     if (trip && trip.template === "anchored4") {
       return [
-        ["r1", "1. Gather & Route"],
-        ["r2", "2. Lock & Stays"],
-        ["r3", "3. Experiences"],
-        ["r4", "4. Final Outline"]
+        ["r1", "1. Gather & Route", "1. Gather"],
+        ["r2", "2. Lock & Stays", "2. Stays"],
+        ["r3", "3. Experiences", "3. Exp."],
+        ["r4", "4. Final Outline", "4. Final"]
       ];
     }
     return [
-      ["r1", "1. Brainstorm"],
-      ["r2", "2. Define"],
-      ["r3", "3. Top 5"],
-      ["r4", "4. Final 3"],
-      ["r5", "5. Outline"]
+      ["r1", "1. Brainstorm", "1. Ideas"],
+      ["r2", "2. Define", "2. Define"],
+      ["r3", "3. Top 5", "3. Top 5"],
+      ["r4", "4. Final 3", "4. Final 3"],
+      ["r5", "5. Outline", "5. Outline"]
     ];
   }
 
@@ -654,9 +654,10 @@
     if (nav) {
       const defs = getTripRoundDefs(trip);
       const lockSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1px;margin-left:3px;opacity:0.7;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
-      nav.innerHTML = defs.map(([k, label]) => {
+      nav.innerHTML = defs.map(([k, label, shortLabel]) => {
         const locked = trip.rounds && trip.rounds[k] && trip.rounds[k].open === false;
-        return `<button data-tab="${k}" class="nav-tab whitespace-nowrap ${k === session.activeTab ? "active" : ""}" style="${locked ? "opacity:0.62;" : ""}">${esc(label)}${locked ? lockSvg : ""}</button>`;
+        const lblHtml = shortLabel ? `<span class="sm:hidden">${esc(shortLabel)}</span><span class="hidden sm:inline">${esc(label)}</span>` : esc(label);
+        return `<button data-tab="${k}" class="nav-tab whitespace-nowrap ${k === session.activeTab ? "active" : ""}" style="${locked ? "opacity:0.62;" : ""}">${lblHtml}${locked ? lockSvg : ""}</button>`;
       }).join("");
       nav.querySelectorAll(".nav-tab").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
     }
@@ -1492,7 +1493,7 @@
       lodgingStyle: "", mustHaves: [], arrivalFlex: "",
       birthdayVibe: [], birthdayText: "", note: ""
     };
-    const validSteps = ["routes", "exp", "pace", "cal"];
+    const validSteps = ["routes", "exp", "pace", "lodging", "cal"];
     const step = validSteps.includes(session.ptR1Step) ? session.ptR1Step : "routes";
     const h = getHousehold(user.householdId);
     const allowedMonths = getAllowedMonths(trip);
@@ -1608,78 +1609,79 @@
       bodyHtml = `
         <div class="panel-scroll space-y-2 pr-0.5 text-xs">
           ${isFunkle ? `
-            <div class="glass-sub p-2.5 space-y-2" style="border: 1.5px solid rgba(217,119,6,0.45); background: rgba(217,119,6,0.06);">
+            <div class="glass-sub p-2.5 space-y-1.5" style="border: 1.5px solid rgba(217,119,6,0.45); background: rgba(217,119,6,0.06);">
               <div class="flex items-center gap-2">
-                <img src="${esc(funkleImg)}" alt="Funkle" class="avatar-img" style="width:28px;height:28px;border-radius:999px;border:1.5px solid var(--accent);" />
+                <img src="${esc(funkleImg)}" alt="Funkle" class="avatar-img" style="width:26px;height:26px;border-radius:999px;border:1.5px solid var(--accent);" />
                 <div>
-                  <div class="text-xs font-bold" style="color: #9a3412;">Your 29th Birthday Wishes · Thu Mar 25</div>
-                  <div class="text-[10px]" style="color: var(--muted);">Only visible to you &amp; Admin — tell us what you want!</div>
+                  <div class="text-xs font-bold" style="color: #9a3412;">Your 29th Birthday · Thu Mar 25</div>
+                  <div class="text-[10px]" style="color: var(--muted);">Private to you &amp; Admin</div>
                 </div>
               </div>
-              <div class="flex flex-wrap gap-1.5">
+              <div class="flex flex-wrap gap-1">
                 ${PT_BDAY_VIBES.map(([k, lbl]) => {
                   const on = (dec.birthdayVibe || []).includes(k);
                   return `<button type="button" data-pt-multi="birthdayVibe" data-val="${k}" class="chip ${on ? "active" : ""}">${on ? "✓ " : ""}${esc(lbl)}</button>`;
                 }).join("")}
               </div>
               <div class="flex gap-1.5 items-start">
-                <textarea id="ptBdayText" rows="2" class="field-input py-1.5 text-xs flex-1" placeholder="Write your dream 29th birthday plan, food, vibe, or must-have...">${esc(dec.birthdayText || "")}</textarea>
-                <button type="button" id="ptBdaySaveBtn" class="btn-primary px-3 py-1.5 text-xs shrink-0">Save</button>
+                <textarea id="ptBdayText" rows="2" class="field-input py-1 text-xs flex-1" placeholder="Write your dream 29th birthday plan...">${esc(dec.birthdayText || "")}</textarea>
+                <button type="button" id="ptBdaySaveBtn" class="btn-primary px-3 py-1 text-xs shrink-0">Save</button>
               </div>
             </div>` : ""}
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
-            <div class="glass-sub p-2 space-y-1.5">
-              <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Ideal Trip Pace</div>
-              <div class="seg-vote">
-                ${[["relaxed","Relaxed"],["balanced","Balanced"],["see_all","See-it-all"]].map(([v, l]) =>
-                  `<button type="button" data-pt-dec="pace" data-val="${v}" ${!isAdult ? "disabled" : ""} class="${dec.pace === v ? "active-pos" : ""}">${l}</button>`
-                ).join("")}
-              </div>
-            </div>
-            <div class="glass-sub p-2 space-y-1.5">
-              <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Daily Rhythm (multi-select)</div>
-              <div class="flex flex-wrap gap-1.5">
-                ${PT_RHYTHM.map(([k, lbl]) => {
-                  const on = (dec.rhythm || []).includes(k);
-                  return `<button type="button" data-pt-multi="rhythm" data-val="${k}" ${!isAdult ? "disabled" : ""} class="chip ${on ? "active" : ""}">${on ? "✓ " : ""}${esc(lbl)}</button>`;
-                }).join("")}
-              </div>
+          <div class="glass-sub p-2 space-y-1.5">
+            <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Ideal Trip Pace</div>
+            <div class="seg-vote">
+              ${[["relaxed","Relaxed"],["balanced","Balanced"],["see_all","See-it-all"]].map(([v, l]) =>
+                `<button type="button" data-pt-dec="pace" data-val="${v}" ${!isAdult ? "disabled" : ""} class="${dec.pace === v ? "active-pos" : ""}">${l}</button>`
+              ).join("")}
             </div>
           </div>
 
-          <div class="veto-box space-y-1.5">
-            <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--bad);">Please Skip / Soft Veto (tap to flag)</div>
+          <div class="glass-sub p-2 space-y-1.5">
+            <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Daily Rhythm (multi-select)</div>
             <div class="flex flex-wrap gap-1.5">
-              ${PT_VETOES.map(([k, lbl]) => {
-                const on = (dec.vetoes || []).includes(k);
-                return `<button type="button" data-pt-multi="vetoes" data-val="${k}" ${!isAdult ? "disabled" : ""} class="veto-chip ${on ? "active" : ""}">${on ? "✕ " : ""}${esc(lbl)}</button>`;
+              ${PT_RHYTHM.map(([k, lbl]) => {
+                const on = (dec.rhythm || []).includes(k);
+                return `<button type="button" data-pt-multi="rhythm" data-val="${k}" ${!isAdult ? "disabled" : ""} class="chip ${on ? "active" : ""}">${on ? "✓ " : ""}${esc(lbl)}</button>`;
               }).join("")}
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
-            <div class="glass-sub p-2 space-y-1.5">
-              <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Lodging Style</div>
-              <div class="grid grid-cols-3 gap-1.5">
-                ${decTile("lodgingStyle", "together", "4-BR Together", "One base", `<img src="assets/icons/shared_house.png" alt="" class="vec-icon vec-icon-sm" />`)}
-                ${decTile("lodgingStyle", "hotels", "Hotels", "Family rms", `<img src="assets/icons/hotel.png" alt="" class="vec-icon vec-icon-sm" />`)}
-                ${decTile("lodgingStyle", "mix", "Mix", "Best of both", `<span class="inline-flex items-center -space-x-1"><img src="assets/icons/shared_house.png" alt="" class="vec-icon" style="width:18px;height:18px;" /><img src="assets/icons/hotel.png" alt="" class="vec-icon" style="width:18px;height:18px;" /></span>`)}
-              </div>
+          <div class="veto-box space-y-1.5">
+            <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--bad);">Please Skip / Soft Veto</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+              ${PT_VETOES.map(([k, lbl]) => {
+                const on = (dec.vetoes || []).includes(k);
+                return `<button type="button" data-pt-multi="vetoes" data-val="${k}" ${!isAdult ? "disabled" : ""} class="veto-chip text-left ${on ? "active" : ""}">${on ? "✕ " : ""}${esc(lbl)}</button>`;
+              }).join("")}
             </div>
-            <div class="glass-sub p-2 space-y-1.5">
-              <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Lodging Must-Haves (for Round 2)</div>
-              <div class="flex flex-wrap gap-1.5">
-                ${PT_MUSTS.map(([k, lbl]) => {
-                  const on = (dec.mustHaves || []).includes(k);
-                  return `<button type="button" data-pt-multi="mustHaves" data-val="${k}" ${!isAdult ? "disabled" : ""} class="chip ${on ? "active" : ""}">${on ? "✓ " : ""}${esc(lbl)}</button>`;
-                }).join("")}
-              </div>
+          </div>
+        </div>`;
+    } else if (step === "lodging") {
+      bodyHtml = `
+        <div class="panel-scroll space-y-2.5 pr-0.5 text-xs">
+          <div class="glass-sub p-2.5 space-y-1.5">
+            <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Lodging Style</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              ${decTile("lodgingStyle", "together", "4-BR Together", "One base", `<img src="assets/icons/shared_house.png" alt="" class="vec-icon vec-icon-sm" />`)}
+              ${decTile("lodgingStyle", "hotels", "Hotels", "Family rms", `<img src="assets/icons/hotel.png" alt="" class="vec-icon vec-icon-sm" />`)}
+              ${decTile("lodgingStyle", "mix", "Mix", "Best of both", `<span class="inline-flex items-center -space-x-1"><img src="assets/icons/shared_house.png" alt="" class="vec-icon" style="width:18px;height:18px;" /><img src="assets/icons/hotel.png" alt="" class="vec-icon" style="width:18px;height:18px;" /></span>`)}
+            </div>
+          </div>
+
+          <div class="glass-sub p-2.5 space-y-1.5">
+            <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Lodging Must-Haves (for Round 2)</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${PT_MUSTS.map(([k, lbl]) => {
+                const on = (dec.mustHaves || []).includes(k);
+                return `<button type="button" data-pt-multi="mustHaves" data-val="${k}" ${!isAdult ? "disabled" : ""} class="chip ${on ? "active" : ""}">${on ? "✓ " : ""}${esc(lbl)}</button>`;
+              }).join("")}
             </div>
           </div>
 
           <div class="flex gap-2 items-center">
-            <input id="ptR1Note" type="text" class="field-input py-1.5 text-xs flex-1" value="${esc(dec.note || "")}" ${!isAdult ? "disabled" : ""} placeholder="Any other notes or wishes for the group?" />
+            <input id="ptR1Note" type="text" class="field-input py-1.5 text-xs flex-1" value="${esc(dec.note || "")}" ${!isAdult ? "disabled" : ""} placeholder="Any other notes or wishes?" />
             ${isAdult ? `<button type="button" id="ptR1SaveNote" class="btn-primary px-3.5 py-1.5 text-xs shrink-0">Save</button>` : ""}
           </div>
         </div>`;
@@ -1700,9 +1702,9 @@
       bodyHtml = `
         <div class="panel-scroll flex flex-col gap-2 text-xs">
           <div class="glass-sub p-2 flex flex-wrap items-center justify-between gap-1.5 shrink-0">
-            <span class="text-[10px] font-bold uppercase" style="color: var(--muted);">Arrival Flexibility</span>
-            <div class="flex flex-wrap gap-1.5">
-              ${[["early","Arriving Mar 19 early"],["standard","Mar 20–Apr 3"],["late","Can stay later"]].map(([v,l]) =>
+            <span class="text-[10px] font-bold uppercase" style="color: var(--muted);">Arrival</span>
+            <div class="flex flex-wrap gap-1">
+              ${[["early","Mar 19 early"],["standard","Mar 20–Apr 3"],["late","Stay later"]].map(([v,l]) =>
                 `<button type="button" data-pt-dec="arrivalFlex" data-val="${v}" ${!isAdult ? "disabled" : ""} class="chip py-0.5 px-2 text-[10px] ${dec.arrivalFlex === v ? "active" : ""}">${l}</button>`
               ).join("")}
             </div>
@@ -1713,7 +1715,7 @@
               <span class="font-head text-sm font-bold min-w-[92px] text-center">${MONTHS[m].slice(0, 3)} 2027</span>
               <button type="button" id="ptCalNext" class="btn-soft px-2.5 py-1 text-xs" ${mIdx >= allowedMonths.length - 1 ? "disabled style='opacity:0.4'" : ""}>→</button>
             </div>
-            <div class="text-[10px] font-semibold" style="color: var(--muted);">Anchor: ★ Thu Mar 25 (Portimão AIMA &amp; Bday)</div>
+            <div class="text-[10px] font-semibold" style="color: var(--muted);">★ Thu Mar 25 anchor</div>
           </div>
           <div class="flex gap-1.5 items-center shrink-0">
             <div class="seg-vote" style="min-width:120px;">
@@ -1729,27 +1731,27 @@
     }
 
     document.getElementById("panel-r1").innerHTML = `
-      <div class="glass-panel panel-fill p-3 sm:p-4 gap-2">
-        <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div class="glass-panel panel-fill p-2.5 sm:p-4 gap-1.5 sm:gap-2">
+        <div class="hidden sm:flex items-center justify-between gap-2 shrink-0">
           <div>
-            <span class="font-head text-base sm:text-lg font-bold mr-2">Portugal · Gather &amp; Route</span>
+            <span class="font-head text-lg font-bold mr-2">Portugal · Gather &amp; Route</span>
             <span class="text-[11px] font-semibold" style="color: var(--muted);">Mar 20–Apr 3, 2027</span>
           </div>
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1" style="background:rgba(15,118,110,0.12);color:var(--primary);">${renderAvatar(user.avatar, "avatar-img-xs", "text-xs")}<span>${esc(user.nickname || user.name)}${isAdult ? "" : " · Kid Vote"}</span></span>
         </div>
         <div class="pt-timeline no-scrollbar shrink-0">
-          <span class="pt-tl-node">Mar 20 · LIS</span>
+          <span class="pt-tl-node"><span class="sm:hidden">Mar 20</span><span class="hidden sm:inline">Mar 20 · LIS</span></span>
           <span class="pt-tl-line"></span>
-          <span class="pt-tl-node anchor">★ Mar 25 · AIMA &amp; Bday</span>
+          <span class="pt-tl-node anchor"><span class="sm:hidden">★ Mar 25</span><span class="hidden sm:inline">★ Mar 25 · AIMA &amp; Bday</span></span>
           <span class="pt-tl-line"></span>
-          <span class="pt-tl-node">Mar 26–30 · Easter</span>
+          <span class="pt-tl-node"><span class="sm:hidden">Easter</span><span class="hidden sm:inline">Mar 26–30 · Easter</span></span>
           <span class="pt-tl-line"></span>
-          <span class="pt-tl-node">Apr 3 · CHS</span>
+          <span class="pt-tl-node"><span class="sm:hidden">Apr 3</span><span class="hidden sm:inline">Apr 3 · CHS</span></span>
         </div>
         <div class="seg-vote shrink-0">
           <button type="button" data-pt-r1="routes" class="${step === "routes" ? "active-zero" : ""}">Routes</button>
-          <button type="button" data-pt-r1="exp" class="${step === "exp" ? "active-zero" : ""}">Experiences</button>
-          <button type="button" data-pt-r1="pace" class="${step === "pace" ? "active-zero" : ""}">Pace &amp; Lodging</button>
+          <button type="button" data-pt-r1="exp" class="${step === "exp" ? "active-zero" : ""}">Exp.</button>
+          <button type="button" data-pt-r1="pace" class="${step === "pace" ? "active-zero" : ""}">Pace</button>
+          <button type="button" data-pt-r1="lodging" class="${step === "lodging" ? "active-zero" : ""}">Lodging</button>
           <button type="button" data-pt-r1="cal" class="${step === "cal" ? "active-zero" : ""}">Dates</button>
         </div>
         ${bodyHtml}
