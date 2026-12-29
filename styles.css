@@ -894,4 +894,43 @@ html, body {
 .rank-strip button.r2 { background: var(--primary); color: #fff; }
 .rank-strip button.r3 { background: var(--accent); color: #fff; }
 
-
+/* Round 1 Option A: Passport OK & Multi-stop Veto drawer */
+.passport-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.45rem 0.7rem;
+  border-radius: 12px;
+  border: 1.5px solid rgba(217, 119, 6, 0.32);
+  background: rgba(217, 119, 6, 0.08);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.passport-banner.active {
+  border-color: var(--accent);
+  background: rgba(217, 119, 6, 0.16);
+}
+.veto-box {
+  background: rgba(220, 38, 38, 0.045);
+  border: 1px dashed rgba(220, 38, 38, 0.35);
+  border-radius: 12px;
+  padding: 0.55rem 0.65rem;
+}
+.veto-chip {
+  padding: 0.28rem 0.62rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  border: 1.5px solid var(--border);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+.veto-chip.active {
+  border-color: var(--bad);
+  background: var(--bad-soft);
+  color: var(--bad);
+  text-decoration: line-through;
+}

@@ -58,6 +58,37 @@
     { key: "island_hopping", img: "assets/icons/island_hopping.png", label: "Island Hopping" }
   ];
 
+  const GETTING_THERE_OPTS = [
+    { key: "drive_4", img: "assets/icons/travel_drive_4.png", label: "Drive ≤4h" },
+    { key: "drive_8", img: "assets/icons/travel_drive_8.png", label: "Drive 4–8h" },
+    { key: "road_trip", img: "assets/icons/travel_road_trip.png", label: "Road trip 8h+" },
+    { key: "fly_direct", img: "assets/icons/travel_fly_direct.png", label: "Direct flight" },
+    { key: "fly_1stop", img: "assets/icons/travel_fly_1stop.png", label: "1-stop flight" },
+    { key: "fly_longhaul", img: "assets/icons/travel_fly_longhaul.png", label: "Long haul OK" }
+  ];
+
+  const GETTING_AROUND_OPTS = [
+    { key: "walk_bike", img: "assets/icons/walkable.png", label: "Walk / bike" },
+    { key: "rental_van", img: "assets/icons/travel_rental_van.png", label: "Rental van" },
+    { key: "park_stay", img: "assets/icons/travel_park_stay.png", label: "Park & stay" },
+    { key: "shuttle_rail", img: "assets/icons/travel_shuttle_rail.png", label: "Shuttle / rail" },
+    { key: "day_trip_1h", img: "assets/icons/compass.png", label: "Day trip ≤1h" },
+    { key: "day_trip_2h", img: "assets/icons/travel_day_trip_2h.png", label: "Day trip 1–2h" },
+    { key: "ferry_boat", img: "assets/icons/travel_ferry_boat.png", label: "Ferry / boat" },
+    { key: "private_tour", img: "assets/icons/historic_towns.png", label: "Private tour" }
+  ];
+
+  const BETWEEN_VETO_OPTS = [
+    { key: "long_drive", label: "Long drives" },
+    { key: "short_flight", label: "Short flight" },
+    { key: "train", label: "Train" },
+    { key: "ferry", label: "Ferry / boat" },
+    { key: "rv_camper", label: "RV / camper" },
+    { key: "bus_coach", label: "Bus / coach" }
+  ];
+
+  const MAX_STOPS_OPTS = ["1", "2", "3", "4+"];
+
   const THEME_META = [
     { id: "coastal", label: "Warm Coastal", img: "assets/theme_coastal.jpg" },
     { id: "editorial", label: "Modern Editorial", img: "assets/theme_editorial.jpg" },
@@ -123,6 +154,7 @@
             r5: { open: false, revealed: false }
           },
           r1Surveys: {},
+          r1TravelByAdult: {},
           r1KidIdeas: {},
           r1Availability: {},
           r2DateWindows: [],
@@ -176,6 +208,7 @@
         if (!t.rounds[rk]) t.rounds[rk] = { open: rk === "r1", revealed: false };
       });
       if (typeof t.r5WinningLocation !== "string") t.r5WinningLocation = "";
+      if (!t.r1TravelByAdult) t.r1TravelByAdult = {};
       if (!Array.isArray(t.r2DateWindows)) t.r2DateWindows = [];
       if (!Array.isArray(t.r2Options)) t.r2Options = [];
       if (!t.r2Votes) t.r2Votes = {};
@@ -372,11 +405,16 @@
   // ===================== ROUND 1 (STEPPER + ICON TILES + RANGE CALENDAR) =====================
   function renderR1() {
     const trip = getTrip();
-    const h = getHousehold(getUser().householdId);
+    const user = getUser();
+    const isAdult = user.role === "adult";
+    const h = getHousehold(user.householdId);
     const survey = trip.r1Surveys[h.id] || {
       vibe: "", tripLength: 7, housingStyles: [], lodgingFeatures: [],
-      lodgingNotes: "", inspirationLink: "", travelStyle: "drive_8",
-      accessibility: "", submitted: false, readyForR2: false
+      lodgingNotes: "", inspirationLink: "", submitted: false, readyForR2: false
+    };
+    if (!trip.r1TravelByAdult) trip.r1TravelByAdult = {};
+    const travel = trip.r1TravelByAdult[user.id] || {
+      gettingThere: [], passportOk: false, gettingAround: [], maxStops: "1", betweenVeto: []
     };
     const readyCount = state.households.filter(hh => trip.r1Surveys[hh.id] && trip.r1Surveys[hh.id].readyForR2).length;
     const hasCal = Object.keys(trip.r1Availability[h.id] || {}).length > 0;
@@ -385,48 +423,68 @@
     let stepHtml = "";
 
     if (session.r1Step === "vibe") {
-      const vt = session.r1VibeTab || "lodging";
+      const vt = ["lodging", "there", "around"].includes(session.r1VibeTab) ? session.r1VibeTab : "lodging";
+      const adultBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:rgba(15,118,110,0.12);color:var(--primary);">${esc(user.nickname || user.name)}${isAdult ? "" : " · Preview"}</span>`;
+      const showVeto = String(travel.maxStops || "1") !== "1";
+
       stepHtml = `
         <div class="glass-panel panel-fill p-3 sm:p-4 gap-2.5">
-          <!-- Mobile sub-tab toggle (hidden on md+ where both columns fit side-by-side) -->
-          <div class="md:hidden seg-vote shrink-0">
+          <!-- Option A 3-way sub-tab toggle -->
+          <div class="seg-vote shrink-0">
             <button type="button" data-r1-vtab="lodging" class="${vt === "lodging" ? "active-zero" : ""}">Lodging</button>
-            <button type="button" data-r1-vtab="vibe" class="${vt === "vibe" ? "active-zero" : ""}">Vibe &amp; Travel</button>
+            <button type="button" data-r1-vtab="there" class="${vt === "there" ? "active-zero" : ""}">Getting There</button>
+            <button type="button" data-r1-vtab="around" class="${vt === "around" ? "active-zero" : ""}">Around &amp; Stops</button>
           </div>
 
-          <div class="panel-scroll grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 pr-0.5">
-            <!-- Lodging Column -->
-            <div class="${vt === "lodging" ? "flex" : "hidden"} md:flex flex-col gap-2.5">
-              <div>
-                <div class="text-[10px] font-bold uppercase tracking-wide mb-1" style="color: var(--muted);">Housing Styles (multi-select)</div>
-                <div class="grid grid-cols-3 gap-1.5">
-                  ${HOUSING_STYLES.map(opt => {
-                    const on = (survey.housingStyles || []).includes(opt.key) || (survey.housingStyles || []).includes(opt.label);
-                    return `<button type="button" data-housing-style="${opt.key}" class="icon-tile tight-tile ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><img src="${opt.img}" alt="" class="vec-icon" /><span>${esc(opt.label)}</span></button>`;
-                  }).join("")}
-                </div>
-              </div>
-              <div>
-                <div class="text-[10px] font-bold uppercase tracking-wide mb-1" style="color: var(--muted);">Preferred Features (multi-select)</div>
-                <div class="grid grid-cols-4 gap-1.5">
-                  ${LODGING_FEATURES.map(opt => {
-                    const on = (survey.lodgingFeatures || []).includes(opt.key) || (survey.lodgingFeatures || []).includes(opt.label);
-                    return `<button type="button" data-lodging-feature="${opt.key}" class="icon-tile tight-tile ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><img src="${opt.img}" alt="" class="vec-icon" /><span>${esc(opt.label)}</span></button>`;
-                  }).join("")}
-                </div>
-              </div>
-              <div class="flex-1 min-h-0 flex flex-col">
-                <label class="block text-[10px] font-bold uppercase tracking-wide mb-1" style="color: var(--muted);">Lodging Notes (optional)</label>
-                <textarea id="r1LodgingNotes" rows="2" class="field-input text-xs py-1.5" placeholder="Quiet nap room, bunk room, shaded porch...">${esc(survey.lodgingNotes)}</textarea>
+          <!-- Sub-tab 1: Lodging (household) -->
+          <div class="${vt === "lodging" ? "flex" : "hidden"} panel-scroll flex-col gap-2.5 pr-0.5">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wide mb-1" style="color: var(--muted);">Housing Styles (multi-select · ${esc(h.name)})</div>
+              <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+                ${HOUSING_STYLES.map(opt => {
+                  const on = (survey.housingStyles || []).includes(opt.key) || (survey.housingStyles || []).includes(opt.label);
+                  return `<button type="button" data-housing-style="${opt.key}" class="icon-tile tight-tile ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><img src="${opt.img}" alt="" class="vec-icon" /><span>${esc(opt.label)}</span></button>`;
+                }).join("")}
               </div>
             </div>
-
-            <!-- Vibe & Travel Column -->
-            <div class="${vt === "vibe" ? "flex" : "hidden"} md:flex flex-col gap-2.5">
-              <div>
-                <label class="block text-[10px] font-bold uppercase tracking-wide mb-1" style="color: var(--muted);">Dream Vacation Vibe</label>
-                <textarea id="r1Vibe" rows="2" class="field-input text-xs py-1.5" placeholder="What would make this trip unforgettable?">${esc(survey.vibe)}</textarea>
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wide mb-1" style="color: var(--muted);">Preferred Features (multi-select)</div>
+              <div class="grid grid-cols-4 sm:grid-cols-8 gap-1.5">
+                ${LODGING_FEATURES.map(opt => {
+                  const on = (survey.lodgingFeatures || []).includes(opt.key) || (survey.lodgingFeatures || []).includes(opt.label);
+                  return `<button type="button" data-lodging-feature="${opt.key}" class="icon-tile tight-tile ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><img src="${opt.img}" alt="" class="vec-icon" /><span>${esc(opt.label)}</span></button>`;
+                }).join("")}
               </div>
+            </div>
+            <div class="flex flex-col">
+              <label class="block text-[10px] font-bold uppercase tracking-wide mb-1" style="color: var(--muted);">Lodging Notes (optional)</label>
+              <textarea id="r1LodgingNotes" rows="2" class="field-input text-xs py-1.5" placeholder="Quiet nap room, bunk room, shaded porch...">${esc(survey.lodgingNotes)}</textarea>
+            </div>
+          </div>
+
+          <!-- Sub-tab 2: Getting There (per adult, multi-select) + Length & Vibe -->
+          <div class="${vt === "there" ? "flex" : "hidden"} panel-scroll flex-col gap-2.5 pr-0.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">How far from home? (multi-select)</span>
+              ${adultBadge}
+            </div>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+              ${GETTING_THERE_OPTS.map(opt => {
+                const on = (travel.gettingThere || []).includes(opt.key);
+                return `<button type="button" data-gt="${opt.key}" ${!isAdult ? "disabled" : ""} class="icon-tile tight-tile ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><img src="${opt.img}" alt="" class="vec-icon" /><span>${esc(opt.label)}</span></button>`;
+              }).join("")}
+            </div>
+            <label class="passport-banner ${travel.passportOk ? "active" : ""}">
+              <div class="flex items-center gap-2 min-w-0">
+                <img src="assets/icons/travel_passport.png" alt="" class="vec-icon vec-icon-sm" />
+                <div class="min-w-0">
+                  <div class="text-xs font-bold leading-tight">International / Passport OK</div>
+                  <div class="text-[10px] leading-tight" style="color: var(--muted);">Open to leaving the US for this trip</div>
+                </div>
+              </div>
+              <input id="r1PassportOk" type="checkbox" ${travel.passportOk ? "checked" : ""} ${!isAdult ? "disabled" : ""} style="width:16px;height:16px;accent-color:var(--accent);" />
+            </label>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
               <div class="glass-sub p-2.5 space-y-1">
                 <div class="flex items-center justify-between">
                   <label for="r1TripLength" class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Ideal Trip Length</label>
@@ -435,26 +493,48 @@
                 <input id="r1TripLength" type="range" min="3" max="15" step="1" value="${survey.tripLength || 7}" class="trip-slider" />
                 <div class="flex justify-between text-[10px] font-semibold" style="color: var(--muted);"><span>3d</span><span>7d</span><span>11d</span><span>15d</span></div>
               </div>
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="block text-[10px] font-bold uppercase mb-1" style="color: var(--muted);">Travel</label>
-                  <select id="r1TravelStyle" class="field-input py-1.5 text-xs">
-                    <option value="drive_4" ${survey.travelStyle === "drive_4" ? "selected" : ""}>Drive ≤4 hrs</option>
-                    <option value="drive_8" ${survey.travelStyle === "drive_8" ? "selected" : ""}>Drive ≤8 hrs</option>
-                    <option value="fly_open" ${survey.travelStyle === "fly_open" ? "selected" : ""}>Open to flying</option>
-                    <option value="fly_direct" ${survey.travelStyle === "fly_direct" ? "selected" : ""}>Direct flights</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-[10px] font-bold uppercase mb-1" style="color: var(--muted);">Needs / Dietary</label>
-                  <input id="r1Accessibility" type="text" class="field-input py-1.5 text-xs" value="${esc(survey.accessibility)}" placeholder="Stairs, allergies..." />
-                </div>
-              </div>
-              <div>
-                <label class="block text-[10px] font-bold uppercase mb-1" style="color: var(--muted);">Inspiration Link (optional)</label>
-                <input id="r1InspLink" type="url" class="field-input py-1.5 text-xs" value="${esc(survey.inspirationLink || "")}" placeholder="Airbnb, VRBO, or destination URL..." />
+              <div class="flex flex-col gap-1.5">
+                <textarea id="r1Vibe" rows="2" class="field-input text-xs py-1.5" placeholder="Dream vibe — what makes this trip unforgettable?">${esc(survey.vibe)}</textarea>
+                <input id="r1InspLink" type="url" class="field-input py-1 text-xs" value="${esc(survey.inspirationLink || "")}" placeholder="Inspiration link (Airbnb, VRBO, guide...)" />
               </div>
             </div>
+          </div>
+
+          <!-- Sub-tab 3: Getting Around (8 icons) + Max Stops (1/2/3/4+) & Veto Drawer -->
+          <div class="${vt === "around" ? "flex" : "hidden"} panel-scroll flex-col gap-2.5 pr-0.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Getting Around once there (multi-select)</span>
+              ${adultBadge}
+            </div>
+            <div class="grid grid-cols-4 sm:grid-cols-8 gap-1.5">
+              ${GETTING_AROUND_OPTS.map(opt => {
+                const on = (travel.gettingAround || []).includes(opt.key);
+                return `<button type="button" data-ga="${opt.key}" ${!isAdult ? "disabled" : ""} class="icon-tile tight-tile ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><img src="${opt.img}" alt="" class="vec-icon" /><span>${esc(opt.label)}</span></button>`;
+              }).join("")}
+            </div>
+            <div class="glass-sub p-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold leading-tight">Max Locations / Stops</div>
+                <div class="text-[10px] leading-tight" style="color: var(--muted);">Pick 1 for a single home base, or 2+ for multi-stop</div>
+              </div>
+              <div class="seg-vote" style="min-width: 170px;">
+                ${MAX_STOPS_OPTS.map(ms => {
+                  const active = String(travel.maxStops || "1") === ms;
+                  return `<button type="button" data-max-stops="${ms}" ${!isAdult ? "disabled" : ""} class="${active ? "active-pos" : ""}">${ms}</button>`;
+                }).join("")}
+              </div>
+            </div>
+            ${showVeto ? `
+              <div class="veto-box space-y-1.5">
+                <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--bad);">Veto between stops (tap to rule out)</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${BETWEEN_VETO_OPTS.map(opt => {
+                    const on = (travel.betweenVeto || []).includes(opt.key);
+                    return `<button type="button" data-bv="${opt.key}" ${!isAdult ? "disabled" : ""} class="veto-chip ${on ? "active" : ""}">${on ? "✕ " : ""}${esc(opt.label)}</button>`;
+                  }).join("")}
+                </div>
+              </div>` : ""}
+            <div class="text-[10px] italic" style="color: var(--muted);">Aggregate totals shown to family · Per-adult responses logged in backend</div>
           </div>
 
           <div class="flex items-center justify-between gap-2 pt-2 border-t shrink-0" style="border-color: var(--border);">
@@ -619,8 +699,8 @@
     `;
 
     // Bind events
-    document.querySelectorAll("[data-r1-go]").forEach(b => b.addEventListener("click", () => { session.r1Step = b.dataset.r1Go; renderR1(); }));
-    document.querySelectorAll("[data-r1-vtab]").forEach(b => b.addEventListener("click", () => { session.r1VibeTab = b.dataset.r1Vtab; renderR1(); }));
+    document.querySelectorAll("[data-r1-go]").forEach(b => b.addEventListener("click", () => { if (session.r1Step === "vibe") syncVibeDraft(); session.r1Step = b.dataset.r1Go; renderR1(); }));
+    document.querySelectorAll("[data-r1-vtab]").forEach(b => b.addEventListener("click", () => { syncVibeDraft(); session.r1VibeTab = b.dataset.r1Vtab; renderR1(); }));
     const openSum = document.getElementById("openCalSummaryBtn");
     if (openSum) openSum.addEventListener("click", () => {
       const calData = trip.r1Availability[h.id] || {};
@@ -637,8 +717,18 @@
       document.getElementById("calSummaryModal").classList.remove("hidden");
     });
     const ensureSurvey = () => {
-      if (!trip.r1Surveys[h.id]) trip.r1Surveys[h.id] = { vibe: "", tripLength: 7, housingStyles: [], lodgingFeatures: [], lodgingNotes: "", inspirationLink: "", travelStyle: "drive_8", accessibility: "", submitted: false, readyForR2: false };
+      if (!trip.r1Surveys[h.id]) trip.r1Surveys[h.id] = { vibe: "", tripLength: 7, housingStyles: [], lodgingFeatures: [], lodgingNotes: "", inspirationLink: "", submitted: false, readyForR2: false };
       return trip.r1Surveys[h.id];
+    };
+    const ensureTravel = () => {
+      if (!trip.r1TravelByAdult) trip.r1TravelByAdult = {};
+      if (!trip.r1TravelByAdult[user.id]) trip.r1TravelByAdult[user.id] = { gettingThere: [], passportOk: false, gettingAround: [], maxStops: "1", betweenVeto: [] };
+      const t = trip.r1TravelByAdult[user.id];
+      if (!Array.isArray(t.gettingThere)) t.gettingThere = [];
+      if (!Array.isArray(t.gettingAround)) t.gettingAround = [];
+      if (!Array.isArray(t.betweenVeto)) t.betweenVeto = [];
+      if (!t.maxStops) t.maxStops = "1";
+      return t;
     };
 
     const syncVibeDraft = () => {
@@ -647,8 +737,10 @@
       const l = document.getElementById("r1TripLength"); if (l) s.tripLength = Number(l.value);
       const n = document.getElementById("r1LodgingNotes"); if (n) s.lodgingNotes = n.value;
       const i = document.getElementById("r1InspLink"); if (i) s.inspirationLink = i.value;
-      const t = document.getElementById("r1TravelStyle"); if (t) s.travelStyle = t.value;
-      const a = document.getElementById("r1Accessibility"); if (a) s.accessibility = a.value;
+      if (isAdult) {
+        const pp = document.getElementById("r1PassportOk");
+        if (pp) ensureTravel().passportOk = pp.checked;
+      }
       return s;
     };
 
@@ -670,15 +762,61 @@
       s.lodgingFeatures = (s.lodgingFeatures || []).includes(k) ? s.lodgingFeatures.filter(x => x !== k) : [...(s.lodgingFeatures || []), k];
       saveState(); renderR1();
     }));
+    document.querySelectorAll("[data-gt]").forEach(btn => btn.addEventListener("click", () => {
+      if (!isAdult) return;
+      syncVibeDraft();
+      const t = ensureTravel();
+      const k = btn.dataset.gt;
+      t.gettingThere = t.gettingThere.includes(k) ? t.gettingThere.filter(x => x !== k) : [...t.gettingThere, k];
+      t.updatedAt = new Date().toISOString();
+      saveState(); renderR1();
+    }));
+    const ppEl = document.getElementById("r1PassportOk");
+    if (ppEl) ppEl.addEventListener("change", () => {
+      if (!isAdult) return;
+      syncVibeDraft();
+      const t = ensureTravel();
+      t.passportOk = ppEl.checked;
+      t.updatedAt = new Date().toISOString();
+      saveState(); renderR1();
+    });
+    document.querySelectorAll("[data-ga]").forEach(btn => btn.addEventListener("click", () => {
+      if (!isAdult) return;
+      syncVibeDraft();
+      const t = ensureTravel();
+      const k = btn.dataset.ga;
+      t.gettingAround = t.gettingAround.includes(k) ? t.gettingAround.filter(x => x !== k) : [...t.gettingAround, k];
+      t.updatedAt = new Date().toISOString();
+      saveState(); renderR1();
+    }));
+    document.querySelectorAll("[data-max-stops]").forEach(btn => btn.addEventListener("click", () => {
+      if (!isAdult) return;
+      syncVibeDraft();
+      const t = ensureTravel();
+      t.maxStops = btn.dataset.maxStops;
+      t.updatedAt = new Date().toISOString();
+      saveState(); renderR1();
+    }));
+    document.querySelectorAll("[data-bv]").forEach(btn => btn.addEventListener("click", () => {
+      if (!isAdult) return;
+      syncVibeDraft();
+      const t = ensureTravel();
+      const k = btn.dataset.bv;
+      t.betweenVeto = t.betweenVeto.includes(k) ? t.betweenVeto.filter(x => x !== k) : [...t.betweenVeto, k];
+      t.updatedAt = new Date().toISOString();
+      saveState(); renderR1();
+    }));
     const saveBtn = document.getElementById("saveR1SurveyBtn");
     if (saveBtn) saveBtn.addEventListener("click", () => {
       const s = syncVibeDraft();
       s.vibe = s.vibe.trim();
       s.lodgingNotes = s.lodgingNotes.trim();
       s.inspirationLink = s.inspirationLink.trim();
-      s.accessibility = s.accessibility.trim();
       s.submitted = true;
-      saveState(); toast("Survey saved!"); renderR1();
+      if (isAdult) {
+        ensureTravel().updatedAt = new Date().toISOString();
+      }
+      saveState(); toast("Saved!"); renderR1();
     });
     ["r1ReadyToggle", "r1ReadyToggleCal"].forEach(id => {
       const el = document.getElementById(id);
@@ -1114,6 +1252,8 @@
     if (session.adminTab === "digest") {
       const avgLen = getAvgTripLength(trip);
       const housingCounts = {}, featureCounts = {}, kidVibeCounts = {};
+      const gtCounts = {}, gaCounts = {}, stopsCounts = {}, vetoCounts = {};
+      let passportYes = 0, travelResp = 0;
       const links = [];
       Object.entries(trip.r1Surveys || {}).forEach(([hhId, s]) => {
         (s.housingStyles || []).forEach(k => housingCounts[k] = (housingCounts[k] || 0) + 1);
@@ -1121,6 +1261,18 @@
         if (s.inspirationLink) links.push({ hh: getHousehold(hhId).name, url: s.inspirationLink });
       });
       Object.values(trip.r1KidIdeas || {}).forEach(kd => (kd.vibes || []).forEach(k => kidVibeCounts[k] = (kidVibeCounts[k] || 0) + 1));
+      const adultTotal = state.roster.filter(p => p.role === "adult").length;
+      Object.values(trip.r1TravelByAdult || {}).forEach(t => {
+        if (!t) return;
+        travelResp++;
+        if (t.passportOk) passportYes++;
+        (t.gettingThere || []).forEach(k => gtCounts[k] = (gtCounts[k] || 0) + 1);
+        (t.gettingAround || []).forEach(k => gaCounts[k] = (gaCounts[k] || 0) + 1);
+        if (t.maxStops) stopsCounts[t.maxStops] = (stopsCounts[t.maxStops] || 0) + 1;
+        (t.betweenVeto || []).forEach(k => vetoCounts[k] = (vetoCounts[k] || 0) + 1);
+      });
+      const labelFor = (list, key) => (list.find(x => x.key === key)?.label || key);
+      const fmtCounts = (obj, list) => Object.entries(obj).sort((a,b) => b[1]-a[1]).map(([k,c]) => `<div>${esc(list ? labelFor(list, k) : k)}: <strong>${c}</strong></div>`).join("") || `<span style="color:var(--muted);">No data yet</span>`;
 
       bodyHtml = `
         <div class="glass-panel p-5 space-y-4 text-xs">
@@ -1128,13 +1280,19 @@
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div class="glass-sub p-3"><div style="color:var(--muted);">Ready for R2</div><div class="text-lg font-bold">${state.households.filter(h => trip.r1Surveys[h.id]?.readyForR2).length} / ${state.households.length}</div></div>
             <div class="glass-sub p-3"><div style="color:var(--muted);">Avg Trip Length</div><div class="text-lg font-bold">${avgLen ? `${avgLen}d` : "—"}</div></div>
-            <div class="glass-sub p-3"><div style="color:var(--muted);">R2 Veto Notes</div><div class="text-lg font-bold">${Object.values(trip.r2Votes).reduce((s,v)=>s+Object.values(v.vetoReasons||{}).filter(Boolean).length,0)}</div></div>
-            <div class="glass-sub p-3"><div style="color:var(--muted);">Links Dropped</div><div class="text-lg font-bold">${links.length}</div></div>
+            <div class="glass-sub p-3"><div style="color:var(--muted);">Adults Travel Logged</div><div class="text-lg font-bold">${travelResp} / ${adultTotal}</div></div>
+            <div class="glass-sub p-3"><div style="color:var(--muted);">Passport OK</div><div class="text-lg font-bold">${passportYes} / ${travelResp || adultTotal}</div></div>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div class="glass-sub p-3 space-y-1"><div class="font-bold uppercase" style="color:var(--muted);">Top Housing Styles</div>${Object.entries(housingCounts).map(([k,c])=>`<div>${esc(k)}: <strong>${c}</strong></div>`).join("") || `<span style="color:var(--muted);">No data yet</span>`}</div>
-            <div class="glass-sub p-3 space-y-1"><div class="font-bold uppercase" style="color:var(--muted);">Top Features</div>${Object.entries(featureCounts).map(([k,c])=>`<div>${esc(k)}: <strong>${c}</strong></div>`).join("") || `<span style="color:var(--muted);">No data yet</span>`}</div>
-            <div class="glass-sub p-3 space-y-1"><div class="font-bold uppercase" style="color:var(--muted);">Kid Vibe Tally</div>${Object.entries(kidVibeCounts).map(([k,c])=>`<div>${esc(k)}: <strong>${c}</strong></div>`).join("") || `<span style="color:var(--muted);">No data yet</span>`}</div>
+            <div class="glass-sub p-3 space-y-1"><div class="font-bold uppercase" style="color:var(--muted);">Top Housing Styles</div>${fmtCounts(housingCounts, HOUSING_STYLES)}</div>
+            <div class="glass-sub p-3 space-y-1"><div class="font-bold uppercase" style="color:var(--muted);">Top Features</div>${fmtCounts(featureCounts, LODGING_FEATURES)}</div>
+            <div class="glass-sub p-3 space-y-1"><div class="font-bold uppercase" style="color:var(--muted);">Experiences Tally</div>${fmtCounts(kidVibeCounts, KID_VIBES)}</div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="glass-sub p-3 space-y-1"><div class="font-bold uppercase" style="color:var(--muted);">Getting There (Agg.)</div>${fmtCounts(gtCounts, GETTING_THERE_OPTS)}</div>
+            <div class="glass-sub p-3 space-y-1"><div class="font-bold uppercase" style="color:var(--muted);">Getting Around (Agg.)</div>${fmtCounts(gaCounts, GETTING_AROUND_OPTS)}</div>
+            <div class="glass-sub p-3 space-y-1"><div class="font-bold uppercase" style="color:var(--muted);">Max Stops (Agg.)</div>${fmtCounts(stopsCounts, null)}</div>
+            <div class="glass-sub p-3 space-y-1"><div class="font-bold uppercase" style="color:var(--bad);">Between-Stop Vetoes</div>${fmtCounts(vetoCounts, BETWEEN_VETO_OPTS)}</div>
           </div>
           ${links.length ? `<div class="glass-sub p-3 space-y-1"><div class="font-bold uppercase" style="color:var(--muted);">Inspiration Links</div>${links.map(l=>`<div><strong>${esc(l.hh)}:</strong> <a class="underline" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.url)}</a></div>`).join("")}</div>` : ""}
         </div>`;
@@ -1343,7 +1501,7 @@
     if (ntBtn) ntBtn.addEventListener("click", () => {
       const title = prompt("New trip name:");
       if (!title) return;
-      const nt = { id: "trip_" + Date.now(), title: title.trim(), status: "active", year: 2028, lockedSeason: "TBD", r5WinningLocation: "", rounds: { r1: { open: true, revealed: false }, r2: { open: false, revealed: false }, r3: { open: false, revealed: false }, r4: { open: false, revealed: false }, r5: { open: false, revealed: false } }, r1Surveys: {}, r1KidIdeas: {}, r1Availability: {}, r2DateWindows: [], r2Options: [], r2Votes: {}, r3Options: [], r3Votes: {}, r4Options: [], r4Votes: {}, r5Options: [], r5Votes: {} };
+      const nt = { id: "trip_" + Date.now(), title: title.trim(), status: "active", year: 2028, lockedSeason: "TBD", r5WinningLocation: "", rounds: { r1: { open: true, revealed: false }, r2: { open: false, revealed: false }, r3: { open: false, revealed: false }, r4: { open: false, revealed: false }, r5: { open: false, revealed: false } }, r1Surveys: {}, r1TravelByAdult: {}, r1KidIdeas: {}, r1Availability: {}, r2DateWindows: [], r2Options: [], r2Votes: {}, r3Options: [], r3Votes: {}, r4Options: [], r4Votes: {}, r5Options: [], r5Votes: {} };
       state.trips.unshift(nt); session.activeTripId = nt.id; saveState(); renderHeader(); renderAdmin(); toast("Trip created!");
     });
 
