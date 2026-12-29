@@ -92,7 +92,7 @@
   const SUMMER_CONCEPTS = [
     {
       key: "home_base",
-      title: "Home-Base Relax",
+      title: "Near Home Relax",
       places: [
         { name: "Lake Tahoe, CA", img: "assets/summer/concepts/home_01_tahoe.jpg" },
         { name: "Outer Banks, NC", img: "assets/summer/concepts/home_02_obx.jpg" },
