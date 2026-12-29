@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "bulawsen_vacay_state_v3";
+  const STORAGE_KEY = "bulawsen_vacay_state_v4";
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const DAYS_IN_MONTH_2027 = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
   const START_DOW_2027 = [5, 1, 1, 4, 6, 2, 4, 0, 3, 5, 1, 3]; // Jan 1, 2027 = Friday
@@ -75,27 +75,27 @@
         roundThemes: { r1: "coastal", r2: "editorial", r3: "scrapbook", r4: "camp" }
       },
       households: [
-        { id: "h1", name: "Household 1", subtitle: "Couple + 6 kids", isCouple: true },
-        { id: "h2", name: "Household 2", subtitle: "Couple + 2 kids", isCouple: true },
-        { id: "gp", name: "Grandparents", subtitle: "Couple", isCouple: true },
-        { id: "bro", name: "Brother", subtitle: "Solo (2 R2 votes)", isCouple: false }
+        { id: "h1", name: "Boise Crew", subtitle: "Couple + 6 kids", isCouple: true },
+        { id: "h2", name: "CHS Crew", subtitle: "Couple + 2 kids", isCouple: true },
+        { id: "gp", name: "Grumpies", subtitle: "Couple", isCouple: true },
+        { id: "bro", name: "Funkle", subtitle: "Solo (2 R2 votes)", isCouple: false }
       ],
       roster: [
-        { id: "p_h1_a1", householdId: "h1", name: "Parent 1A", nickname: "Mom 1", avatar: "👩", role: "adult" },
-        { id: "p_h1_a2", householdId: "h1", name: "Parent 1B", nickname: "Dad 1", avatar: "👨", role: "adult" },
-        { id: "p_h1_k1", householdId: "h1", name: "Kid 1", nickname: "Kid 1", avatar: "🐬", role: "kid_8plus" },
-        { id: "p_h1_k2", householdId: "h1", name: "Kid 2", nickname: "Kid 2", avatar: "⚽", role: "kid_8plus" },
-        { id: "p_h1_k3", householdId: "h1", name: "Kid 3", nickname: "Kid 3", avatar: "🤸", role: "kid_8plus" },
-        { id: "p_h1_k4", householdId: "h1", name: "Kid 4", nickname: "Kid 4", avatar: "🍦", role: "kid_3to7" },
-        { id: "p_h1_k5", householdId: "h1", name: "Kid 5", nickname: "Kid 5", avatar: "🦋", role: "kid_3to7" },
-        { id: "p_h1_k6", householdId: "h1", name: "Kid 6", nickname: "Baby 6", avatar: "👶", role: "kid_under3" },
-        { id: "p_h2_a1", householdId: "h2", name: "Parent 2A", nickname: "Mom 2", avatar: "🌻", role: "adult" },
-        { id: "p_h2_a2", householdId: "h2", name: "Parent 2B", nickname: "Dad 2", avatar: "🧔", role: "adult" },
-        { id: "p_h2_k1", householdId: "h2", name: "Kid A", nickname: "Kid A", avatar: "🚀", role: "kid_8plus" },
-        { id: "p_h2_k2", householdId: "h2", name: "Kid B", nickname: "Kid B", avatar: "🦄", role: "kid_3to7" },
-        { id: "p_gp_1", householdId: "gp", name: "Grandma", nickname: "Nana", avatar: "👵", role: "adult" },
-        { id: "p_gp_2", householdId: "gp", name: "Grandpa", nickname: "Papa", avatar: "👴", role: "adult" },
-        { id: "p_bro", householdId: "bro", name: "Brother", nickname: "Uncle", avatar: "😎", role: "adult" }
+        { id: "p_h1_a1", householdId: "h1", name: "Boise Mom", nickname: "Mom", avatarBase: "boise_mom", avatar: "assets/avatars/boise_mom_2.jpg", role: "adult" },
+        { id: "p_h1_a2", householdId: "h1", name: "Boise Dad", nickname: "Dad", avatarBase: "boise_dad", avatar: "assets/avatars/boise_dad_2.jpg", role: "adult" },
+        { id: "p_h1_k1", householdId: "h1", name: "Oldest (12)", nickname: "Oldest (12)", avatarBase: "boise_k1", avatar: "assets/avatars/boise_k1_2.jpg", role: "kid_8plus" },
+        { id: "p_h1_k2", householdId: "h1", name: "2nd (9)", nickname: "2nd (9)", avatarBase: "boise_k2", avatar: "assets/avatars/boise_k2_2.jpg", role: "kid_8plus" },
+        { id: "p_h1_k3", householdId: "h1", name: "3rd (8)", nickname: "3rd (8)", avatarBase: "boise_k3", avatar: "assets/avatars/boise_k3_2.jpg", role: "kid_8plus" },
+        { id: "p_h1_k4", householdId: "h1", name: "4th (6)", nickname: "4th (6)", avatarBase: "boise_k4", avatar: "assets/avatars/boise_k4_2.jpg", role: "kid_3to7" },
+        { id: "p_h1_k5", householdId: "h1", name: "5th (3)", nickname: "5th (3)", avatarBase: "boise_k5", avatar: "assets/avatars/boise_k5_2.jpg", role: "kid_3to7" },
+        { id: "p_h1_k6", householdId: "h1", name: "Baby (4m)", nickname: "Baby", avatarBase: "boise_k6", avatar: "assets/avatars/boise_k6_2.jpg", role: "kid_under3" },
+        { id: "p_h2_a1", householdId: "h2", name: "CHS Mom", nickname: "Mom", avatarBase: "chs_mom", avatar: "assets/avatars/chs_mom_2.jpg", role: "adult" },
+        { id: "p_h2_a2", householdId: "h2", name: "CHS Dad", nickname: "Dad", avatarBase: "chs_dad", avatar: "assets/avatars/chs_dad_2.jpg", role: "adult" },
+        { id: "p_h2_k1", householdId: "h2", name: "Oldest Girl", nickname: "Oldest", avatarBase: "chs_k1", avatar: "assets/avatars/chs_k1_2.jpg", role: "kid_8plus" },
+        { id: "p_h2_k2", householdId: "h2", name: "Youngest", nickname: "Youngest", avatarBase: "chs_k2", avatar: "assets/avatars/chs_k2_2.jpg", role: "kid_3to7" },
+        { id: "p_gp_1", householdId: "gp", name: "Grandma", nickname: "Grandma", avatarBase: "grumpies_grandma", avatar: "assets/avatars/grumpies_grandma_2.jpg", role: "adult" },
+        { id: "p_gp_2", householdId: "gp", name: "Grandpa", nickname: "Grandpa", avatarBase: "grumpies_grandpa", avatar: "assets/avatars/grumpies_grandpa_2.jpg", role: "adult" },
+        { id: "p_bro", householdId: "bro", name: "Funkle", nickname: "Funkle", avatarBase: "funkle", avatar: "assets/avatars/funkle_2.jpg", role: "adult" }
       ],
       trips: [
         {
@@ -198,12 +198,49 @@
     return Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10;
   }
 
-  function openEmojiPicker(onPick) {
+  function isImgAvatar(val) {
+    return typeof val === "string" && (val.startsWith("assets/") || val.startsWith("http") || val.startsWith("data:"));
+  }
+
+  function renderAvatar(val, sizeCls = "avatar-img-md", textCls = "text-xl") {
+    if (isImgAvatar(val)) {
+      return `<img src="${esc(val)}" alt="Avatar" class="avatar-img ${sizeCls}" />`;
+    }
+    return `<span class="${textCls} leading-none">${esc(val || "🧑")}</span>`;
+  }
+
+  function openEmojiPicker(onPick, person = null) {
     session.emojiCallback = onPick;
     const grid = document.getElementById("emojiModalGrid");
-    grid.innerHTML = AVATARS.map(a =>
-      `<button type="button" data-em="${a}" class="h-10 rounded-xl text-xl flex items-center justify-center bg-white/80 border hover:scale-105 transition" style="border-color: var(--border);">${a}</button>`
+    let html = "";
+    if (person && person.avatarBase) {
+      const styles = [
+        { idx: 1, lbl: "Watercolor" },
+        { idx: 2, lbl: "Vector" },
+        { idx: 3, lbl: "Retro" }
+      ];
+      html += `<div class="col-span-6 pb-2 mb-1 border-b space-y-2" style="border-color: var(--border);">
+        <div class="text-[11px] font-bold uppercase tracking-wide" style="color: var(--muted);">3 Custom Cartoon Styles</div>
+        <div class="grid grid-cols-3 gap-2">
+          ${styles.map(s => {
+            const path = `assets/avatars/${person.avatarBase}_${s.idx}.jpg`;
+            const active = person.avatar === path;
+            return `<button type="button" data-em="${path}" class="flex flex-col items-center gap-1 p-2 rounded-xl border-2 bg-white/85 hover:scale-105 transition" style="border-color:${active ? "var(--primary)" : "var(--border)"};">
+              <img src="${path}" alt="${s.lbl}" class="avatar-img avatar-img-lg" />
+              <span class="text-[11px] font-bold">${s.lbl}</span>
+            </button>`;
+          }).join("")}
+        </div>
+      </div>`;
+    }
+    // Fun non-emoji alternative: other family portrait styles
+    html += `<div class="col-span-6 text-[11px] font-bold uppercase tracking-wide pt-1" style="color: var(--muted);">Other Family Portraits</div>`;
+    html += state.roster.filter(p => p.avatarBase).map(p =>
+      `<button type="button" data-em="assets/avatars/${p.avatarBase}_2.jpg" class="h-11 rounded-xl flex items-center justify-center bg-white/80 border hover:scale-105 transition" style="border-color: var(--border);" title="${esc(p.nickname || p.name)}">
+        <img src="assets/avatars/${p.avatarBase}_2.jpg" alt="${esc(p.nickname || p.name)}" class="avatar-img avatar-img-md" />
+      </button>`
     ).join("");
+    grid.innerHTML = html;
     grid.querySelectorAll("[data-em]").forEach(btn => btn.addEventListener("click", () => {
       document.getElementById("emojiModal").classList.add("hidden");
       if (session.emojiCallback) session.emojiCallback(btn.dataset.em);
@@ -230,7 +267,7 @@
     const grid = document.getElementById("pickerPeopleGrid");
     grid.innerHTML = state.roster.filter(p => p.householdId === session.pickerHouseholdId).map(p => `
       <button type="button" data-pp="${p.id}" class="avatar-tile ${p.id === session.activeUserId ? "active" : ""}">
-        <span class="text-2xl">${esc(p.avatar || "🧑")}</span>
+        ${renderAvatar(p.avatar, "avatar-img-lg", "text-2xl")}
         <span class="text-xs font-bold truncate max-w-full">${esc(p.nickname || p.name)}</span>
         <span class="text-[10px] opacity-75">${ROLE_LABELS[p.role] || p.role}</span>
       </button>`).join("");
@@ -254,7 +291,7 @@
     document.getElementById("archivedBanner").classList.toggle("hidden", trip.status !== "archived");
 
     const u = getUser();
-    document.getElementById("headerAvatar").textContent = u.avatar || "🧑";
+    document.getElementById("headerAvatar").innerHTML = renderAvatar(u.avatar, "avatar-img-sm", "text-lg");
     document.getElementById("headerNickname").textContent = u.nickname || u.name;
 
     document.querySelectorAll(".nav-tab").forEach(btn => {
@@ -398,14 +435,14 @@
             <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
               ${kids.map(k => `
                 <button type="button" data-select-kid="${k.id}" class="avatar-tile py-2 ${k.id === activeKid.id ? "active" : ""}">
-                  <span class="text-xl">${esc(k.avatar)}</span>
+                  ${renderAvatar(k.avatar, "avatar-img-md", "text-xl")}
                   <span class="text-[11px] font-bold truncate max-w-full">${esc(k.nickname || k.name)}</span>
                 </button>`).join("")}
             </div>
             <div class="glass-sub p-4 space-y-3">
               <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2 font-bold text-sm">
-                  <span class="text-xl">${esc(activeKid.avatar)}</span>
+                  ${renderAvatar(activeKid.avatar, "avatar-img-md", "text-xl")}
                   <span>${esc(activeKid.nickname || activeKid.name)}</span>
                 </div>
                 <span class="text-[11px] font-semibold" style="color: ${activeKid.role === "kid_8plus" ? "var(--good)" : "var(--muted)"};">
@@ -1039,7 +1076,7 @@
                   <div class="space-y-1.5">
                     ${members.map(p => `
                       <div class="glass-sub px-2.5 py-1.5 flex items-center gap-2">
-                        <button type="button" data-emoji-person="${p.id}" class="w-8 h-8 rounded-lg bg-white/90 border text-base flex items-center justify-center shrink-0 hover:scale-105 transition" style="border-color: var(--border);">${esc(p.avatar)}</button>
+                        <button type="button" data-emoji-person="${p.id}" class="w-9 h-9 rounded-full bg-white/90 border flex items-center justify-center shrink-0 hover:scale-105 transition overflow-hidden" style="border-color: var(--border);">${renderAvatar(p.avatar, "avatar-img-md", "text-base")}</button>
                         <input data-nick-person="${p.id}" type="text" class="field-input py-1 px-2 text-xs flex-1 min-w-0" value="${esc(p.nickname || p.name)}" />
                         <select data-role-person="${p.id}" class="field-input py-1 px-1.5 text-[11px] w-24">
                           <option value="adult" ${p.role === "adult" ? "selected" : ""}>Adult</option>
@@ -1193,10 +1230,12 @@
       state.roster.push({ id: "p_" + Date.now(), householdId: b.dataset.addMemberHh, name: nick.trim(), nickname: nick.trim(), avatar: "🙂", role: "adult" });
       saveState(); renderHeader(); renderAdmin();
     }));
-    document.querySelectorAll("[data-emoji-person]").forEach(b => b.addEventListener("click", () => openEmojiPicker(em => {
+    document.querySelectorAll("[data-emoji-person]").forEach(b => b.addEventListener("click", () => {
       const p = state.roster.find(x => x.id === b.dataset.emojiPerson);
-      if (p) { p.avatar = em; saveState(); renderHeader(); renderAdmin(); }
-    })));
+      openEmojiPicker(em => {
+        if (p) { p.avatar = em; saveState(); renderHeader(); renderAdmin(); }
+      }, p);
+    }));
     document.querySelectorAll("[data-nick-person]").forEach(inp => inp.addEventListener("change", () => {
       const p = state.roster.find(x => x.id === inp.dataset.nickPerson);
       if (p) { p.nickname = inp.value.trim() || p.name; saveState(); renderHeader(); }
@@ -1262,11 +1301,14 @@
   document.getElementById("pickerEditMineBtn").addEventListener("click", () => {
     document.getElementById("pickerModal").classList.add("hidden");
     const u = getUser(); session.profileAvatarChoice = u.avatar || "😎";
-    document.getElementById("profileAvatarBtn").textContent = session.profileAvatarChoice;
+    document.getElementById("profileAvatarBtn").innerHTML = renderAvatar(session.profileAvatarChoice, "avatar-img-lg", "text-3xl");
     document.getElementById("profileNicknameInput").value = u.nickname || u.name;
     document.getElementById("profileModal").classList.remove("hidden");
   });
-  document.getElementById("profileAvatarBtn").addEventListener("click", () => openEmojiPicker(em => { session.profileAvatarChoice = em; document.getElementById("profileAvatarBtn").textContent = em; }));
+  document.getElementById("profileAvatarBtn").addEventListener("click", () => openEmojiPicker(em => {
+    session.profileAvatarChoice = em;
+    document.getElementById("profileAvatarBtn").innerHTML = renderAvatar(em, "avatar-img-lg", "text-3xl");
+  }, getUser()));
   document.getElementById("closeProfileModal").addEventListener("click", () => document.getElementById("profileModal").classList.add("hidden"));
   document.getElementById("cancelProfileBtn").addEventListener("click", () => document.getElementById("profileModal").classList.add("hidden"));
   document.getElementById("saveProfileBtn").addEventListener("click", () => {
