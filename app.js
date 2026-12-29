@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "bulawsen_vacay_state_v4";
+  const STORAGE_KEY = "bulawsen_vacay_state_v5";
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const DAYS_IN_MONTH_2027 = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
   const START_DOW_2027 = [5, 1, 1, 4, 6, 2, 4, 0, 3, 5, 1, 3]; // Jan 1, 2027 = Friday
@@ -81,21 +81,21 @@
         { id: "bro", name: "Funkle", subtitle: "Solo (2 R2 votes)", isCouple: false }
       ],
       roster: [
-        { id: "p_h1_a1", householdId: "h1", name: "Boise Mom", nickname: "Mom", avatarBase: "boise_mom", avatar: "assets/avatars/boise_mom_2.jpg", role: "adult" },
-        { id: "p_h1_a2", householdId: "h1", name: "Boise Dad", nickname: "Dad", avatarBase: "boise_dad", avatar: "assets/avatars/boise_dad_2.jpg", role: "adult" },
-        { id: "p_h1_k1", householdId: "h1", name: "Oldest (12)", nickname: "Oldest (12)", avatarBase: "boise_k1", avatar: "assets/avatars/boise_k1_2.jpg", role: "kid_8plus" },
-        { id: "p_h1_k2", householdId: "h1", name: "2nd (9)", nickname: "2nd (9)", avatarBase: "boise_k2", avatar: "assets/avatars/boise_k2_2.jpg", role: "kid_8plus" },
-        { id: "p_h1_k3", householdId: "h1", name: "3rd (8)", nickname: "3rd (8)", avatarBase: "boise_k3", avatar: "assets/avatars/boise_k3_2.jpg", role: "kid_8plus" },
-        { id: "p_h1_k4", householdId: "h1", name: "4th (6)", nickname: "4th (6)", avatarBase: "boise_k4", avatar: "assets/avatars/boise_k4_2.jpg", role: "kid_3to7" },
-        { id: "p_h1_k5", householdId: "h1", name: "5th (3)", nickname: "5th (3)", avatarBase: "boise_k5", avatar: "assets/avatars/boise_k5_2.jpg", role: "kid_3to7" },
-        { id: "p_h1_k6", householdId: "h1", name: "Baby (4m)", nickname: "Baby", avatarBase: "boise_k6", avatar: "assets/avatars/boise_k6_2.jpg", role: "kid_under3" },
-        { id: "p_h2_a1", householdId: "h2", name: "CHS Mom", nickname: "Mom", avatarBase: "chs_mom", avatar: "assets/avatars/chs_mom_2.jpg", role: "adult" },
-        { id: "p_h2_a2", householdId: "h2", name: "CHS Dad", nickname: "Dad", avatarBase: "chs_dad", avatar: "assets/avatars/chs_dad_2.jpg", role: "adult" },
-        { id: "p_h2_k1", householdId: "h2", name: "Oldest Girl", nickname: "Oldest", avatarBase: "chs_k1", avatar: "assets/avatars/chs_k1_2.jpg", role: "kid_8plus" },
-        { id: "p_h2_k2", householdId: "h2", name: "Youngest", nickname: "Youngest", avatarBase: "chs_k2", avatar: "assets/avatars/chs_k2_2.jpg", role: "kid_3to7" },
-        { id: "p_gp_1", householdId: "gp", name: "Grandma", nickname: "Grandma", avatarBase: "grumpies_grandma", avatar: "assets/avatars/grumpies_grandma_2.jpg", role: "adult" },
-        { id: "p_gp_2", householdId: "gp", name: "Grandpa", nickname: "Grandpa", avatarBase: "grumpies_grandpa", avatar: "assets/avatars/grumpies_grandpa_2.jpg", role: "adult" },
-        { id: "p_bro", householdId: "bro", name: "Funkle", nickname: "Funkle", avatarBase: "funkle", avatar: "assets/avatars/funkle_2.jpg", role: "adult" }
+        { id: "p_h1_a1", householdId: "h1", name: "Boise Mom", nickname: "Mom", avatarBase: "boise_mom", avatar: "assets/avatars/boise_mom_pixar.jpg", role: "adult" },
+        { id: "p_h1_a2", householdId: "h1", name: "Boise Dad", nickname: "Dad", avatarBase: "boise_dad", avatar: "assets/avatars/boise_dad_pixar.jpg", role: "adult" },
+        { id: "p_h1_k1", householdId: "h1", name: "Oldest (12)", nickname: "Oldest (12)", avatarBase: "boise_k1", avatar: "assets/avatars/boise_k1_pixar.jpg", role: "kid_8plus" },
+        { id: "p_h1_k2", householdId: "h1", name: "2nd (9)", nickname: "2nd (9)", avatarBase: "boise_k2", avatar: "assets/avatars/boise_k2_pixar.jpg", role: "kid_8plus" },
+        { id: "p_h1_k3", householdId: "h1", name: "3rd (8)", nickname: "3rd (8)", avatarBase: "boise_k3", avatar: "assets/avatars/boise_k3_pixar.jpg", role: "kid_8plus" },
+        { id: "p_h1_k4", householdId: "h1", name: "4th (6)", nickname: "4th (6)", avatarBase: "boise_k4", avatar: "assets/avatars/boise_k4_pixar.jpg", role: "kid_3to7" },
+        { id: "p_h1_k5", householdId: "h1", name: "5th (3)", nickname: "5th (3)", avatarBase: "boise_k5", avatar: "assets/avatars/boise_k5_pixar.jpg", role: "kid_3to7" },
+        { id: "p_h1_k6", householdId: "h1", name: "Baby (4m)", nickname: "Baby", avatarBase: "boise_k6", avatar: "assets/avatars/boise_k6_pixar.jpg", role: "kid_under3" },
+        { id: "p_h2_a1", householdId: "h2", name: "CHS Mom", nickname: "Mom", avatarBase: "chs_mom", avatar: "assets/avatars/chs_mom_pixar.jpg", role: "adult" },
+        { id: "p_h2_a2", householdId: "h2", name: "CHS Dad", nickname: "Dad", avatarBase: "chs_dad", avatar: "assets/avatars/chs_dad_pixar.jpg", role: "adult" },
+        { id: "p_h2_k1", householdId: "h2", name: "Oldest Girl", nickname: "Oldest", avatarBase: "chs_k1", avatar: "assets/avatars/chs_k1_pixar.jpg", role: "kid_8plus" },
+        { id: "p_h2_k2", householdId: "h2", name: "Youngest", nickname: "Youngest", avatarBase: "chs_k2", avatar: "assets/avatars/chs_k2_pixar.jpg", role: "kid_3to7" },
+        { id: "p_gp_1", householdId: "gp", name: "Grandma", nickname: "Grandma", avatarBase: "grumpies_grandma", avatar: "assets/avatars/grumpies_grandma_pixar.jpg", role: "adult" },
+        { id: "p_gp_2", householdId: "gp", name: "Grandpa", nickname: "Grandpa", avatarBase: "grumpies_grandpa", avatar: "assets/avatars/grumpies_grandpa_pixar.jpg", role: "adult" },
+        { id: "p_bro", householdId: "bro", name: "Funkle", nickname: "Funkle", avatarBase: "funkle", avatar: "assets/avatars/funkle_pixar.jpg", role: "adult" }
       ],
       trips: [
         {
@@ -215,19 +215,20 @@
     let html = "";
     if (person && person.avatarBase) {
       const styles = [
-        { idx: 1, lbl: "Watercolor" },
-        { idx: 2, lbl: "Vector" },
-        { idx: 3, lbl: "Retro" }
+        { suffix: "pixar", lbl: "Pixar" },
+        { suffix: "1", lbl: "Watercolor" },
+        { suffix: "2", lbl: "Vector" },
+        { suffix: "3", lbl: "Retro" }
       ];
       html += `<div class="col-span-6 pb-2 mb-1 border-b space-y-2" style="border-color: var(--border);">
-        <div class="text-[11px] font-bold uppercase tracking-wide" style="color: var(--muted);">3 Custom Cartoon Styles</div>
-        <div class="grid grid-cols-3 gap-2">
+        <div class="text-[11px] font-bold uppercase tracking-wide" style="color: var(--muted);">4 Custom Avatar Styles</div>
+        <div class="grid grid-cols-4 gap-1.5">
           ${styles.map(s => {
-            const path = `assets/avatars/${person.avatarBase}_${s.idx}.jpg`;
+            const path = `assets/avatars/${person.avatarBase}_${s.suffix}.jpg`;
             const active = person.avatar === path;
-            return `<button type="button" data-em="${path}" class="flex flex-col items-center gap-1 p-2 rounded-xl border-2 bg-white/85 hover:scale-105 transition" style="border-color:${active ? "var(--primary)" : "var(--border)"};">
-              <img src="${path}" alt="${s.lbl}" class="avatar-img avatar-img-lg" />
-              <span class="text-[11px] font-bold">${s.lbl}</span>
+            return `<button type="button" data-em="${path}" class="flex flex-col items-center gap-1 p-1.5 rounded-xl border-2 bg-white/85 hover:scale-105 transition" style="border-color:${active ? "var(--primary)" : "var(--border)"};">
+              <img src="${path}" alt="${s.lbl}" class="avatar-img avatar-img-md" />
+              <span class="text-[10px] font-bold">${s.lbl}</span>
             </button>`;
           }).join("")}
         </div>
@@ -236,8 +237,8 @@
     // Fun non-emoji alternative: other family portrait styles
     html += `<div class="col-span-6 text-[11px] font-bold uppercase tracking-wide pt-1" style="color: var(--muted);">Other Family Portraits</div>`;
     html += state.roster.filter(p => p.avatarBase).map(p =>
-      `<button type="button" data-em="assets/avatars/${p.avatarBase}_2.jpg" class="h-11 rounded-xl flex items-center justify-center bg-white/80 border hover:scale-105 transition" style="border-color: var(--border);" title="${esc(p.nickname || p.name)}">
-        <img src="assets/avatars/${p.avatarBase}_2.jpg" alt="${esc(p.nickname || p.name)}" class="avatar-img avatar-img-md" />
+      `<button type="button" data-em="assets/avatars/${p.avatarBase}_pixar.jpg" class="h-11 rounded-xl flex items-center justify-center bg-white/80 border hover:scale-105 transition" style="border-color: var(--border);" title="${esc(p.nickname || p.name)}">
+        <img src="assets/avatars/${p.avatarBase}_pixar.jpg" alt="${esc(p.nickname || p.name)}" class="avatar-img avatar-img-md" />
       </button>`
     ).join("");
     grid.innerHTML = html;
