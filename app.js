@@ -1001,7 +1001,7 @@
             </div>
             <div>
               <div class="text-[10px] font-bold uppercase tracking-wide mb-1" style="color: var(--muted);">Preferred Features (multi-select)</div>
-              <div class="grid grid-cols-4 sm:grid-cols-8 gap-1.5">
+              <div class="grid grid-cols-4 gap-1.5 lg:gap-2">
                 ${LODGING_FEATURES.map(opt => {
                   const on = (survey.lodgingFeatures || []).includes(opt.key) || (survey.lodgingFeatures || []).includes(opt.label);
                   return `<button type="button" data-lodging-feature="${opt.key}" class="icon-tile tight-tile ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><img src="${opt.img}" alt="" class="vec-icon" /><span>${esc(opt.label)}</span></button>`;
@@ -1077,7 +1077,7 @@
               <span class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Getting Around once there (multi-select)</span>
               ${adultBadge}
             </div>
-            <div class="grid grid-cols-4 sm:grid-cols-8 gap-1.5">
+            <div class="grid grid-cols-4 gap-1.5 lg:gap-2">
               ${GETTING_AROUND_OPTS.map(opt => {
                 const on = (travel.gettingAround || []).includes(opt.key);
                 return `<button type="button" data-ga="${opt.key}" ${!isAdult ? "disabled" : ""} class="icon-tile tight-tile ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><img src="${opt.img}" alt="" class="vec-icon" /><span>${esc(opt.label)}</span></button>`;
@@ -1204,38 +1204,50 @@
 
       stepHtml = `
         <div class="glass-panel pt-mobile-card p-3 sm:p-4 flex flex-col gap-2.5 overflow-y-auto">
-          <!-- Single compact toolbar row -->
-          <div class="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
-            <div class="flex items-center gap-1">
-              <button type="button" id="calPrevBtn" class="btn-soft px-2.5 py-1 text-xs" ${mIdx <= 0 ? "disabled style='opacity:0.4'" : ""}>←</button>
-              <span class="font-head text-sm sm:text-base font-bold min-w-[96px] text-center">${MONTHS[m].slice(0, 3)} 2027</span>
-              <button type="button" id="calNextBtn" class="btn-soft px-2.5 py-1 text-xs" ${mIdx >= allowedMonths.length - 1 ? "disabled style='opacity:0.4'" : ""}>→</button>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <div class="seg-vote" style="min-width:106px;">
-                <button type="button" data-cal-mode="single" class="${session.calMode === "single" ? "active-zero" : ""}" style="padding:0.28rem 0.35rem;font-size:0.68rem;">1 Day</button>
-                <button type="button" data-cal-mode="range" class="${session.calMode === "range" ? "active-pos" : ""}" style="padding:0.28rem 0.35rem;font-size:0.68rem;">Range</button>
+          <div class="cal-desktop-split grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_270px] gap-3 items-start">
+            <div class="flex flex-col gap-2 min-w-0">
+              <!-- Single compact toolbar row -->
+              <div class="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
+                <div class="flex items-center gap-1">
+                  <button type="button" id="calPrevBtn" class="btn-soft px-2.5 py-1 text-xs" ${mIdx <= 0 ? "disabled style='opacity:0.4'" : ""}>←</button>
+                  <span class="font-head text-sm sm:text-base font-bold min-w-[96px] text-center">${MONTHS[m].slice(0, 3)} 2027</span>
+                  <button type="button" id="calNextBtn" class="btn-soft px-2.5 py-1 text-xs" ${mIdx >= allowedMonths.length - 1 ? "disabled style='opacity:0.4'" : ""}>→</button>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <div class="seg-vote" style="min-width:106px;">
+                    <button type="button" data-cal-mode="single" class="${session.calMode === "single" ? "active-zero" : ""}" style="padding:0.28rem 0.35rem;font-size:0.68rem;">1 Day</button>
+                    <button type="button" data-cal-mode="range" class="${session.calMode === "range" ? "active-pos" : ""}" style="padding:0.28rem 0.35rem;font-size:0.68rem;">Range</button>
+                  </div>
+                  <div class="seg-vote" style="min-width:128px;">
+                    <button type="button" data-brush="green" class="${session.calBrush === "green" ? "active-pos" : ""}" style="padding:0.28rem 0.3rem;font-size:0.68rem;">Good</button>
+                    <button type="button" data-brush="red" class="${session.calBrush === "red" ? "active-neg" : ""}" style="padding:0.28rem 0.3rem;font-size:0.68rem;">Bad</button>
+                    <button type="button" data-brush="clear" class="${session.calBrush === "clear" ? "active-zero" : ""}" style="padding:0.28rem 0.3rem;font-size:0.68rem;">Clr</button>
+                  </div>
+                </div>
               </div>
-              <div class="seg-vote" style="min-width:128px;">
-                <button type="button" data-brush="green" class="${session.calBrush === "green" ? "active-pos" : ""}" style="padding:0.28rem 0.3rem;font-size:0.68rem;">Good</button>
-                <button type="button" data-brush="red" class="${session.calBrush === "red" ? "active-neg" : ""}" style="padding:0.28rem 0.3rem;font-size:0.68rem;">Bad</button>
-                <button type="button" data-brush="clear" class="${session.calBrush === "clear" ? "active-zero" : ""}" style="padding:0.28rem 0.3rem;font-size:0.68rem;">Clr</button>
+
+              <!-- Slim 1-line note bar -->
+              <div class="flex items-center gap-1.5 shrink-0">
+                <input id="r1CalNoteInput" type="text" class="field-input py-1 px-2.5 text-xs flex-1" placeholder="${session.calMode === "range" && session.calRangeStart ? `Range start ${session.calRangeStart} → tap end date` : "Optional note (e.g., gymnastics, work trip)"}" value="${esc(session.lastCalNote || "")}" />
+                <button type="button" id="openCalSummaryBtn" class="btn-soft px-2.5 py-1 text-[11px] shrink-0 lg:hidden">Summary (${summaryItems.length})</button>
+              </div>
+
+              <!-- Fluid weekday header + calendar grid -->
+              <div class="cal-grid-dow">
+                ${DOW_LABELS.map(d => `<div class="text-center text-[10px] font-bold" style="color: var(--muted);">${d}</div>`).join("")}
+              </div>
+              <div class="cal-grid-wrap">
+                ${blanks}${daysHtml}
               </div>
             </div>
-          </div>
 
-          <!-- Slim 1-line note bar -->
-          <div class="flex items-center gap-1.5 shrink-0">
-            <input id="r1CalNoteInput" type="text" class="field-input py-1 px-2.5 text-xs flex-1" placeholder="${session.calMode === "range" && session.calRangeStart ? `Range start ${session.calRangeStart} → tap end date` : "Optional note (e.g., gymnastics, work trip)"}" value="${esc(session.lastCalNote || "")}" />
-            <button type="button" id="openCalSummaryBtn" class="btn-soft px-2.5 py-1 text-[11px] shrink-0">Summary (${summaryItems.length})</button>
-          </div>
-
-          <!-- Fluid weekday header + full-height calendar grid -->
-          <div class="cal-grid-dow">
-            ${DOW_LABELS.map(d => `<div class="text-center text-[10px] font-bold" style="color: var(--muted);">${d}</div>`).join("")}
-          </div>
-          <div class="cal-grid-wrap">
-            ${blanks}${daysHtml}
+            <!-- Desktop-only live summary sidebar -->
+            <aside class="hidden lg:flex flex-col gap-2 glass-sub p-3 text-xs">
+              <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Marked Notes · ${esc(h.name)}</div>
+              ${summaryItems.length === 0
+                ? `<div class="italic text-[11px]" style="color: var(--muted);">No dates marked yet. Pick Good or Bad, add an optional note, and tap days on the calendar.</div>`
+                : `<div class="space-y-1.5 max-h-[340px] overflow-y-auto pr-0.5">${summaryItems.map(g => `<div class="px-2.5 py-1.5 rounded-lg font-semibold flex justify-between gap-2 text-[11px]" style="background:${g.status === "green" ? "var(--good-soft)" : "var(--bad-soft)"}; color:${g.status === "green" ? "var(--good)" : "var(--bad)"};"><span class="truncate">${g.status === "green" ? "🟢" : "🔴"} ${esc(g.note)}</span><span class="shrink-0">${g.count}d</span></div>`).join("")}</div>`}
+            </aside>
           </div>
 
           <div class="flex items-center justify-between pt-1.5 border-t shrink-0" style="border-color: var(--border);">
@@ -1982,34 +1994,61 @@
           ${info?.note ? `<span class="text-[8px] leading-tight line-clamp-1">${esc(info.note)}</span>` : ""}
         </button>`;
       }).join("");
+      const ptMarked = Object.entries(calData).sort(([a],[b]) => a.localeCompare(b));
       bodyHtml = `
         <div class="panel-scroll flex flex-col gap-2 text-xs">
-          <div class="glass-sub p-2 flex flex-wrap items-center justify-between gap-1.5 shrink-0">
-            <span class="text-[10px] font-bold uppercase" style="color: var(--muted);">Arrival</span>
-            <div class="flex flex-wrap gap-1">
-              ${[["early","Mar 19 early"],["standard","Mar 20–Apr 3"],["late","Stay later"]].map(([v,l]) =>
-                `<button type="button" data-pt-dec="arrivalFlex" data-val="${v}" ${!isAdult ? "disabled" : ""} class="chip py-0.5 px-2 text-[10px] ${dec.arrivalFlex === v ? "active" : ""}">${l}</button>`
-              ).join("")}
+          <div class="cal-desktop-split grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_270px] gap-3 items-start">
+            <div class="flex flex-col gap-2 min-w-0">
+              <div class="glass-sub p-2 flex flex-wrap items-center justify-between gap-1.5 shrink-0 lg:hidden">
+                <span class="text-[10px] font-bold uppercase" style="color: var(--muted);">Arrival</span>
+                <div class="flex flex-wrap gap-1">
+                  ${[["early","Mar 19 early"],["standard","Mar 20–Apr 3"],["late","Stay later"]].map(([v,l]) =>
+                    `<button type="button" data-pt-dec="arrivalFlex" data-val="${v}" ${!isAdult ? "disabled" : ""} class="chip py-0.5 px-2 text-[10px] ${dec.arrivalFlex === v ? "active" : ""}">${l}</button>`
+                  ).join("")}
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
+                <div class="flex items-center gap-1">
+                  <button type="button" id="ptCalPrev" class="btn-soft px-2.5 py-1 text-xs" ${mIdx <= 0 ? "disabled style='opacity:0.4'" : ""}>←</button>
+                  <span class="font-head text-sm font-bold min-w-[92px] text-center">${MONTHS[m].slice(0, 3)} 2027</span>
+                  <button type="button" id="ptCalNext" class="btn-soft px-2.5 py-1 text-xs" ${mIdx >= allowedMonths.length - 1 ? "disabled style='opacity:0.4'" : ""}>→</button>
+                </div>
+                <div class="text-[10px] font-semibold" style="color: var(--muted);">★ Thu Mar 25 anchor</div>
+              </div>
+              <div class="flex gap-1.5 items-center shrink-0">
+                <div class="seg-vote" style="min-width:120px;">
+                  <button type="button" data-brush="green" class="${session.calBrush === "green" ? "active-pos" : ""}" style="padding:0.25rem 0.3rem;font-size:0.68rem;">Good</button>
+                  <button type="button" data-brush="red" class="${session.calBrush === "red" ? "active-neg" : ""}" style="padding:0.25rem 0.3rem;font-size:0.68rem;">Conflict</button>
+                  <button type="button" data-brush="clear" class="${session.calBrush === "clear" ? "active-zero" : ""}" style="padding:0.25rem 0.3rem;font-size:0.68rem;">Clear</button>
+                </div>
+                <input id="ptCalNoteInput" type="text" class="field-input py-1 text-xs flex-1" value="${esc(session.lastCalNote)}" placeholder="e.g. Arriving 1 day early..." />
+              </div>
+              <div class="cal-grid-dow">${DOW_LABELS.map(d => `<div class="text-center text-[10px] font-bold" style="color:var(--muted);">${d}</div>`).join("")}</div>
+              <div class="cal-grid-wrap">${blanks}${daysHtml}</div>
             </div>
+
+            <!-- Desktop-only Arrival & Notes sidebar -->
+            <aside class="hidden lg:flex flex-col gap-3 glass-sub p-3 text-xs">
+              <div class="space-y-1.5">
+                <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Arrival Window</div>
+                <div class="flex flex-col gap-1.5">
+                  ${[["early","Mar 19 early arrival"],["standard","Mar 20 – Apr 3"],["late","Can stay later"]].map(([v,l]) =>
+                    `<button type="button" data-pt-dec="arrivalFlex" data-val="${v}" ${!isAdult ? "disabled" : ""} class="chip py-1.5 px-2.5 text-[11px] text-left ${dec.arrivalFlex === v ? "active" : ""}">${l}</button>`
+                  ).join("")}
+                </div>
+              </div>
+              <div class="space-y-1.5 pt-2 border-t" style="border-color: var(--border);">
+                <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Key Anchor</div>
+                <div class="text-[11px] leading-snug" style="color: var(--text);"><strong>★ Thu Mar 25:</strong> AIMA Biometrics (Portimão) &amp; Funkle's 29th!</div>
+              </div>
+              <div class="space-y-1.5 pt-2 border-t" style="border-color: var(--border);">
+                <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Marked Dates · ${esc(h.name)}</div>
+                ${ptMarked.length === 0
+                  ? `<div class="italic text-[11px]" style="color: var(--muted);">No dates marked yet.</div>`
+                  : `<div class="space-y-1 max-h-[210px] overflow-y-auto pr-0.5">${ptMarked.map(([dk, info]) => `<div class="px-2 py-1 rounded-lg text-[10px] font-semibold flex justify-between gap-2" style="background:${info.status === "green" ? "var(--good-soft)" : "var(--bad-soft)"}; color:${info.status === "green" ? "var(--good)" : "var(--bad)"};"><span class="truncate">${info.status === "green" ? "🟢" : "🔴"} ${esc(info.note || dk)}</span><span class="shrink-0 opacity-80">${dk.slice(5)}</span></div>`).join("")}</div>`}
+              </div>
+            </aside>
           </div>
-          <div class="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
-            <div class="flex items-center gap-1">
-              <button type="button" id="ptCalPrev" class="btn-soft px-2.5 py-1 text-xs" ${mIdx <= 0 ? "disabled style='opacity:0.4'" : ""}>←</button>
-              <span class="font-head text-sm font-bold min-w-[92px] text-center">${MONTHS[m].slice(0, 3)} 2027</span>
-              <button type="button" id="ptCalNext" class="btn-soft px-2.5 py-1 text-xs" ${mIdx >= allowedMonths.length - 1 ? "disabled style='opacity:0.4'" : ""}>→</button>
-            </div>
-            <div class="text-[10px] font-semibold" style="color: var(--muted);">★ Thu Mar 25 anchor</div>
-          </div>
-          <div class="flex gap-1.5 items-center shrink-0">
-            <div class="seg-vote" style="min-width:120px;">
-              <button type="button" data-brush="green" class="${session.calBrush === "green" ? "active-pos" : ""}" style="padding:0.25rem 0.3rem;font-size:0.68rem;">Good</button>
-              <button type="button" data-brush="red" class="${session.calBrush === "red" ? "active-neg" : ""}" style="padding:0.25rem 0.3rem;font-size:0.68rem;">Conflict</button>
-              <button type="button" data-brush="clear" class="${session.calBrush === "clear" ? "active-zero" : ""}" style="padding:0.25rem 0.3rem;font-size:0.68rem;">Clear</button>
-            </div>
-            <input id="ptCalNoteInput" type="text" class="field-input py-1 text-xs flex-1" value="${esc(session.lastCalNote)}" placeholder="e.g. Arriving 1 day early..." />
-          </div>
-          <div class="cal-grid-dow">${DOW_LABELS.map(d => `<div class="text-center text-[10px] font-bold" style="color:var(--muted);">${d}</div>`).join("")}</div>
-          <div class="cal-grid-wrap">${blanks}${daysHtml}</div>
         </div>`;
     }
 
@@ -2642,7 +2681,7 @@
               return `<div class="flex items-center justify-between gap-2"><span class="truncate">${esc(rt.name)}</span><span class="flex items-center gap-2 shrink-0"><span class="flex items-center gap-1" style="color:var(--good);">${avStack(who)}<strong>+${who.length}</strong></span>${vetoWho.length ? `<span class="flex items-center gap-1" style="color:var(--bad);">${avStack(vetoWho)}<strong>-${vetoWho.length}</strong></span>` : ""}</span></div>`;
             }).join("")}
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 items-start">
             <div class="glass-sub p-3 space-y-1.5"><div class="font-bold uppercase" style="color:var(--muted);">Experiences (Adults + Kids)</div>${rowGroup("experiences", expKeys, true)}</div>
             <div class="glass-sub p-3 space-y-1.5">
               <div class="font-bold uppercase" style="color:var(--muted);">Pace &amp; Rhythm</div>
@@ -2654,7 +2693,7 @@
               ${rowGroup("vetoes", [["mid_flight","Mid-trip flights"],["long_drive","Long drives"],["late_crowds","Late crowds"],["stairs","Steep hills/stairs"],["packed","Packed schedules"],["borders","Border crossings"]], true)}
             </div>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-start">
             <div class="glass-sub p-3 space-y-1.5"><div class="font-bold uppercase" style="color:var(--muted);">Lodging Style</div>${rowGroup("lodgingStyle", [["together","4-BR Together"],["hotels","Hotels"],["mix","Mix"]])}</div>
             <div class="glass-sub p-3 space-y-1.5"><div class="font-bold uppercase" style="color:var(--muted);">Lodging Must-Haves</div>${rowGroup("mustHaves", [["washer","Washer/dryer"],["heated_pool","Heated pool"],["baths","3–4+ baths"],["parks","Near parks"],["quiet","Quiet bedrooms"]], true)}</div>
             <div class="glass-sub p-3 space-y-1.5"><div class="font-bold uppercase" style="color:var(--muted);">Arrival Flexibility</div>${rowGroup("arrivalFlex", [["early","Mar 19 early"],["standard","Mar 20–Apr 3"],["late","Can stay later"]])}</div>
