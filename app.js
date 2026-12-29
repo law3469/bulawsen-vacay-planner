@@ -519,7 +519,7 @@
       const summaryItems = Object.values(grouped);
 
       stepHtml = `
-        <div class="glass-panel panel-fill p-2.5 sm:p-3.5 gap-2">
+        <div class="glass-panel p-3 sm:p-4 flex flex-col gap-2.5 overflow-y-auto">
           <!-- Single compact toolbar row -->
           <div class="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
             <div class="flex items-center gap-1">
@@ -564,7 +564,7 @@
     document.getElementById("panel-r1").innerHTML = `
       <div class="stepper">
         <button type="button" data-r1-go="cal" class="step-item ${session.r1Step === "cal" ? "active" : hasCal ? "done" : ""}">
-          <span class="step-dot">${hasCal ? "✓" : "1"}</span><span>2027 Calendar</span>
+          <span class="step-dot">${hasCal ? "✓" : "1"}</span><span>Calendar</span>
         </button>
         <div class="step-line"></div>
         <button type="button" data-r1-go="kids" class="step-item ${session.r1Step === "kids" ? "active" : hasKidIdeas ? "done" : ""}">
@@ -572,9 +572,9 @@
         </button>
         <div class="step-line"></div>
         <button type="button" data-r1-go="vibe" class="step-item ${session.r1Step === "vibe" ? "active" : survey.submitted ? "done" : ""}">
-          <span class="step-dot">${survey.submitted ? "✓" : "3"}</span><span>Lodging &amp; Vibe</span>
+          <span class="step-dot">${survey.submitted ? "✓" : "3"}</span><span>Lodging</span>
         </button>
-        <span class="text-[11px] font-semibold ml-auto shrink-0" style="color: var(--muted);">${esc(h.name)} · ${readyCount}/${state.households.length} ready</span>
+        <span class="hidden sm:inline text-[11px] font-semibold ml-auto shrink-0" style="color: var(--muted);">${esc(h.name)} · ${readyCount}/${state.households.length} ready</span>
       </div>
       ${stepHtml}
     `;
