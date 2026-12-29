@@ -1,0 +1,315 @@
+/* Family Trip Studio — Full-Bleed Atmospheric Themes & Clean Frosted Surfaces */
+
+:root {
+  --bg-image: url("assets/theme_coastal.jpg");
+  --bg-scrim: rgba(250, 245, 236, 0.28);
+  --surface: rgba(255, 255, 255, 0.88);
+  --surface-strong: rgba(255, 255, 255, 0.95);
+  --surface-soft: rgba(246, 241, 232, 0.82);
+  --border: rgba(28, 46, 51, 0.14);
+  --border-strong: rgba(15, 118, 110, 0.45);
+  --text: #18292e;
+  --muted: #52686f;
+  --primary: #0f766e;
+  --primary-fg: #ffffff;
+  --accent: #d86248;
+  --accent-soft: rgba(216, 98, 72, 0.13);
+  --good: #15803d;
+  --good-soft: rgba(22, 163, 74, 0.14);
+  --bad: #b91c1c;
+  --bad-soft: rgba(220, 38, 38, 0.13);
+  --radius: 20px;
+  --radius-sm: 12px;
+  --font-head: Georgia, "Palatino Linotype", serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --shadow: 0 12px 32px rgba(15, 38, 44, 0.10);
+  --shadow-sm: 0 4px 14px rgba(15, 38, 44, 0.06);
+}
+
+body[data-theme="coastal"] {
+  --bg-image: url("assets/theme_coastal.jpg");
+  --bg-scrim: linear-gradient(180deg, rgba(255, 250, 242, 0.20) 0%, rgba(250, 244, 234, 0.34) 100%);
+  --surface: rgba(255, 255, 255, 0.86);
+  --surface-strong: rgba(255, 255, 255, 0.94);
+  --surface-soft: rgba(244, 237, 224, 0.78);
+  --border: rgba(24, 52, 58, 0.13);
+  --border-strong: rgba(15, 118, 110, 0.55);
+  --text: #162a30;
+  --muted: #4b656c;
+  --primary: #0f766e;
+  --primary-fg: #ffffff;
+  --accent: #d86248;
+  --accent-soft: rgba(216, 98, 72, 0.14);
+  --radius: 20px;
+  --font-head: Georgia, "Palatino Linotype", serif;
+}
+
+body[data-theme="editorial"] {
+  --bg-image: url("assets/theme_editorial.jpg");
+  --bg-scrim: linear-gradient(180deg, rgba(248, 250, 252, 0.18) 0%, rgba(236, 240, 246, 0.38) 100%);
+  --surface: rgba(255, 255, 255, 0.88);
+  --surface-strong: rgba(255, 255, 255, 0.96);
+  --surface-soft: rgba(241, 244, 249, 0.82);
+  --border: rgba(20, 34, 58, 0.14);
+  --border-strong: rgba(22, 42, 71, 0.65);
+  --text: #122036;
+  --muted: #4c5d75;
+  --primary: #162a47;
+  --primary-fg: #ffffff;
+  --accent: #a87b35;
+  --accent-soft: rgba(168, 123, 53, 0.14);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --font-head: Georgia, "Times New Roman", serif;
+}
+
+body[data-theme="camp"] {
+  --bg-image: url("assets/theme_camp.jpg");
+  --bg-scrim: linear-gradient(180deg, rgba(246, 240, 229, 0.18) 0%, rgba(35, 50, 38, 0.24) 100%);
+  --surface: rgba(252, 249, 242, 0.88);
+  --surface-strong: rgba(253, 251, 246, 0.96);
+  --surface-soft: rgba(237, 229, 214, 0.82);
+  --border: rgba(47, 74, 56, 0.16);
+  --border-strong: rgba(47, 90, 69, 0.60);
+  --text: #1f2d22;
+  --muted: #4d5f51;
+  --primary: #2f5a45;
+  --primary-fg: #fbf9f4;
+  --accent: #be5636;
+  --accent-soft: rgba(190, 86, 54, 0.14);
+  --radius: 16px;
+  --font-head: "Trebuchet MS", Georgia, serif;
+}
+
+body[data-theme="scrapbook"] {
+  --bg-image: url("assets/theme_scrapbook.jpg");
+  --bg-scrim: linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, rgba(245, 239, 255, 0.28) 100%);
+  --surface: rgba(255, 255, 255, 0.86);
+  --surface-strong: rgba(255, 255, 255, 0.95);
+  --surface-soft: rgba(242, 236, 252, 0.80);
+  --border: rgba(80, 70, 199, 0.15);
+  --border-strong: rgba(80, 70, 199, 0.55);
+  --text: #272040;
+  --muted: #5d547a;
+  --primary: #4e44c2;
+  --primary-fg: #ffffff;
+  --accent: #e67e22;
+  --accent-soft: rgba(230, 126, 34, 0.14);
+  --radius: 24px;
+  --font-head: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Full-bleed atmospheric background layer (works reliably on iOS Safari too) */
+.theme-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-image: var(--bg-image);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: background-image 0.45s ease;
+}
+
+.theme-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--bg-scrim);
+  pointer-events: none;
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--border);
+}
+
+.glass-panel {
+  background: var(--surface);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.glass-sub {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.glass-modal {
+  background: var(--surface-strong);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+}
+
+.font-head {
+  font-family: var(--font-head);
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--primary-fg);
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-weight: 600;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+.btn-primary:hover { opacity: 0.92; }
+.btn-primary:active { transform: scale(0.98); }
+
+.btn-soft {
+  background: var(--surface-soft);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.btn-soft:hover {
+  border-color: var(--border-strong);
+}
+
+.btn-accent {
+  background: var(--accent);
+  color: #ffffff;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.chip:hover {
+  border-color: var(--border-strong);
+}
+.chip.active {
+  background: var(--primary);
+  color: var(--primary-fg);
+  border-color: var(--primary);
+}
+
+.field-input {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--text);
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.field-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+}
+
+/* Custom Range Slider (3–15 days) */
+.trip-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  outline: none;
+}
+.trip-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+}
+.trip-slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+}
+
+/* Traditional Single-Month Calendar Grid */
+.cal-cell {
+  min-height: 68px;
+  padding: 0.4rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.72);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.cal-cell:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+.cal-cell.good {
+  background: rgba(220, 252, 231, 0.90);
+  border-color: rgba(21, 128, 61, 0.45);
+}
+.cal-cell.bad {
+  background: rgba(254, 226, 226, 0.90);
+  border-color: rgba(185, 28, 28, 0.45);
+}
+.cal-cell.heat-good {
+  background: rgba(187, 247, 208, 0.88);
+  border-color: rgba(21, 128, 61, 0.45);
+}
+.cal-cell.heat-mixed {
+  background: rgba(254, 243, 199, 0.90);
+  border-color: rgba(217, 119, 6, 0.45);
+}
+.cal-cell.heat-bad {
+  background: rgba(254, 202, 202, 0.90);
+  border-color: rgba(185, 28, 28, 0.45);
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

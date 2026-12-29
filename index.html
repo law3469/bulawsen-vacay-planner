@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A BuLawSen Kinda Vacay Planner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="coastal">
+  <!-- Full-bleed atmospheric background -->
+  <div class="theme-backdrop" aria-hidden="true"></div>
+  <div class="theme-scrim" aria-hidden="true"></div>
+
+  <!-- Passcode Gate Overlay (shown before entering app) -->
+  <div id="gateOverlay" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(15, 25, 30, 0.35); backdrop-filter: blur(10px);">
+    <div class="glass-modal w-full max-w-md p-6 sm:p-8 space-y-5 text-center">
+      <div class="w-14 h-14 mx-auto rounded-2xl flex items-center justify-center text-3xl" style="background: var(--primary); color: var(--primary-fg);">🧭</div>
+      <div class="space-y-1">
+        <h1 class="font-head text-3xl font-bold" id="gateTitle">A BuLawSen Kinda Vacay Planner</h1>
+        <p class="text-sm" style="color: var(--muted);">Enter the shared family passcode to brainstorm, mark 2027 dates, and vote.</p>
+      </div>
+      <form id="gateForm" class="space-y-3 text-left">
+        <div>
+          <label class="block text-xs font-semibold mb-1" style="color: var(--muted);">Family Passcode</label>
+          <input id="gatePasscodeInput" type="password" class="field-input text-center tracking-widest font-semibold" placeholder="••••••••" autocomplete="off" />
+        </div>
+        <p id="gateError" class="hidden text-xs font-semibold text-center" style="color: var(--bad);"></p>
+        <button type="submit" class="btn-primary w-full py-3 text-sm">Enter Trip Studio</button>
+      </form>
+      <div class="pt-2 border-t text-xs space-y-1" style="border-color: var(--border); color: var(--muted);">
+        <div id="gateModeHint">Running in local demo mode — default passcode: <code>family2027</code></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Editor Modal (anyone can update their Avatar & Nickname) -->
+  <div id="profileModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(15, 25, 30, 0.40); backdrop-filter: blur(8px);">
+    <div class="glass-modal w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-head text-xl font-bold">Edit My Avatar &amp; Nickname</h3>
+        <button type="button" id="closeProfileModal" class="btn-soft px-2.5 py-1 text-xs">✕</button>
+      </div>
+      <div class="flex items-center gap-3 glass-sub p-3">
+        <div id="profilePreviewAvatar" class="w-12 h-12 rounded-2xl flex items-center justify-center text-3xl bg-white/80 border" style="border-color: var(--border);">😎</div>
+        <div class="min-w-0">
+          <div id="profilePreviewName" class="font-bold text-sm truncate">Name</div>
+          <div id="profilePreviewRole" class="text-xs" style="color: var(--muted);">Household</div>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold mb-1.5" style="color: var(--muted);">Display Nickname</label>
+        <input id="profileNicknameInput" type="text" class="field-input" maxlength="24" placeholder="e.g., Uncle Sam, Coach Mom, Captain Leo" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold mb-2" style="color: var(--muted);">Choose Avatar</label>
+        <div id="profileAvatarGrid" class="grid grid-cols-6 sm:grid-cols-8 gap-1.5"></div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" id="cancelProfileBtn" class="btn-soft px-4 py-2 text-xs">Cancel</button>
+        <button type="button" id="saveProfileBtn" class="btn-primary px-4 py-2 text-xs">Save Profile</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin PIN Modal -->
+  <div id="adminPinModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(15, 25, 30, 0.40); backdrop-filter: blur(8px);">
+    <div class="glass-modal w-full max-w-sm p-6 space-y-4 text-center">
+      <div class="text-3xl">🔒</div>
+      <h3 class="font-head text-xl font-bold">Admin PIN Required</h3>
+      <p class="text-xs" style="color: var(--muted);">Default local/demo PIN: <code>2027</code></p>
+      <input id="adminPinInput" type="password" class="field-input text-center tracking-widest font-semibold" placeholder="PIN" />
+      <p id="adminPinError" class="hidden text-xs font-semibold" style="color: var(--bad);"></p>
+      <div class="flex gap-2">
+        <button type="button" id="cancelAdminPinBtn" class="btn-soft flex-1 py-2 text-xs">Cancel</button>
+        <button type="button" id="submitAdminPinBtn" class="btn-primary flex-1 py-2 text-xs">Unlock Admin</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="app-header">
+    <div class="max-w-6xl mx-auto px-4 py-3 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0" style="background: var(--primary); color: var(--primary-fg);">🧭</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="font-head text-lg font-bold leading-tight truncate" id="headerTitle">A BuLawSen Kinda Vacay Planner</h1>
+              <span id="backendStatusBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent);">Local Mode</span>
+            </div>
+            <p class="text-[11px] truncate" style="color: var(--muted);" id="headerSubtitle">4 households · 7 adults · 4 kids (8+)</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Trip Selector -->
+          <select id="tripSelector" class="field-input py-1.5 px-2.5 text-xs font-semibold w-auto max-w-[200px]" aria-label="Select trip"></select>
+
+          <!-- Active Person Selector + Edit Avatar/Nickname -->
+          <div class="flex items-center gap-1.5 glass-sub px-2 py-1">
+            <span id="headerAvatar" class="text-base leading-none">🧑</span>
+            <select id="activeUserSelector" class="bg-transparent text-xs font-semibold outline-none cursor-pointer max-w-[140px]" aria-label="Who are you?"></select>
+            <button type="button" id="openProfileBtn" class="btn-soft px-2 py-1 text-[11px]" title="Edit my avatar & nickname">Edit</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Round Tabs -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="navTabs">
+        <button data-tab="r1" class="nav-tab text-xs px-3 py-1.5 font-semibold whitespace-nowrap rounded-lg transition">1. Brainstorm &amp; Calendar</button>
+        <button data-tab="r2" class="nav-tab text-xs px-3 py-1.5 font-semibold whitespace-nowrap rounded-lg transition">2. Narrow &amp; Soft Veto</button>
+        <button data-tab="r3" class="nav-tab text-xs px-3 py-1.5 font-semibold whitespace-nowrap rounded-lg transition">3. Top 3 × 3 (Kids 8+)</button>
+        <button data-tab="r4" class="nav-tab text-xs px-3 py-1.5 font-semibold whitespace-nowrap rounded-lg transition">4. Final 2 Itineraries</button>
+        <button data-tab="admin" class="nav-tab text-xs px-3 py-1.5 font-semibold whitespace-nowrap rounded-lg transition">🔒 Admin</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full text-xs font-semibold shadow-lg" style="background: var(--primary); color: var(--primary-fg);"></div>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6 pb-16">
+    <!-- Archived Trip Banner -->
+    <div id="archivedBanner" class="hidden glass-panel px-4 py-3 flex flex-wrap items-center justify-between gap-3" style="border-color: var(--accent);">
+      <span class="text-xs font-medium"><strong>Archived Trip:</strong> Read-only view of a past family trip.</span>
+      <button type="button" id="backToActiveTripBtn" class="btn-accent px-3 py-1.5 text-xs">Switch to Active Trip</button>
+    </div>
+
+    <!-- Dynamic Tab Panels rendered cleanly by app.js -->
+    <section id="panel-r1" class="tab-panel space-y-6"></section>
+    <section id="panel-r2" class="tab-panel hidden space-y-6"></section>
+    <section id="panel-r3" class="tab-panel hidden space-y-6"></section>
+    <section id="panel-r4" class="tab-panel hidden space-y-6"></section>
+    <section id="panel-admin" class="tab-panel hidden space-y-6"></section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
