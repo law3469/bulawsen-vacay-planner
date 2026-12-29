@@ -1673,9 +1673,26 @@
       { key: "trains", img: "assets/icons/trains.png", label: "Trains & Trams" },
       { key: "relax", img: "assets/icons/relax_unplug.png", label: "Relax & Unplug" }
     ];
-    const PT_RHYTHM = [["early", "Early risers"], ["rest", "Afternoon rest / pool"], ["carfree", "Car-free in cities"]];
-    const PT_VETOES = [["mid_flight", "Extra mid-trip flights"], ["long_drive", "Long drives (>2.5h)"], ["late_crowds", "Late-night crowds"], ["stairs", "Steep hills / stairs"], ["packed", "Packed schedules"], ["borders", "Border crossings"]];
-    const PT_MUSTS = [["washer", "Washer / dryer"], ["heated_pool", "Heated pool"], ["baths", "3–4+ full baths"], ["parks", "Walkable to parks"], ["quiet", "Quiet bedrooms"]];
+    const PT_RHYTHM = [
+      ["early", "Early risers", "assets/icons/pt_early_riser.png"],
+      ["rest", "Afternoon rest", "assets/icons/pool.png"],
+      ["carfree", "Car-free cities", "assets/icons/walkable.png"]
+    ];
+    const PT_VETOES = [
+      ["mid_flight", "Mid-trip flights", "assets/icons/travel_fly_1stop.png"],
+      ["long_drive", "Long drives", "assets/icons/travel_road_trip.png"],
+      ["late_crowds", "Late crowds", "assets/icons/live_shows.png"],
+      ["stairs", "Steep hills", "assets/icons/pt_stairs.png"],
+      ["packed", "Packed days", "assets/icons/pt_packed.png"],
+      ["borders", "Border crossings", "assets/icons/travel_passport.png"]
+    ];
+    const PT_MUSTS = [
+      ["washer", "Washer / dryer", "assets/icons/laundry.png"],
+      ["heated_pool", "Heated pool", "assets/icons/pool.png"],
+      ["baths", "3–4+ baths", "assets/icons/pt_baths.png"],
+      ["parks", "Near parks", "assets/icons/walkable.png"],
+      ["quiet", "Quiet rooms", "assets/icons/lodge.png"]
+    ];
     const PT_BDAY_VIBES = [["boat", "Boat & adventure"], ["sunset", "Sunset dinner"], ["rooftop", "Rooftop drinks"], ["beach", "Chill beach day"]];
 
     const decTile = (field, val, lbl, sub, iconHtml, isAccent = false) => {
@@ -1789,29 +1806,29 @@
 
           <div class="glass-sub p-2 space-y-1.5">
             <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Ideal Trip Pace</div>
-            <div class="seg-vote">
-              ${[["relaxed","Relaxed"],["balanced","Balanced"],["see_all","See-it-all"]].map(([v, l]) =>
-                `<button type="button" data-pt-dec="pace" data-val="${v}" ${!isAdult ? "disabled" : ""} class="${dec.pace === v ? "active-pos" : ""}">${l}</button>`
-              ).join("")}
+            <div class="grid grid-cols-3 gap-1.5">
+              ${decTile("pace", "relaxed", "Relaxed", "1 thing/day", `<img src="assets/icons/relax_unplug.png" alt="" class="vec-icon vec-icon-sm" />`)}
+              ${decTile("pace", "balanced", "Balanced", "Best mix", `<img src="assets/icons/compass.png" alt="" class="vec-icon vec-icon-sm" />`)}
+              ${decTile("pace", "see_all", "See-it-all", "Full days", `<img src="assets/icons/hiking.png" alt="" class="vec-icon vec-icon-sm" />`)}
             </div>
           </div>
 
           <div class="glass-sub p-2 space-y-1.5">
             <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Daily Rhythm (multi-select)</div>
-            <div class="flex flex-wrap gap-1.5">
-              ${PT_RHYTHM.map(([k, lbl]) => {
+            <div class="grid grid-cols-3 gap-1.5">
+              ${PT_RHYTHM.map(([k, lbl, img]) => {
                 const on = (dec.rhythm || []).includes(k);
-                return `<button type="button" data-pt-multi="rhythm" data-val="${k}" ${!isAdult ? "disabled" : ""} class="chip ${on ? "active" : ""}">${on ? "✓ " : ""}${esc(lbl)}</button>`;
+                return `<button type="button" data-pt-multi="rhythm" data-val="${k}" ${!isAdult ? "disabled" : ""} class="icon-tile exp-tile ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><img src="${img}" alt="" class="vec-icon" /><span>${esc(lbl)}</span></button>`;
               }).join("")}
             </div>
           </div>
 
           <div class="veto-box space-y-1.5">
             <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--bad);">Please Skip / Soft Veto</div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-              ${PT_VETOES.map(([k, lbl]) => {
+            <div class="grid grid-cols-3 gap-1.5">
+              ${PT_VETOES.map(([k, lbl, img]) => {
                 const on = (dec.vetoes || []).includes(k);
-                return `<button type="button" data-pt-multi="vetoes" data-val="${k}" ${!isAdult ? "disabled" : ""} class="veto-chip text-left ${on ? "active" : ""}">${on ? "✕ " : ""}${esc(lbl)}</button>`;
+                return `<button type="button" data-pt-multi="vetoes" data-val="${k}" ${!isAdult ? "disabled" : ""} class="icon-tile exp-tile ${on ? "active" : ""}" style="${on ? "border-color:var(--bad);background:var(--bad-soft);color:var(--bad);" : ""}"><span class="icon-tile-check" style="${on ? "background:var(--bad);" : ""}">✕</span><img src="${img}" alt="" class="vec-icon" /><span>${esc(lbl)}</span></button>`;
               }).join("")}
             </div>
           </div>
@@ -1830,10 +1847,10 @@
 
           <div class="glass-sub p-2.5 space-y-1.5">
             <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Lodging Must-Haves (for Round 2)</div>
-            <div class="flex flex-wrap gap-1.5">
-              ${PT_MUSTS.map(([k, lbl]) => {
+            <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+              ${PT_MUSTS.map(([k, lbl, img]) => {
                 const on = (dec.mustHaves || []).includes(k);
-                return `<button type="button" data-pt-multi="mustHaves" data-val="${k}" ${!isAdult ? "disabled" : ""} class="chip ${on ? "active" : ""}">${on ? "✓ " : ""}${esc(lbl)}</button>`;
+                return `<button type="button" data-pt-multi="mustHaves" data-val="${k}" ${!isAdult ? "disabled" : ""} class="icon-tile exp-tile ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><img src="${img}" alt="" class="vec-icon" /><span>${esc(lbl)}</span></button>`;
               }).join("")}
             </div>
           </div>
