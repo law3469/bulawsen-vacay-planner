@@ -1539,3 +1539,146 @@ html, body {
   transform: scale(1.1);
 }
 
+/* Summer 2027 Step 5 (Pace) · Rotating 2x2 Vacation Concept Matrix */
+.sc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+.sc-card {
+  border-radius: 13px;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.80);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 3px 10px rgba(15, 25, 30, 0.06);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.sc-card.voted-heart { border-color: rgba(225, 29, 72, 0.55); box-shadow: 0 4px 12px rgba(225, 29, 72, 0.14); }
+.sc-card.voted-up    { border-color: rgba(5, 150, 105, 0.55); box-shadow: 0 4px 12px rgba(5, 150, 105, 0.13); }
+.sc-card.voted-down  { border-color: rgba(185, 28, 28, 0.42); box-shadow: 0 4px 12px rgba(185, 28, 28, 0.10); }
+.sc-banner {
+  position: relative;
+  height: 58px;
+  width: 100%;
+  overflow: hidden;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: block;
+  background: #d8e2dc;
+}
+.sc-banner img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.65s ease;
+}
+.sc-banner img.is-active {
+  opacity: 1;
+}
+.sc-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(15, 23, 42, 0.72) 0%, rgba(15, 23, 42, 0.12) 55%, rgba(15, 23, 42, 0.02) 100%);
+  pointer-events: none;
+}
+.sc-loc-row {
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  bottom: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  pointer-events: none;
+}
+.sc-loc {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sc-idx {
+  font-size: 8.5px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(15, 23, 42, 0.48);
+  border-radius: 999px;
+  padding: 0.5px 4.5px;
+  flex-shrink: 0;
+}
+.sc-body {
+  padding: 0.34rem 0.4rem 0.38rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+.sc-title {
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sc-react-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.28rem;
+}
+.sc-react-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0.22rem 0.2rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.88);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.sc-react-btn:hover:not(:disabled) { transform: translateY(-1px); }
+.sc-react-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.sc-react-btn.active-heart {
+  background: rgba(255, 241, 242, 0.96);
+  border-color: rgba(225, 29, 72, 0.55);
+  color: #be123c;
+}
+.sc-react-btn.active-up {
+  background: rgba(236, 253, 245, 0.96);
+  border-color: rgba(5, 150, 105, 0.55);
+  color: #047857;
+}
+.sc-react-btn.active-down {
+  background: rgba(254, 242, 242, 0.94);
+  border-color: rgba(185, 28, 28, 0.45);
+  color: #b91c1c;
+}
+.sc-cnt {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: inherit;
+}
+@media (min-width: 1024px) {
+  .sc-grid { gap: 0.65rem; }
+  .sc-banner { height: 92px; }
+  .sc-loc { font-size: 11px; }
+  .sc-title { font-size: 12.5px; }
+  .sc-react-btn { padding: 0.34rem 0.25rem; font-size: 13px; }
+}

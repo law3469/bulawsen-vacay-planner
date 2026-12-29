@@ -89,6 +89,110 @@
 
   const MAX_STOPS_OPTS = ["1", "2", "3", "4+"];
 
+  const SUMMER_CONCEPTS = [
+    {
+      key: "home_base",
+      title: "Home-Base Relax",
+      places: [
+        { name: "Lake Tahoe, CA", img: "assets/summer/concepts/home_01_tahoe.jpg" },
+        { name: "Outer Banks, NC", img: "assets/summer/concepts/home_02_obx.jpg" },
+        { name: "Traverse City, MI", img: "assets/summer/concepts/home_03_traverse.jpg" },
+        { name: "McCall, ID", img: "assets/summer/concepts/home_04_mccall.jpg" },
+        { name: "Kiawah Island, SC", img: "assets/summer/concepts/home_05_kiawah.jpg" },
+        { name: "San Juan Islands, WA", img: "assets/summer/concepts/home_06_sanjuan.jpg" },
+        { name: "Cape Cod, MA", img: "assets/summer/concepts/home_07_capecod.jpg" },
+        { name: "Whitefish, MT", img: "assets/summer/concepts/home_08_whitefish.jpg" },
+        { name: "30A / Seaside, FL", img: "assets/summer/concepts/home_09_30a.jpg" },
+        { name: "Bar Harbor, ME", img: "assets/summer/concepts/home_10_barharbor.jpg" }
+      ]
+    },
+    {
+      key: "road_loop",
+      title: "Classic Road Loop",
+      places: [
+        { name: "Blue Ridge Pkwy, NC", img: "assets/summer/concepts/road_01_blueridge.jpg" },
+        { name: "Utah Red Rocks, UT", img: "assets/summer/concepts/road_02_utah.jpg" },
+        { name: "Oregon Coast, OR", img: "assets/summer/concepts/road_03_oregon.jpg" },
+        { name: "Tetons & Valley, WY", img: "assets/summer/concepts/road_04_tetons.jpg" },
+        { name: "Big Sur Coast, CA", img: "assets/summer/concepts/road_05_bigsur.jpg" },
+        { name: "Vermont Loop, VT", img: "assets/summer/concepts/road_06_vermont.jpg" },
+        { name: "Olympic Peninsula, WA", img: "assets/summer/concepts/road_07_olympic.jpg" },
+        { name: "Golden Isles, GA", img: "assets/summer/concepts/road_08_goldenisles.jpg" },
+        { name: "Black Hills, SD", img: "assets/summer/concepts/road_09_blackhills.jpg" },
+        { name: "Glacier Park, MT", img: "assets/summer/concepts/road_10_glacier.jpg" }
+      ]
+    },
+    {
+      key: "bucket_list",
+      title: "Bucket-List Adventure",
+      places: [
+        { name: "Maui, HI", img: "assets/summer/concepts/bucket_01_maui.jpg" },
+        { name: "Alaska Glaciers, AK", img: "assets/summer/concepts/bucket_02_alaska.jpg" },
+        { name: "Costa Rica", img: "assets/summer/concepts/bucket_03_costarica.jpg" },
+        { name: "Swiss Alps", img: "assets/summer/concepts/bucket_04_swissalps.jpg" },
+        { name: "Galápagos Islands", img: "assets/summer/concepts/bucket_05_galapagos.jpg" },
+        { name: "Amalfi Coast, IT", img: "assets/summer/concepts/bucket_06_amalfi.jpg" },
+        { name: "Iceland", img: "assets/summer/concepts/bucket_07_iceland.jpg" },
+        { name: "Greek Islands", img: "assets/summer/concepts/bucket_08_greece.jpg" },
+        { name: "Banff Rockies, AB", img: "assets/summer/concepts/bucket_09_banff.jpg" },
+        { name: "Patagonia", img: "assets/summer/concepts/bucket_10_patagonia.jpg" }
+      ]
+    },
+    {
+      key: "resort",
+      title: "All-in-One Resort",
+      places: [
+        { name: "Turks & Caicos", img: "assets/summer/concepts/resort_01_turks.jpg" },
+        { name: "Kauai, HI", img: "assets/summer/concepts/resort_02_kauai.jpg" },
+        { name: "Riviera Maya, MX", img: "assets/summer/concepts/resort_03_rivieramaya.jpg" },
+        { name: "Amelia Island, FL", img: "assets/summer/concepts/resort_04_amelia.jpg" },
+        { name: "Coeur d'Alene, ID", img: "assets/summer/concepts/resort_05_cda.jpg" },
+        { name: "Hilton Head, SC", img: "assets/summer/concepts/resort_06_hiltonhead.jpg" },
+        { name: "Beaver Creek, CO", img: "assets/summer/concepts/resort_07_beavercreek.jpg" },
+        { name: "Paradise Island, BS", img: "assets/summer/concepts/resort_08_paradise.jpg" },
+        { name: "Montego Bay, JM", img: "assets/summer/concepts/resort_09_montego.jpg" },
+        { name: "San Diego Bay, CA", img: "assets/summer/concepts/resort_10_sandiego.jpg" }
+      ]
+    }
+  ];
+
+  function stepSummerConceptCard(conceptKey) {
+    const c = SUMMER_CONCEPTS.find(x => x.key === conceptKey);
+    const card = document.querySelector(`[data-sc-card="${conceptKey}"]`);
+    if (!c || !card) return;
+    if (!window.__scIdx) window.__scIdx = { home_base: 0, road_loop: 0, bucket_list: 0, resort: 0 };
+    const nextIdx = ((window.__scIdx[conceptKey] || 0) + 1) % c.places.length;
+    window.__scIdx[conceptKey] = nextIdx;
+    const place = c.places[nextIdx];
+    const imgs = card.querySelectorAll(".sc-banner img");
+    if (imgs.length === 2) {
+      const active = imgs[0].classList.contains("is-active") ? imgs[0] : imgs[1];
+      const standby = active === imgs[0] ? imgs[1] : imgs[0];
+      standby.src = place.img;
+      standby.alt = place.name;
+      standby.classList.add("is-active");
+      active.classList.remove("is-active");
+      const preload = c.places[(nextIdx + 1) % c.places.length].img;
+      setTimeout(() => { if (!active.classList.contains("is-active")) active.src = preload; }, 720);
+    }
+    const loc = card.querySelector(".sc-loc");
+    if (loc) loc.textContent = place.name;
+    const idxEl = card.querySelector(".sc-idx");
+    if (idxEl) idxEl.textContent = `${nextIdx + 1}/${c.places.length}`;
+  }
+
+  function ensureSummerConceptTimer() {
+    if (window.__summerConceptTimer) clearInterval(window.__summerConceptTimer);
+    window.__summerConceptTimer = setInterval(() => {
+      if (!document.querySelector(".sc-grid")) {
+        clearInterval(window.__summerConceptTimer);
+        window.__summerConceptTimer = null;
+        return;
+      }
+      SUMMER_CONCEPTS.forEach(c => stepSummerConceptCard(c.key));
+    }, 6500);
+  }
+
   const THEME_META = [
     { id: "coastal", label: "Warm Coastal", img: "assets/theme_coastal.jpg" },
     { id: "editorial", label: "Modern Editorial", img: "assets/theme_editorial.jpg" },
@@ -1076,7 +1180,7 @@
     const adultBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background:rgba(15,118,110,0.12);color:var(--primary);">${esc(user.nickname || user.name)}${isAdult ? "" : " · Preview"}</span>`;
     const hasLodging = (survey.housingStyles || []).length > 0 || (survey.lodgingFeatures || []).length > 0 || Boolean((survey.lodgingNotes || "").trim());
     const hasTravel = (travel.gettingThere || []).length > 0 || Boolean(travel.passportOk) || Boolean((survey.vibe || "").trim());
-    const hasPace = (travel.gettingAround || []).length > 0 || (travel.betweenVeto || []).length > 0 || String(travel.maxStops || "1") !== "1";
+    const hasPace = (travel.gettingAround || []).length > 0 || (travel.betweenVeto || []).length > 0 || String(travel.maxStops || "1") !== "1" || Object.values(travel.conceptVotes || {}).some(Boolean);
 
     if (session.r1Step === "vibe") {
       stepHtml = `
@@ -1162,9 +1266,20 @@
 
     if (session.r1Step === "pace") {
       const showVeto = String(travel.maxStops || "1") !== "1";
+      const conceptVotes = travel.conceptVotes || {};
+      const conceptTotals = {};
+      SUMMER_CONCEPTS.forEach(c => { conceptTotals[c.key] = { heart: 0, up: 0, down: 0 }; });
+      Object.values(trip.r1TravelByAdult || {}).forEach(tr => {
+        const cv = tr?.conceptVotes || {};
+        SUMMER_CONCEPTS.forEach(c => {
+          const v = cv[c.key];
+          if (v === "heart" || v === "up" || v === "down") conceptTotals[c.key][v]++;
+        });
+      });
+      if (!window.__scIdx) window.__scIdx = { home_base: 0, road_loop: 0, bucket_list: 0, resort: 0 };
       stepHtml = `
-        <div class="glass-panel panel-fill pt-mobile-card p-3 sm:p-4 gap-2.5">
-          <div class="panel-scroll flex flex-col gap-2.5 pr-0.5">
+        <div class="glass-panel panel-fill pt-mobile-card p-3 sm:p-4 gap-2">
+          <div class="panel-scroll flex flex-col gap-2 pr-0.5">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Getting Around once there (multi-select)</span>
               ${adultBadge}
@@ -1175,7 +1290,7 @@
                 return `<button type="button" data-ga="${opt.key}" ${!isAdult ? "disabled" : ""} class="icon-tile tight-tile ${on ? "active" : ""}"><span class="icon-tile-check">✓</span><img src="${opt.img}" alt="" class="vec-icon" /><span>${esc(opt.label)}</span></button>`;
               }).join("")}
             </div>
-            <div class="glass-sub p-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="glass-sub p-2 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div class="text-xs font-bold leading-tight">Max Locations / Stops</div>
                 <div class="text-[10px] leading-tight" style="color: var(--muted);">Pick 1 for a single home base, or 2+ for multi-stop</div>
@@ -1188,7 +1303,7 @@
               </div>
             </div>
             ${showVeto ? `
-              <div class="veto-box space-y-1.5">
+              <div class="veto-box space-y-1">
                 <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--bad);">Veto between stops (tap to rule out)</div>
                 <div class="flex flex-wrap gap-1.5">
                   ${BETWEEN_VETO_OPTS.map(opt => {
@@ -1197,7 +1312,41 @@
                   }).join("")}
                 </div>
               </div>` : ""}
-            <div class="text-[10px] italic" style="color: var(--muted);">Aggregate totals shown to family · Per-adult responses logged in backend</div>
+            <div class="space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Vacation Concepts (tap photo to peek next)</span>
+                <span class="text-[9.5px] italic" style="color: var(--muted);">❤️ · 👍 · 👎</span>
+              </div>
+              <div class="sc-grid">
+                ${SUMMER_CONCEPTS.map(c => {
+                  const idx = (window.__scIdx[c.key] || 0) % c.places.length;
+                  const place = c.places[idx];
+                  const myVote = conceptVotes[c.key] || "";
+                  const tot = conceptTotals[c.key];
+                  return `
+                    <div class="sc-card ${myVote ? `voted-${myVote}` : ""}" data-sc-card="${c.key}">
+                      <button type="button" class="sc-banner" data-sc-next="${c.key}" title="Tap to preview next location">
+                        <img class="sc-img-a is-active" src="${esc(place.img)}" alt="${esc(place.name)}" loading="eager" />
+                        <img class="sc-img-b" src="${esc(c.places[(idx + 1) % c.places.length].img)}" alt="" loading="lazy" />
+                        <div class="sc-scrim"></div>
+                        <div class="sc-loc-row">
+                          <span class="sc-loc">${esc(place.name)}</span>
+                          <span class="sc-idx">${idx + 1}/${c.places.length}</span>
+                        </div>
+                      </button>
+                      <div class="sc-body">
+                        <div class="sc-title">${esc(c.title)}</div>
+                        <div class="sc-react-bar">
+                          <button type="button" data-sc-vote="${c.key}" data-val="heart" ${!isAdult ? "disabled" : ""} class="sc-react-btn ${myVote === "heart" ? "active-heart" : ""}" aria-label="Heart ${esc(c.title)}">❤️${tot.heart ? `<span class="sc-cnt">${tot.heart}</span>` : ""}</button>
+                          <button type="button" data-sc-vote="${c.key}" data-val="up" ${!isAdult ? "disabled" : ""} class="sc-react-btn ${myVote === "up" ? "active-up" : ""}" aria-label="Thumbs up ${esc(c.title)}">👍${tot.up ? `<span class="sc-cnt">${tot.up}</span>` : ""}</button>
+                          <button type="button" data-sc-vote="${c.key}" data-val="down" ${!isAdult ? "disabled" : ""} class="sc-react-btn ${myVote === "down" ? "active-down" : ""}" aria-label="Thumbs down ${esc(c.title)}">👎${tot.down ? `<span class="sc-cnt">${tot.down}</span>` : ""}</button>
+                        </div>
+                      </div>
+                    </div>`;
+                }).join("")}
+              </div>
+            </div>
+            <div class="text-[9.5px] italic" style="color: var(--muted);">Aggregate totals shown to family · Per-adult responses logged in backend</div>
           </div>
 
           <div class="flex items-center justify-between gap-2 pt-2 border-t shrink-0" style="border-color: var(--border);">
@@ -3212,6 +3361,44 @@
             <div class="glass-sub p-3 space-y-1"><div class="font-bold uppercase" style="color:var(--muted);">Max Stops (Agg.)</div>${fmtCounts(stopsCounts, null)}</div>
             <div class="glass-sub p-3 space-y-1"><div class="font-bold uppercase" style="color:var(--bad);">Between-Stop Vetoes</div>${fmtCounts(vetoCounts, BETWEEN_VETO_OPTS)}</div>
           </div>
+          ${(() => {
+            const byKey = {};
+            SUMMER_CONCEPTS.forEach(c => { byKey[c.key] = { title: c.title, heart: [], up: [], down: [] }; });
+            Object.entries(trip.r1TravelByAdult || {}).forEach(([uid, t]) => {
+              const cv = t?.conceptVotes || {};
+              SUMMER_CONCEPTS.forEach(c => {
+                const v = cv[c.key];
+                if (v === "heart" || v === "up" || v === "down") byKey[c.key][v].push(uid);
+              });
+            });
+            const avRow = (ids) => ids.length ? `<span class="pt-avatar-stack">${ids.map(id => {
+              const p = state.roster.find(x => x.id === id);
+              if (!p) return "";
+              return isImgAvatar(p.avatar)
+                ? `<img src="${esc(p.avatar)}" alt="${esc(p.nickname || p.name)}" title="${esc(p.nickname || p.name)}" />`
+                : `<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-white text-[10px]" title="${esc(p.nickname || p.name)}">${esc(p.avatar || "🧑")}</span>`;
+            }).join("")}</span>` : "";
+            const rows = Object.values(byKey)
+              .map(r => ({ ...r, score: r.heart.length * 2 + r.up.length - r.down.length }))
+              .sort((a, b) => b.score - a.score);
+            if (!rows.some(r => r.heart.length || r.up.length || r.down.length)) return "";
+            return `
+              <div class="glass-sub p-3 space-y-1.5">
+                <div class="font-bold uppercase" style="color:var(--muted);">Vacation Concepts (R1 Pace · for Round 2)</div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1.5">
+                  ${rows.map(r => `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="font-semibold">${esc(r.title)}</span>
+                      <span class="flex items-center gap-2 shrink-0 text-[11px]">
+                        ${r.heart.length ? `<span class="flex items-center gap-1" style="color:#be123c;">${avRow(r.heart)}<strong>❤️${r.heart.length}</strong></span>` : ""}
+                        ${r.up.length ? `<span class="flex items-center gap-1" style="color:#047857;">${avRow(r.up)}<strong>👍${r.up.length}</strong></span>` : ""}
+                        ${r.down.length ? `<span class="flex items-center gap-1" style="color:#b91c1c;">${avRow(r.down)}<strong>👎${r.down.length}</strong></span>` : ""}
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/80" style="color:var(--primary);">${r.score >= 0 ? "+" : ""}${r.score}</span>
+                      </span>
+                    </div>`).join("")}
+                </div>
+              </div>`;
+          })()}
           ${links.length ? `<div class="glass-sub p-3 space-y-1"><div class="font-bold uppercase" style="color:var(--muted);">Inspiration Links</div>${links.map(l=>`<div><strong>${esc(l.hh)}:</strong> <a class="underline" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.url)}</a></div>`).join("")}</div>` : ""}
         </div>`;
     }
