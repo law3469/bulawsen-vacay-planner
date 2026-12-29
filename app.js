@@ -1099,28 +1099,28 @@
       const activeHh = state.households.find(x => x.id === session.adminFamilyHhId) || state.households[0];
       const members = state.roster.filter(p => p.householdId === activeHh.id);
       bodyHtml = `
-        <div class="space-y-2.5">
-          <div class="glass-panel p-2.5 flex flex-wrap items-center gap-1.5">
+        <div class="space-y-2">
+          <div class="glass-panel p-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar">
             ${state.households.map(hh => {
               const cnt = state.roster.filter(p => p.householdId === hh.id).length;
-              return `<button type="button" data-adm-hh="${hh.id}" class="chip py-1 px-2.5 text-xs ${hh.id === activeHh.id ? "active" : ""}">${esc(hh.name)} <span class="opacity-70">(${cnt})</span></button>`;
+              return `<button type="button" data-adm-hh="${hh.id}" class="chip py-1 px-2 text-[11px] whitespace-nowrap shrink-0 ${hh.id === activeHh.id ? "active" : ""}">${esc(hh.name)} <span class="opacity-70">(${cnt})</span></button>`;
             }).join("")}
           </div>
 
-          <div class="glass-panel p-3.5 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <div class="font-head font-bold text-base">${esc(activeHh.name)}</div>
-                <div class="text-[11px]" style="color: var(--muted);">${activeHh.isCouple ? "Couple (1 R2 vote each)" : "Solo (2 R2 votes)"} · ${members.length} ${members.length === 1 ? "person" : "people"}</div>
+          <div class="glass-panel p-2.5 sm:p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2 pb-0.5">
+              <div class="flex items-baseline gap-2 min-w-0">
+                <div class="font-head font-bold text-sm sm:text-base truncate">${esc(activeHh.name)}</div>
+                <div class="text-[10px] whitespace-nowrap" style="color: var(--muted);">${activeHh.isCouple ? "Couple" : "Solo (2 R2)"} · ${members.length} ${members.length === 1 ? "person" : "people"}</div>
               </div>
-              <button type="button" data-add-member-hh="${activeHh.id}" class="btn-soft px-2.5 py-1 text-[11px]">+ Person</button>
+              <button type="button" data-add-member-hh="${activeHh.id}" class="btn-soft px-2 py-0.5 text-[11px] shrink-0">+ Person</button>
             </div>
-            <div class="space-y-1.5">
+            <div class="space-y-1">
               ${members.map(p => `
-                <div class="glass-sub px-2.5 py-1.5 flex items-center gap-2">
-                  <button type="button" data-emoji-person="${p.id}" class="w-9 h-9 rounded-full bg-white/90 border flex items-center justify-center shrink-0 hover:scale-105 transition overflow-hidden" style="border-color: var(--border);">${renderAvatar(p.avatar, "avatar-img-md", "text-base")}</button>
-                  <input data-nick-person="${p.id}" type="text" class="field-input py-1 px-2 text-xs flex-1 min-w-0" value="${esc(p.nickname || p.name)}" />
-                  <select data-role-person="${p.id}" class="field-input py-1 px-1.5 text-[11px] w-24">
+                <div class="glass-sub px-2 py-1 flex items-center gap-1.5">
+                  <button type="button" data-emoji-person="${p.id}" class="w-7 h-7 rounded-full bg-white/90 border flex items-center justify-center shrink-0 hover:scale-105 transition overflow-hidden" style="border-color: var(--border);">${renderAvatar(p.avatar, "avatar-img-sm", "text-sm")}</button>
+                  <input data-nick-person="${p.id}" type="text" class="field-input py-0.5 px-2 text-xs flex-1 min-w-0" value="${esc(p.nickname || p.name)}" />
+                  <select data-role-person="${p.id}" class="field-input py-0.5 px-1.5 text-[11px] w-[86px]">
                     <option value="adult" ${p.role === "adult" ? "selected" : ""}>Adult</option>
                     <option value="kid_8plus" ${p.role === "kid_8plus" ? "selected" : ""}>Kid 8+</option>
                     <option value="kid_3to7" ${p.role === "kid_3to7" ? "selected" : ""}>Kid 3–7</option>
@@ -1131,10 +1131,10 @@
             </div>
           </div>
 
-          <div class="glass-panel p-2.5 flex flex-wrap items-center gap-2">
-            <input id="newHhName" type="text" class="field-input py-1.5 text-xs flex-1 min-w-[150px]" placeholder="Add a new household..." />
-            <label class="flex items-center gap-1 text-xs"><input id="newHhCouple" type="checkbox" checked /> Couple</label>
-            <button type="button" id="addHhBtn" class="btn-primary px-3 py-1.5 text-xs">+ Household</button>
+          <div class="glass-panel p-2 flex items-center gap-1.5">
+            <input id="newHhName" type="text" class="field-input py-1 px-2 text-xs flex-1 min-w-0" placeholder="Add new household..." />
+            <label class="flex items-center gap-1 text-[11px] shrink-0"><input id="newHhCouple" type="checkbox" checked /> Couple</label>
+            <button type="button" id="addHhBtn" class="btn-primary px-2.5 py-1 text-[11px] shrink-0">+ Add</button>
           </div>
         </div>`;
     }
