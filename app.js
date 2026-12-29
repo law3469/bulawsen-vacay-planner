@@ -2654,33 +2654,33 @@
       const roundDefs = getTripRoundDefs(trip);
       const allowedM = getAllowedMonths(trip);
       bodyHtml = `
-        <div class="glass-panel p-3.5 sm:p-5 space-y-3 text-xs">
+        <div class="glass-panel p-2.5 sm:p-5 space-y-2 sm:space-y-3 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="font-head text-base sm:text-lg font-bold">Manage Vacations &amp; Rounds</h3>
             <span class="glass-sub px-2.5 py-0.5 font-semibold text-[11px]" style="color: var(--primary);">${state.trips.length} vacations</span>
           </div>
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-2 sm:gap-3 items-start">
             <!-- Left column: Active trip, rounds Open/Reveal pill toggles, invited households -->
-            <div class="space-y-2.5">
-              <div class="glass-sub p-3 space-y-2">
+            <div class="space-y-2">
+              <div class="glass-sub p-2.5 sm:p-3 space-y-1.5">
                 <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Active Vacation</div>
                 <div class="flex flex-wrap gap-1.5">
-                  ${state.trips.map(t => `<button type="button" data-adm-trip="${t.id}" class="chip ${t.id === trip.id ? "active" : ""}">${esc(t.title)}${t.template === "anchored4" ? " · 4R" : " · 5R"}${t.status === "archived" ? " 📦" : ""}</button>`).join("")}
+                  ${state.trips.map(t => `<button type="button" data-adm-trip="${t.id}" class="chip py-0.5 px-2.5 text-[11px] ${t.id === trip.id ? "active" : ""}">${esc(t.title)}${t.template === "anchored4" ? " · 4R" : " · 5R"}${t.status === "archived" ? " 📦" : ""}</button>`).join("")}
                 </div>
               </div>
-              <div class="glass-sub p-3 space-y-2">
+              <div class="glass-sub p-2.5 sm:p-3 space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Rounds · Open &amp; Reveal</span>
                   <span class="text-[10px]" style="color: var(--muted);">${trip.template === "anchored4" ? "4R Anchored" : "5R Full"}</span>
                 </div>
-                <div class="space-y-1.5">
+                <div class="space-y-1">
                   ${roundDefs.map(([rk, label]) => {
                     const isOpen = Boolean(trip.rounds[rk]?.open);
                     const isRev = Boolean(trip.rounds[rk]?.revealed);
                     return `
-                      <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white/75 border" style="border-color: var(--border);">
-                        <span class="font-bold truncate">${esc(label)}</span>
-                        <div class="flex gap-1.5 shrink-0">
+                      <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-white/75 border" style="border-color: var(--border);">
+                        <span class="font-bold truncate text-[11px]">${esc(label)}</span>
+                        <div class="flex gap-1 shrink-0">
                           <button type="button" data-round-open-btn="${rk}" class="chip py-0.5 px-2 text-[10px] ${isOpen ? "active" : ""}">${isOpen ? "Open" : "Locked"}</button>
                           <button type="button" data-round-reveal-btn="${rk}" class="chip py-0.5 px-2 text-[10px] ${isRev ? "active" : ""}">${isRev ? "Revealed" : "Hidden"}</button>
                         </div>
@@ -2688,12 +2688,12 @@
                   }).join("")}
                 </div>
               </div>
-              <div class="glass-sub p-3 space-y-1.5">
+              <div class="glass-sub p-2.5 sm:p-3 space-y-1.5">
                 <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Invited Households (${(trip.invitedHouseholds || []).length})</div>
                 <div class="flex flex-wrap gap-1.5">
                   ${state.households.map(hh => {
                     const on = (trip.invitedHouseholds || []).includes(hh.id);
-                    return `<button type="button" data-inv-hh="${hh.id}" class="chip ${on ? "active" : ""}">${on ? "✓ " : ""}${esc(hh.name)}</button>`;
+                    return `<button type="button" data-inv-hh="${hh.id}" class="chip py-0.5 px-2 text-[11px] ${on ? "active" : ""}">${on ? "✓ " : ""}${esc(hh.name)}</button>`;
                   }).join("")}
                 </div>
               </div>
@@ -2881,65 +2881,66 @@
     }
 
     if (session.adminTab === "builder") {
-      bodyHtml = `
-        <div class="space-y-4 text-xs">
-          <!-- R2 Builder -->
-          <div class="glass-panel p-4 space-y-3">
-            <div class="flex items-center justify-between"><h3 class="font-head text-base font-bold">Round 2: Destinations &amp; Date Windows</h3></div>
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+      const bt = ["r2","r3","r4","r5"].includes(session.adminBuilderTab) ? session.adminBuilderTab : "r2";
+      let bPanel = "";
+      if (bt === "r2") {
+        bPanel = `
+          <div class="glass-sub p-3 space-y-2.5">
+            <h3 class="font-head text-sm sm:text-base font-bold">Round 2: Destinations &amp; Date Windows</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-1.5">
               <input id="bR2Name" class="field-input py-1.5 text-xs" placeholder="Destination name" />
               <input id="bR2Tag" class="field-input py-1.5 text-xs" placeholder="Tag (e.g. Beach)" />
               <input id="bR2Desc" class="field-input py-1.5 text-xs" placeholder="Short description" />
               <button type="button" id="bAddR2Opt" class="btn-primary py-1.5 text-xs">+ Add Destination</button>
             </div>
             <div class="flex flex-wrap gap-1.5">
-              ${trip.r2Options.map(o => `<span class="glass-sub px-2.5 py-1 flex items-center gap-1.5">${o.emoji || "📍"} <strong>${esc(o.name)}</strong> <button type="button" data-del-r2="${o.id}" style="color:var(--bad);">✕</button></span>`).join("")}
+              ${trip.r2Options.map(o => `<span class="bg-white/80 border px-2 py-0.5 rounded-lg flex items-center gap-1.5" style="border-color:var(--border);">${o.emoji || "📍"} <strong>${esc(o.name)}</strong> <button type="button" data-del-r2="${o.id}" style="color:var(--bad);">✕</button></span>`).join("")}
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t" style="border-color: var(--border);">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 pt-2 border-t" style="border-color: var(--border);">
               <input id="bR2WinLabel" class="field-input py-1.5 text-xs" placeholder="Date window (e.g. June 12–19)" />
               <input id="bR2WinMeta" class="field-input py-1.5 text-xs" placeholder="Note (e.g. 0 conflicts)" />
               <button type="button" id="bAddR2Win" class="btn-soft py-1.5 text-xs">+ Add Date Window</button>
             </div>
             <div class="flex flex-wrap gap-1.5">
-              ${trip.r2DateWindows.map(w => `<span class="glass-sub px-2.5 py-1 flex items-center gap-1.5"><strong>${esc(w.label)}</strong> <button type="button" data-del-w="${w.id}" style="color:var(--bad);">✕</button></span>`).join("")}
+              ${trip.r2DateWindows.map(w => `<span class="bg-white/80 border px-2 py-0.5 rounded-lg flex items-center gap-1.5" style="border-color:var(--border);"><strong>${esc(w.label)}</strong> <button type="button" data-del-w="${w.id}" style="color:var(--bad);">✕</button></span>`).join("")}
             </div>
-          </div>
-
-          <!-- R3 Builder -->
-          <div class="glass-panel p-4 space-y-3">
-            <h3 class="font-head text-base font-bold">Round 3: Top 5 A | B (5 Locations × Option A / B)</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          </div>`;
+      } else if (bt === "r3") {
+        bPanel = `
+          <div class="glass-sub p-3 space-y-2.5">
+            <h3 class="font-head text-sm sm:text-base font-bold">Round 3: Top 5 A | B</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
               <input id="bR3Name" class="field-input py-1.5 text-xs" placeholder="Location name" />
               <input id="bR3OptA" class="field-input py-1.5 text-xs" placeholder="Option A experience track" />
               <input id="bR3OptB" class="field-input py-1.5 text-xs" placeholder="Option B experience track" />
             </div>
             <button type="button" id="bAddR3" class="btn-primary px-4 py-1.5 text-xs">+ Add R3 Location</button>
             <div class="flex flex-wrap gap-1.5">
-              ${(trip.r3Options || []).map(o => `<span class="glass-sub px-2.5 py-1 flex items-center gap-1.5"><strong>${esc(o.name)}</strong> <span class="opacity-70">(A | B)</span> <button type="button" data-del-r3="${o.id}" style="color:var(--bad);">✕</button></span>`).join("")}
+              ${(trip.r3Options || []).map(o => `<span class="bg-white/80 border px-2 py-0.5 rounded-lg flex items-center gap-1.5" style="border-color:var(--border);"><strong>${esc(o.name)}</strong> <span class="opacity-70">(A | B)</span> <button type="button" data-del-r3="${o.id}" style="color:var(--bad);">✕</button></span>`).join("")}
             </div>
-          </div>
-
-          <!-- R4 Builder -->
-          <div class="glass-panel p-4 space-y-3">
-            <h3 class="font-head text-base font-bold">Round 4: Final 3 (Ranked 1st / 2nd / 3rd)</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          </div>`;
+      } else if (bt === "r4") {
+        bPanel = `
+          <div class="glass-sub p-3 space-y-2.5">
+            <h3 class="font-head text-sm sm:text-base font-bold">Round 4: Final 3</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
               <input id="bR4Name" class="field-input py-1.5 text-xs" placeholder="Finalist location name" />
               <input id="bR4Desc" class="field-input py-1.5 text-xs sm:col-span-2" placeholder="Short description (optional)" />
             </div>
             <button type="button" id="bAddR4" class="btn-primary px-4 py-1.5 text-xs">+ Add Final 3 Location</button>
             <div class="flex flex-wrap gap-1.5">
-              ${(trip.r4Options || []).map(o => `<span class="glass-sub px-2.5 py-1 flex items-center gap-1.5"><strong>${esc(o.name)}</strong> <button type="button" data-del-r4="${o.id}" style="color:var(--bad);">✕</button></span>`).join("")}
+              ${(trip.r4Options || []).map(o => `<span class="bg-white/80 border px-2 py-0.5 rounded-lg flex items-center gap-1.5" style="border-color:var(--border);"><strong>${esc(o.name)}</strong> <button type="button" data-del-r4="${o.id}" style="color:var(--bad);">✕</button></span>`).join("")}
             </div>
-          </div>
-
-          <!-- R5 Builder -->
-          <div class="glass-panel p-4 space-y-3">
-            <h3 class="font-head text-base font-bold">Round 5: Outline (Adults-Only Final Vote)</h3>
+          </div>`;
+      } else {
+        bPanel = `
+          <div class="glass-sub p-3 space-y-2.5">
+            <h3 class="font-head text-sm sm:text-base font-bold">Round 5: Outline (Adults-Only)</h3>
             <div class="flex flex-wrap items-center gap-2">
-              <label class="font-bold whitespace-nowrap" style="color: var(--muted);">Winning Location:</label>
-              <input id="bR5WinLoc" class="field-input py-1.5 text-xs flex-1 min-w-[180px]" value="${esc(trip.r5WinningLocation || "")}" placeholder="e.g. Oregon Coast" />
+              <label class="font-bold whitespace-nowrap text-[11px]" style="color: var(--muted);">Winner:</label>
+              <input id="bR5WinLoc" class="field-input py-1 text-xs flex-1 min-w-[160px]" value="${esc(trip.r5WinningLocation || "")}" placeholder="e.g. Oregon Coast" />
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
               <input id="bR5Name" class="field-input py-1.5 text-xs" placeholder="Outline title (e.g. Relaxed Beach Pace)" />
               <input id="bR5Sub" class="field-input py-1.5 text-xs" placeholder="Dates / subtitle" />
               <input id="bR5Travel" class="field-input py-1.5 text-xs" placeholder="Pace / Travel" />
@@ -2948,9 +2949,16 @@
             <textarea id="bR5Days" rows="3" class="field-input text-xs" placeholder="One day per line, e.g.&#10;Day 1: Arrive, pool swim, tacos&#10;Day 2: Beach morning &amp; ice cream"></textarea>
             <button type="button" id="bAddR5" class="btn-primary px-4 py-1.5 text-xs">+ Add R5 Outline</button>
             <div class="flex flex-wrap gap-1.5">
-              ${(trip.r5Options || []).map(o => `<span class="glass-sub px-2.5 py-1 flex items-center gap-1.5"><strong>${esc(o.name)}</strong> (${(o.days||[]).length}d) <button type="button" data-del-r5="${o.id}" style="color:var(--bad);">✕</button></span>`).join("")}
+              ${(trip.r5Options || []).map(o => `<span class="bg-white/80 border px-2 py-0.5 rounded-lg flex items-center gap-1.5" style="border-color:var(--border);"><strong>${esc(o.name)}</strong> (${(o.days||[]).length}d) <button type="button" data-del-r5="${o.id}" style="color:var(--bad);">✕</button></span>`).join("")}
             </div>
+          </div>`;
+      }
+      bodyHtml = `
+        <div class="glass-panel p-2.5 sm:p-4 space-y-2.5 text-xs">
+          <div class="seg-vote">
+            ${[["r2","R2"],["r3","R3"],["r4","R4"],["r5","R5"]].map(([k,l]) => `<button type="button" data-btab="${k}" class="${bt === k ? "active-zero" : ""}" style="padding:0.28rem 0.35rem;font-size:0.72rem;">${l}</button>`).join("")}
           </div>
+          ${bPanel}
         </div>`;
     }
 
@@ -2962,10 +2970,10 @@
       const members = state.roster.filter(p => p.householdId === activeHh.id);
       bodyHtml = `
         <div class="space-y-2">
-          <div class="glass-panel p-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar">
+          <div class="glass-panel p-1.5 grid grid-cols-2 sm:flex sm:flex-wrap gap-1">
             ${state.households.map(hh => {
               const cnt = state.roster.filter(p => p.householdId === hh.id).length;
-              return `<button type="button" data-adm-hh="${hh.id}" class="chip py-1 px-2 text-[11px] whitespace-nowrap shrink-0 ${hh.id === activeHh.id ? "active" : ""}">${esc(hh.name)} <span class="opacity-70">(${cnt})</span></button>`;
+              return `<button type="button" data-adm-hh="${hh.id}" class="chip py-1 px-2 text-[11px] text-center justify-center whitespace-nowrap ${hh.id === activeHh.id ? "active" : ""}">${esc(hh.name)} <span class="opacity-70">(${cnt})</span></button>`;
             }).join("")}
           </div>
 
@@ -2993,11 +3001,17 @@
             </div>
           </div>
 
-          <div class="glass-panel p-2 flex items-center gap-1.5">
-            <input id="newHhName" type="text" class="field-input py-1 px-2 text-xs flex-1 min-w-0" placeholder="Add new household..." />
-            <label class="flex items-center gap-1 text-[11px] shrink-0"><input id="newHhCouple" type="checkbox" checked /> Couple</label>
-            <button type="button" id="addHhBtn" class="btn-primary px-2.5 py-1 text-[11px] shrink-0">+ Add</button>
-          </div>
+          <details class="glass-panel p-2.5">
+            <summary class="font-bold text-xs cursor-pointer list-none flex items-center justify-between" style="color: var(--primary);">
+              <span>+ Add New Household</span>
+              <span class="text-[10px] opacity-70">Toggle ▾</span>
+            </summary>
+            <div class="flex items-center gap-1.5 pt-2 mt-2 border-t" style="border-color: var(--border);">
+              <input id="newHhName" type="text" class="field-input py-1 px-2 text-xs flex-1 min-w-0" placeholder="Household name..." />
+              <label class="flex items-center gap-1 text-[11px] shrink-0"><input id="newHhCouple" type="checkbox" checked /> Couple</label>
+              <button type="button" id="addHhBtn" class="btn-primary px-2.5 py-1 text-[11px] shrink-0">+ Add</button>
+            </div>
+          </details>
         </div>`;
     }
 
@@ -3069,14 +3083,15 @@
           ${[["rounds","Trips"],["digest","Digest"],["builder","Builder"],["families","Households"]]
             .map(([k,l]) => `<button type="button" data-atab="${k}" class="admin-utab ${session.adminTab === k ? "active" : ""}">${l}</button>`).join("")}
         </div>
-        <button type="button" id="adminBackToTripBtn" class="btn-soft px-2.5 py-1 text-[11px] shrink-0">← Back</button>
+        <button type="button" id="adminBackToTripBtn" class="btn-soft px-2 sm:px-2.5 py-1 text-[11px] shrink-0" title="Back to trip" aria-label="Back to trip">←<span class="hidden sm:inline"> Back</span></button>
       </div>
-      <div class="panel-scroll space-y-3 pr-0.5">${bodyHtml}</div>
+      <div class="panel-scroll space-y-2.5 pr-0.5">${bodyHtml}</div>
     `;
     const activeAdmTab = document.querySelector("#panel-admin .admin-utab.active");
     if (activeAdmTab && activeAdmTab.scrollIntoView) activeAdmTab.scrollIntoView({ inline: "center", block: "nearest" });
 
     document.querySelectorAll("[data-atab]").forEach(b => b.addEventListener("click", () => { session.adminTab = b.dataset.atab; renderAdmin(); }));
+    document.querySelectorAll("[data-btab]").forEach(b => b.addEventListener("click", () => { session.adminBuilderTab = b.dataset.btab; renderAdmin(); }));
     document.querySelectorAll("[data-dview]").forEach(b => b.addEventListener("click", () => { session.adminDigestView = b.dataset.dview; renderAdmin(); }));
     const backBtn = document.getElementById("adminBackToTripBtn");
     if (backBtn) backBtn.addEventListener("click", () => { session.activeTab = "r1"; renderHeader(); renderActivePanel(); });

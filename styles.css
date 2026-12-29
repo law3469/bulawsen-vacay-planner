@@ -1258,6 +1258,16 @@ html, body {
   .pt-mobile-card > .panel-scroll {
     padding-bottom: 0.4rem !important;
   }
+  #panel-admin > .panel-scroll {
+    padding-bottom: calc(2.25rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .admin-underline-tabs {
+    gap: 0.65rem;
+  }
+  .admin-utab {
+    font-size: 0.74rem;
+    padding: 0.42rem 0.08rem;
+  }
   .avatar-tile-sm {
     min-width: 58px;
     padding: 0.28rem 0.35rem;
