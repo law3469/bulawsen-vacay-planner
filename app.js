@@ -2966,14 +2966,47 @@
         } else {
           const hh = getHousehold(picked.householdId);
           document.getElementById("gateTripGreeting").textContent = `Hi ${picked.nickname || picked.name} (${hh.name}) — pick a trip to plan.`;
-          document.getElementById("gateTripList").innerHTML = allowed.map(t => `
-            <button type="button" data-gate-trip="${t.id}" class="glass-sub p-3.5 text-left hover:scale-[1.01] transition border-2" style="border-color: var(--border);">
-              <div class="font-head text-base font-bold leading-tight">${esc(t.title)}</div>
-              <div class="text-[11px] mt-1" style="color: var(--muted);">${esc(t.subtitle || t.lockedSeason || `${t.year}`)}</div>
-              <div class="text-[10px] font-bold mt-1.5" style="color: var(--primary);">${t.template === "anchored4" ? "4 Rounds · Anchored Route" : "5 Rounds · Full Brainstorm"}</div>
-            </button>`).join("");
-          document.getElementById("gateTripList").querySelectorAll("[data-gate-trip]").forEach(tb => {
+          const TRIP_ART = {
+            trip_2027: ["assets/trips/summer_1.jpg", "assets/trips/summer_2.jpg", "assets/trips/summer_3.jpg"],
+            trip_pt_2027: ["assets/trips/pt_1.jpg", "assets/trips/pt_2.jpg", "assets/trips/pt_3.jpg"]
+          };
+          const listEl = document.getElementById("gateTripList");
+          listEl.innerHTML = allowed.map(t => {
+            const imgs = TRIP_ART[t.id] || [];
+            if (!imgs.length) {
+              return `
+                <button type="button" data-gate-trip="${t.id}" class="glass-sub p-3.5 text-left hover:scale-[1.01] transition border-2" style="border-color: var(--border);">
+                  <div class="font-head text-base font-bold leading-tight">${esc(t.title)}</div>
+                  <div class="text-[11px] mt-1" style="color: var(--muted);">${esc(t.subtitle || t.lockedSeason || `${t.year}`)}</div>
+                  <div class="text-[10px] font-bold mt-1.5" style="color: var(--primary);">${t.template === "anchored4" ? "4 Rounds · Anchored Route" : "5 Rounds · Full Brainstorm"}</div>
+                </button>`;
+            }
+            return `
+              <button type="button" data-gate-trip="${t.id}" class="gate-trip-card">
+                ${imgs.map((src, i) => `<div class="gate-trip-bg ${i === 0 ? "active" : ""}" data-slide="${i}" style="background-image:url('${esc(src)}');"></div>`).join("")}
+                <div class="gate-trip-scrim"></div>
+                <div class="gate-trip-dots">${imgs.map((_, i) => `<span class="${i === 0 ? "active" : ""}" data-dot="${i}"></span>`).join("")}</div>
+                <div class="gate-trip-content">
+                  <div class="font-head text-lg font-bold leading-tight" style="text-shadow:0 1px 4px rgba(0,0,0,0.5);">${esc(t.title)}</div>
+                  <div class="text-[11px] mt-0.5 opacity-90">${esc(t.subtitle || t.lockedSeason || `${t.year}`)}</div>
+                  <div class="text-[10px] font-bold mt-1" style="color:#fde68a;">${t.template === "anchored4" ? "4 Rounds · Anchored Route" : "5 Rounds · Full Brainstorm"}</div>
+                </div>
+              </button>`;
+          }).join("");
+
+          clearInterval(window._gateTripRotateTimer);
+          let slideIdx = 0;
+          window._gateTripRotateTimer = setInterval(() => {
+            slideIdx = (slideIdx + 1) % 3;
+            listEl.querySelectorAll(".gate-trip-card").forEach(card => {
+              card.querySelectorAll(".gate-trip-bg").forEach(el => el.classList.toggle("active", Number(el.dataset.slide) === slideIdx));
+              card.querySelectorAll(".gate-trip-dots span").forEach(el => el.classList.toggle("active", Number(el.dataset.dot) === slideIdx));
+            });
+          }, 10000);
+
+          listEl.querySelectorAll("[data-gate-trip]").forEach(tb => {
             tb.addEventListener("click", () => {
+              clearInterval(window._gateTripRotateTimer);
               selectActiveTrip(tb.dataset.gateTrip);
               session.unlocked = true;
               document.getElementById("gateOverlay").classList.add("hidden");
@@ -2990,6 +3023,7 @@
   }
   const gateBack = document.getElementById("gateTripBackBtn");
   if (gateBack) gateBack.addEventListener("click", () => {
+    clearInterval(window._gateTripRotateTimer);
     document.getElementById("gateTripStep").classList.add("hidden");
     document.getElementById("gateAdultStep").classList.remove("hidden");
   });
