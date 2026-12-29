@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>A BuLawSen Kinda Vacay Planner</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f766e'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='36'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -63,7 +64,7 @@
       <div class="flex items-center gap-3 glass-sub p-3">
         <button type="button" id="profileAvatarBtn" class="w-12 h-12 rounded-2xl flex items-center justify-center text-3xl bg-white/90 border hover:scale-105 transition" style="border-color: var(--border);" title="Tap to change avatar">😎</button>
         <div class="min-w-0 flex-1">
-          <div class="text-[11px] font-semibold" style="color: var(--muted);">Tap emoji to change</div>
+          <div class="text-[11px] font-semibold" style="color: var(--muted);">Tap avatar to change</div>
           <input id="profileNicknameInput" type="text" class="field-input py-1.5 mt-1 text-sm font-semibold" maxlength="24" placeholder="Your nickname" />
         </div>
       </div>
@@ -109,10 +110,10 @@
       </div>
 
       <!-- Sleek Underline Round Tabs -->
-      <nav class="underline-tabs flex items-center gap-4 sm:gap-6 overflow-x-auto no-scrollbar" id="navTabs">
+      <nav class="underline-tabs flex items-center justify-between sm:justify-start gap-2 sm:gap-6 overflow-x-auto no-scrollbar" id="navTabs">
         <button data-tab="r1" class="nav-tab whitespace-nowrap">1. Brainstorm</button>
         <button data-tab="r2" class="nav-tab whitespace-nowrap">2. Narrow</button>
-        <button data-tab="r3" class="nav-tab whitespace-nowrap">3. Top 3 × 3</button>
+        <button data-tab="r3" class="nav-tab whitespace-nowrap">3. Top 3</button>
         <button data-tab="r4" class="nav-tab whitespace-nowrap">4. Final 2</button>
         <button data-tab="admin" class="nav-tab whitespace-nowrap">Admin</button>
       </nav>

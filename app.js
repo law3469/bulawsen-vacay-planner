@@ -562,7 +562,7 @@
     }
 
     document.getElementById("panel-r1").innerHTML = `
-      <div class="stepper">
+      <div class="stepper no-scrollbar">
         <button type="button" data-r1-go="cal" class="step-item ${session.r1Step === "cal" ? "active" : hasCal ? "done" : ""}">
           <span class="step-dot">${hasCal ? "✓" : "1"}</span><span>Calendar</span>
         </button>
@@ -602,6 +602,17 @@
       return trip.r1Surveys[h.id];
     };
 
+    const syncVibeDraft = () => {
+      const s = ensureSurvey();
+      const v = document.getElementById("r1Vibe"); if (v) s.vibe = v.value;
+      const l = document.getElementById("r1TripLength"); if (l) s.tripLength = Number(l.value);
+      const n = document.getElementById("r1LodgingNotes"); if (n) s.lodgingNotes = n.value;
+      const i = document.getElementById("r1InspLink"); if (i) s.inspirationLink = i.value;
+      const t = document.getElementById("r1TravelStyle"); if (t) s.travelStyle = t.value;
+      const a = document.getElementById("r1Accessibility"); if (a) s.accessibility = a.value;
+      return s;
+    };
+
     const slider = document.getElementById("r1TripLength");
     if (slider) slider.addEventListener("input", () => {
       const val = Number(slider.value);
@@ -609,32 +620,30 @@
       ensureSurvey().tripLength = val;
     });
     document.querySelectorAll("[data-housing-style]").forEach(btn => btn.addEventListener("click", () => {
-      const s = ensureSurvey();
+      const s = syncVibeDraft();
       const k = btn.dataset.housingStyle;
       s.housingStyles = (s.housingStyles || []).includes(k) ? s.housingStyles.filter(x => x !== k) : [...(s.housingStyles || []), k];
       saveState(); renderR1();
     }));
     document.querySelectorAll("[data-lodging-feature]").forEach(btn => btn.addEventListener("click", () => {
-      const s = ensureSurvey();
+      const s = syncVibeDraft();
       const k = btn.dataset.lodgingFeature;
       s.lodgingFeatures = (s.lodgingFeatures || []).includes(k) ? s.lodgingFeatures.filter(x => x !== k) : [...(s.lodgingFeatures || []), k];
       saveState(); renderR1();
     }));
     const saveBtn = document.getElementById("saveR1SurveyBtn");
     if (saveBtn) saveBtn.addEventListener("click", () => {
-      const s = ensureSurvey();
-      s.vibe = document.getElementById("r1Vibe").value.trim();
-      s.tripLength = Number(document.getElementById("r1TripLength").value);
-      s.lodgingNotes = document.getElementById("r1LodgingNotes").value.trim();
-      s.inspirationLink = document.getElementById("r1InspLink").value.trim();
-      s.travelStyle = document.getElementById("r1TravelStyle").value;
-      s.accessibility = document.getElementById("r1Accessibility").value.trim();
+      const s = syncVibeDraft();
+      s.vibe = s.vibe.trim();
+      s.lodgingNotes = s.lodgingNotes.trim();
+      s.inspirationLink = s.inspirationLink.trim();
+      s.accessibility = s.accessibility.trim();
       s.submitted = true;
       saveState(); toast("Survey saved!"); renderR1();
     });
     ["r1ReadyToggle", "r1ReadyToggleCal"].forEach(id => {
       const el = document.getElementById(id);
-      if (el) el.addEventListener("change", () => { ensureSurvey().readyForR2 = el.checked; ensureSurvey().submitted = true; saveState(); toast(el.checked ? "Marked ready for Round 2!" : "Updated."); renderR1(); });
+      if (el) el.addEventListener("change", () => { const s = syncVibeDraft(); s.readyForR2 = el.checked; s.submitted = true; saveState(); toast(el.checked ? "Marked ready for Round 2!" : "Updated."); renderR1(); });
     });
 
     document.querySelectorAll("[data-select-kid]").forEach(b => b.addEventListener("click", () => { session.selectedKidId = b.dataset.selectKid; renderR1(); }));
@@ -1097,7 +1106,7 @@
               return `
                 <div class="glass-panel p-4 space-y-2.5">
                   <div class="flex items-center justify-between">
-                    <div><div class="font-head font-bold text-base">${esc(h.name)}</div><div class="text-[11px]" style="color: var(--muted);">${h.isCouple ? "Couple" : "Solo (2 R2 votes)"} · ${members.length} people</div></div>
+                    <div><div class="font-head font-bold text-base">${esc(h.name)}</div><div class="text-[11px]" style="color: var(--muted);">${h.isCouple ? "Couple" : "Solo (2 R2 votes)"} · ${members.length} ${members.length === 1 ? "person" : "people"}</div></div>
                     <button type="button" data-add-member-hh="${h.id}" class="btn-soft px-2.5 py-1 text-[11px]">+ Person</button>
                   </div>
                   <div class="space-y-1.5">
@@ -1189,6 +1198,8 @@
       </div>
       <div class="${session.adminTab === "heatmap" ? "panel-fill" : "panel-scroll space-y-3 pr-0.5"}">${bodyHtml}</div>
     `;
+    const activeAdmTab = document.querySelector("#panel-admin .admin-utab.active");
+    if (activeAdmTab && activeAdmTab.scrollIntoView) activeAdmTab.scrollIntoView({ inline: "center", block: "nearest" });
 
     document.querySelectorAll("[data-atab]").forEach(b => b.addEventListener("click", () => { session.adminTab = b.dataset.atab; renderAdmin(); }));
     document.querySelectorAll("[data-adm-trip]").forEach(b => b.addEventListener("click", () => { session.activeTripId = b.dataset.admTrip; renderHeader(); renderAdmin(); }));
