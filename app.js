@@ -981,22 +981,15 @@
 
     let stepHtml = "";
 
-    if (session.r1Step === "vibe") {
-      const vt = ["lodging", "there", "around"].includes(session.r1VibeTab) ? session.r1VibeTab : "lodging";
-      const adultBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:rgba(15,118,110,0.12);color:var(--primary);">${esc(user.nickname || user.name)}${isAdult ? "" : " · Preview"}</span>`;
-      const showVeto = String(travel.maxStops || "1") !== "1";
+    const adultBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background:rgba(15,118,110,0.12);color:var(--primary);">${esc(user.nickname || user.name)}${isAdult ? "" : " · Preview"}</span>`;
+    const hasLodging = (survey.housingStyles || []).length > 0 || (survey.lodgingFeatures || []).length > 0 || Boolean((survey.lodgingNotes || "").trim());
+    const hasTravel = (travel.gettingThere || []).length > 0 || Boolean(travel.passportOk) || Boolean((survey.vibe || "").trim());
+    const hasPace = (travel.gettingAround || []).length > 0 || (travel.betweenVeto || []).length > 0 || String(travel.maxStops || "1") !== "1";
 
+    if (session.r1Step === "vibe") {
       stepHtml = `
         <div class="glass-panel panel-fill pt-mobile-card p-3 sm:p-4 gap-2.5">
-          <!-- Option A 3-way sub-tab toggle -->
-          <div class="seg-vote shrink-0">
-            <button type="button" data-r1-vtab="lodging" class="${vt === "lodging" ? "active-zero" : ""}">Lodging</button>
-            <button type="button" data-r1-vtab="there" class="${vt === "there" ? "active-zero" : ""}">Getting There</button>
-            <button type="button" data-r1-vtab="around" class="${vt === "around" ? "active-zero" : ""}">Around &amp; Stops</button>
-          </div>
-
-          <!-- Sub-tab 1: Lodging (household) -->
-          <div class="${vt === "lodging" ? "flex" : "hidden"} panel-scroll flex-col gap-2.5 pr-0.5">
+          <div class="panel-scroll flex flex-col gap-2.5 pr-0.5">
             <div>
               <div class="text-[10px] font-bold uppercase tracking-wide mb-1" style="color: var(--muted);">Housing Styles (multi-select · ${esc(h.name)})</div>
               <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
@@ -1021,8 +1014,17 @@
             </div>
           </div>
 
-          <!-- Sub-tab 2: Getting There (per adult, multi-select) + Length & Vibe -->
-          <div class="${vt === "there" ? "flex" : "hidden"} panel-scroll flex-col gap-2.5 pr-0.5">
+          <div class="flex items-center justify-between gap-2 pt-2 border-t shrink-0" style="border-color: var(--border);">
+            <button type="button" data-r1-go="kids" class="btn-soft px-3 py-1.5 text-xs">← Exp.</button>
+            <button type="button" data-r1-go="travel" class="btn-primary px-3.5 py-1.5 text-xs">Next: Travel →</button>
+          </div>
+        </div>`;
+    }
+
+    if (session.r1Step === "travel") {
+      stepHtml = `
+        <div class="glass-panel panel-fill pt-mobile-card p-3 sm:p-4 gap-2.5">
+          <div class="panel-scroll flex flex-col gap-2.5 pr-0.5">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">How far from home? (multi-select)</span>
               ${adultBadge}
@@ -1059,8 +1061,18 @@
             </div>
           </div>
 
-          <!-- Sub-tab 3: Getting Around (8 icons) + Max Stops (1/2/3/4+) & Veto Drawer -->
-          <div class="${vt === "around" ? "flex" : "hidden"} panel-scroll flex-col gap-2.5 pr-0.5">
+          <div class="flex items-center justify-between gap-2 pt-2 border-t shrink-0" style="border-color: var(--border);">
+            <button type="button" data-r1-go="vibe" class="btn-soft px-3 py-1.5 text-xs">← Lodging</button>
+            <button type="button" data-r1-go="pace" class="btn-primary px-3.5 py-1.5 text-xs">Next: Pace →</button>
+          </div>
+        </div>`;
+    }
+
+    if (session.r1Step === "pace") {
+      const showVeto = String(travel.maxStops || "1") !== "1";
+      stepHtml = `
+        <div class="glass-panel panel-fill pt-mobile-card p-3 sm:p-4 gap-2.5">
+          <div class="panel-scroll flex flex-col gap-2.5 pr-0.5">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Getting Around once there (multi-select)</span>
               ${adultBadge}
@@ -1097,7 +1109,7 @@
           </div>
 
           <div class="flex items-center justify-between gap-2 pt-2 border-t shrink-0" style="border-color: var(--border);">
-            <button type="button" data-r1-go="kids" class="btn-soft px-3 py-1.5 text-xs">← Exp.</button>
+            <button type="button" data-r1-go="travel" class="btn-soft px-3 py-1.5 text-xs">← Travel</button>
             <div class="flex items-center gap-2.5">
               <label class="flex items-center gap-1.5 text-[11px] font-semibold cursor-pointer" style="color: ${survey.readyForR2 ? "var(--good)" : "var(--muted)"};">
                 <input id="r1ReadyToggle" type="checkbox" ${survey.readyForR2 ? "checked" : ""} />
@@ -1234,26 +1246,37 @@
     }
 
     document.getElementById("panel-r1").innerHTML = `
-      <div class="stepper no-scrollbar">
+      <div class="stepper stepper-5">
         <button type="button" data-r1-go="cal" class="step-item ${session.r1Step === "cal" ? "active" : hasCal ? "done" : ""}">
-          <span class="step-dot">${hasCal ? "✓" : "1"}</span><span>Calendar</span>
+          <span class="step-dot">${hasCal ? "✓" : "1"}</span><span class="sm:hidden">Cal</span><span class="hidden sm:inline">Calendar</span>
         </button>
         <div class="step-line"></div>
         <button type="button" data-r1-go="kids" class="step-item ${session.r1Step === "kids" ? "active" : hasKidIdeas ? "done" : ""}">
-          <span class="step-dot">${hasKidIdeas ? "✓" : "2"}</span><span>Experiences</span>
+          <span class="step-dot">${hasKidIdeas ? "✓" : "2"}</span><span class="sm:hidden">Exp.</span><span class="hidden sm:inline">Experiences</span>
         </button>
         <div class="step-line"></div>
-        <button type="button" data-r1-go="vibe" class="step-item ${session.r1Step === "vibe" ? "active" : survey.submitted ? "done" : ""}">
-          <span class="step-dot">${survey.submitted ? "✓" : "3"}</span><span>Lodging</span>
+        <button type="button" data-r1-go="vibe" class="step-item ${session.r1Step === "vibe" ? "active" : hasLodging ? "done" : ""}">
+          <span class="step-dot">${hasLodging ? "✓" : "3"}</span><span>Lodging</span>
         </button>
-        <span class="hidden sm:inline text-[11px] font-semibold ml-auto shrink-0" style="color: var(--muted);">${esc(h.name)} · ${readyCount}/${state.households.length} ready</span>
+        <div class="step-line"></div>
+        <button type="button" data-r1-go="travel" class="step-item ${session.r1Step === "travel" ? "active" : hasTravel ? "done" : ""}">
+          <span class="step-dot">${hasTravel ? "✓" : "4"}</span><span>Travel</span>
+        </button>
+        <div class="step-line"></div>
+        <button type="button" data-r1-go="pace" class="step-item ${session.r1Step === "pace" ? "active" : hasPace ? "done" : ""}">
+          <span class="step-dot">${hasPace ? "✓" : "5"}</span><span>Pace</span>
+        </button>
+        <span class="hidden md:inline text-[11px] font-semibold ml-auto shrink-0" style="color: var(--muted);">${esc(h.name)} · ${readyCount}/${state.households.length} ready</span>
       </div>
       ${stepHtml}
     `;
 
     // Bind events
-    document.querySelectorAll("[data-r1-go]").forEach(b => b.addEventListener("click", () => { if (session.r1Step === "vibe") syncVibeDraft(); session.r1Step = b.dataset.r1Go; renderR1(); }));
-    document.querySelectorAll("[data-r1-vtab]").forEach(b => b.addEventListener("click", () => { syncVibeDraft(); session.r1VibeTab = b.dataset.r1Vtab; renderR1(); }));
+    document.querySelectorAll("[data-r1-go]").forEach(b => b.addEventListener("click", () => {
+      if (["vibe", "travel", "pace"].includes(session.r1Step)) syncVibeDraft();
+      session.r1Step = b.dataset.r1Go;
+      renderR1();
+    }));
     const openSum = document.getElementById("openCalSummaryBtn");
     if (openSum) openSum.addEventListener("click", () => {
       const calData = trip.r1Availability[h.id] || {};
