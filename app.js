@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "bulawsen_vacay_state_v2";
+  const STORAGE_KEY = "bulawsen_vacay_state_v3";
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const DAYS_IN_MONTH_2027 = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
   const START_DOW_2027 = [5, 1, 1, 4, 6, 2, 4, 0, 3, 5, 1, 3]; // Jan 1, 2027 = Friday
@@ -96,123 +96,22 @@
           title: "2027 Family Trip",
           status: "active",
           year: 2027,
-          lockedSeason: "Summer 2027",
+          lockedSeason: "TBD",
           rounds: {
             r1: { open: true, revealed: false },
-            r2: { open: true, revealed: false },
-            r3: { open: true, revealed: false },
-            r4: { open: true, revealed: false }
+            r2: { open: false, revealed: false },
+            r3: { open: false, revealed: false },
+            r4: { open: false, revealed: false }
           },
-          r1Surveys: {
-            h1: {
-              vibe: "Sunny, calm water, room for everyone to hang out together, easy downtime for little kids.",
-              tripLength: 7,
-              housingStyles: ["🏡 One big shared house"],
-              lodgingFeatures: ["🍳 Full kitchen", "🏊 Pool / hot tub", "🛏️ Main-floor bedroom", "🌳 Yard / hang space"],
-              lodgingNotes: "Would love a shallow pool ledge and one quiet room for naps.",
-              travelStyle: "drive_8",
-              accessibility: "Minimal stairs; stroller-friendly paths.",
-              submitted: true
-            }
-          },
-          r1KidIdeas: {
-            p_h1_k1: { vibes: ["🏊 Waterpark", "🏖️ Beach"], notes: ["Lazy river & kayaking"] },
-            p_h1_k3: { vibes: ["🦓 Animals"], notes: ["Aquarium or dolphin boat"] },
-            p_h2_k1: { vibes: ["🏖️ Beach", "🍦 Ice Cream"], notes: ["Boogie boarding"] }
-          },
-          r1Availability: {
-            h1: {
-              "2027-06-12": { status: "green", note: "School out!" },
-              "2027-06-13": { status: "green", note: "School out!" },
-              "2027-06-14": { status: "green", note: "School out!" },
-              "2027-06-15": { status: "green", note: "School out!" },
-              "2027-06-16": { status: "green", note: "School out!" },
-              "2027-06-17": { status: "green", note: "School out!" },
-              "2027-06-18": { status: "green", note: "School out!" },
-              "2027-03-13": { status: "red", note: "Kid 3 gymnastics" },
-              "2027-03-14": { status: "red", note: "Kid 3 gymnastics" }
-            },
-            gp: {
-              "2027-06-12": { status: "green", note: "Wide open" },
-              "2027-06-13": { status: "green", note: "Wide open" },
-              "2027-06-14": { status: "green", note: "Wide open" },
-              "2027-07-04": { status: "red", note: "Ohio reunion" }
-            }
-          },
-          r2DateWindows: [
-            { id: "w1", label: "June 12 – 19, 2027", meta: "7 nights · Best overlap" },
-            { id: "w2", label: "July 10 – 17, 2027", meta: "7 nights · Check work notes" },
-            { id: "w3", label: "August 7 – 14, 2027", meta: "7 nights · Before school" }
-          ],
-          r2Options: [
-            { id: "obx", name: "Outer Banks, NC", tag: "Beach · Driveable", emoji: "🏖️", desc: "Shared oceanfront house, pool, lighthouse & calm sound water." },
-            { id: "acadia", name: "Acadia / Bar Harbor, ME", tag: "Coast + Park", emoji: "🦞", desc: "Cool temps, lobster shacks, easy carriage roads & tide pools." },
-            { id: "smokies", name: "Lake Lure, NC", tag: "Lake + Mountains", emoji: "⛰️", desc: "Boating, tubing, waterfalls & cozy porch views." },
-            { id: "sd", name: "San Diego, CA", tag: "Zoo + Beach", emoji: "🦒", desc: "World-famous zoo, gentle beaches & direct flights." }
-          ],
-          r2Votes: {
-            p_gp_1: { allocations: { obx: 1 }, windows: ["w1"], note: "Love an easy flat beach house." }
-          },
-          r3Options: [
-            { id: "obx", name: "Outer Banks, NC", emoji: "🏖️", experiences: ["Dolphin boat & sound kayaking", "Wild horses 4×4 safari", "Aquarium, mini golf & pizza"] },
-            { id: "acadia", name: "Acadia, ME", emoji: "🦞", experiences: ["Tide pool & sand beach day", "Scenic lobster boat cruise", "Carriage road picnic"] },
-            { id: "sd", name: "San Diego, CA", emoji: "🦒", experiences: ["San Diego Zoo full day", "Gentle cove & sea lions", "Harbor boat + boardwalk"] }
-          ],
+          r1Surveys: {},
+          r1KidIdeas: {},
+          r1Availability: {},
+          r2DateWindows: [],
+          r2Options: [],
+          r2Votes: {},
+          r3Options: [],
           r3Votes: {},
-          r4Options: [
-            {
-              id: "obx", name: "Outer Banks Oceanfront Week", sub: "June 12–19, 2027 · Shared 7BR House", emoji: "🏖️",
-              days: [
-                ["Day 1", "Arrive, pool swim, welcome taco bar"],
-                ["Day 2", "Calm sound beach + wild horse safari"],
-                ["Day 3", "Lighthouse stroll & aquarium"],
-                ["Day 4", "Pool rest day + family cookout"],
-                ["Day 5", "Dolphin cruise + boardwalk ice cream"],
-                ["Day 6", "Mini golf + sunset bonfire"]
-              ],
-              fits: "Ramp, elevator, shallow pool ledge for 3–7s."
-            },
-            {
-              id: "sd", name: "San Diego Coastal Explorer", sub: "June 12–19, 2027 · Two Villas", emoji: "🦒",
-              days: [
-                ["Day 1", "Arrive, sunset walk & casual dinner"],
-                ["Day 2", "San Diego Zoo (shuttle friendly)"],
-                ["Day 3", "Gentle cove beach & sea lions"],
-                ["Day 4", "Balboa Park or pool downtime"],
-                ["Day 5", "Harbor boat + Coronado ice cream"],
-                ["Day 6", "Beach picnic & farewell dinner"]
-              ],
-              fits: "Separate quiet villas, direct flights, paved paths."
-            }
-          ],
-          r4Votes: {}
-        },
-        {
-          id: "trip_2026",
-          title: "2026 Blue Ridge Cabin",
-          status: "archived",
-          year: 2026,
-          lockedSeason: "Fall 2026",
-          rounds: {
-            r1: { open: false, revealed: true },
-            r2: { open: false, revealed: true },
-            r3: { open: false, revealed: true },
-            r4: { open: false, revealed: true }
-          },
-          r1Surveys: {}, r1KidIdeas: {}, r1Availability: {},
-          r2DateWindows: [], r2Options: [], r2Votes: {},
-          r3Options: [], r3Votes: {},
-          r4Options: [
-            {
-              id: "br", name: "Blue Ridge Fall Leaf Weekend", sub: "Oct 16–19, 2026 · Completed", emoji: "🍂",
-              days: [
-                ["Day 1", "Cabin arrival, chili & board games"],
-                ["Day 2", "Apple orchard + scenic train"],
-                ["Day 3", "Waterfall trail + s'mores"]
-              ],
-              fits: "2026 family trip winner!"
-            }
-          ],
+          r4Options: [],
           r4Votes: {}
         }
       ]
@@ -767,7 +666,7 @@
         </div>` : ""}
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        ${trip.r2Options.map(opt => {
+        ${trip.r2Options.length === 0 ? `<div class="glass-panel p-6 md:col-span-2 text-center text-sm" style="color: var(--muted);">No destinations added for Round 2 yet. Once Round 1 wraps up, the organizer can add shortlisted destinations and date windows here.</div>` : trip.r2Options.map(opt => {
           const val = (myVote.allocations && myVote.allocations[opt.id]) || 0;
           return `
             <div class="glass-panel p-4 space-y-2.5">
@@ -846,7 +745,7 @@
         <span class="glass-sub px-3 py-1 font-semibold">${canVote ? "Pick 1 location + any experiences" : "Preview only (<8)"}</span>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-        ${trip.r3Options.map(loc => {
+        ${trip.r3Options.length === 0 ? `<div class="glass-panel p-6 md:col-span-3 text-center text-sm" style="color: var(--muted);">Round 3 isn't populated yet. Once Round 2 narrows the list down, the top 3 locations and 3 experiences each will appear here for adults + kids 8+ to vote on.</div>` : trip.r3Options.map(loc => {
           const picked = myVote.locationId === loc.id;
           return `
             <div class="glass-panel p-4 flex flex-col justify-between gap-3" style="${picked ? "border:2px solid var(--primary);" : ""}">
@@ -895,7 +794,7 @@
         <span class="glass-sub px-3 py-1 font-semibold">${isAdult ? "Adults-Only Final Vote" : "🔒 Read-Only Preview"}</span>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        ${trip.r4Options.map(it => {
+        ${trip.r4Options.length === 0 ? `<div class="glass-panel p-6 md:col-span-2 text-center text-sm" style="color: var(--muted);">Final 2 itineraries aren't built yet. Once Round 3 wraps up, both plans will appear side-by-side here for the final adults-only vote.</div>` : trip.r4Options.map(it => {
           const picked = myVote.optionId === it.id;
           return `
             <div class="glass-panel p-4 space-y-3" style="${picked && isAdult ? "border:2px solid var(--primary);" : ""}">
