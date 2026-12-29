@@ -1660,15 +1660,21 @@
     const mIdx = allowedMonths.indexOf(m);
 
     const PT_EXP_OPTS = [
-      { key: "beach", img: "assets/icons/beach.png", label: "Beaches & Coves" },
-      { key: "boat", img: "assets/icons/travel_ferry_boat.png", label: "Boat & Sea Caves" },
-      { key: "castles", img: "assets/icons/historic_towns.png", label: "Castles & Towns" },
-      { key: "thermal", img: "assets/icons/pool.png", label: "Pools & Thermal" },
+      { key: "beach", img: "assets/icons/beach.png", label: "Beaches" },
+      { key: "caves", img: "assets/icons/pt_exp_caves.png", label: "Sea Caves" },
+      { key: "boat", img: "assets/icons/travel_ferry_boat.png", label: "Boat & Sailing" },
+      { key: "castles", img: "assets/icons/pt_exp_castle.png", label: "Castles" },
+      { key: "towns", img: "assets/icons/historic_towns.png", label: "Old Towns" },
+      { key: "pools", img: "assets/icons/pool.png", label: "Resort Pools" },
+      { key: "thermal", img: "assets/icons/pt_exp_thermal.png", label: "Hot Springs" },
       { key: "hiking", img: "assets/icons/hiking.png", label: "Cliffs & Nature" },
       { key: "food", img: "assets/icons/food_culture.png", label: "Food & Tapas" },
       { key: "museums", img: "assets/icons/museums.png", label: "Museums & Art" },
-      { key: "shows", img: "assets/icons/live_shows.png", label: "Shows & Culture" },
-      { key: "animals", img: "assets/icons/animals.png", label: "Ocean & Wildlife" },
+      { key: "shows", img: "assets/icons/live_shows.png", label: "Live Shows" },
+      { key: "easter", img: "assets/icons/pt_exp_easter.png", label: "Easter Trad." },
+      { key: "animals", img: "assets/icons/animals.png", label: "Whales & Wild." },
+      { key: "aquarium", img: "assets/icons/pt_exp_aquarium.png", label: "Aquariums" },
+      { key: "parks", img: "assets/icons/pt_exp_parks.png", label: "Playgrounds" },
       { key: "island", img: "assets/icons/island_hopping.png", label: "Island Day" },
       { key: "trains", img: "assets/icons/trains.png", label: "Trains & Trams" },
       { key: "relax", img: "assets/icons/relax_unplug.png", label: "Relax & Unplug" }
@@ -2492,9 +2498,11 @@
       const funkleDec = funklePerson ? (decs[funklePerson.id] || {}) : {};
       const respondedAdults = invitedAdults.filter(p => decs[p.id]).length;
       const expKeys = [
-        ["beach","Beaches & Coves"],["boat","Boat & Sea Caves"],["castles","Castles & Towns"],
-        ["thermal","Pools & Thermal"],["hiking","Cliffs & Nature"],["food","Food & Tapas"],
-        ["museums","Museums & Art"],["shows","Shows & Culture"],["animals","Ocean & Wildlife"],
+        ["beach","Beaches"],["caves","Sea Caves"],["boat","Boat & Sailing"],
+        ["castles","Castles"],["towns","Old Towns"],["pools","Resort Pools"],
+        ["thermal","Hot Springs"],["hiking","Cliffs & Nature"],["food","Food & Tapas"],
+        ["museums","Museums & Art"],["shows","Live Shows"],["easter","Easter Trad."],
+        ["animals","Whales & Wild."],["aquarium","Aquariums"],["parks","Playgrounds"],
         ["island","Island Day"],["trains","Trains & Trams"],["relax","Relax & Unplug"]
       ];
       bodyHtml = `
