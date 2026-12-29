@@ -141,10 +141,14 @@
       trips: [
         {
           id: "trip_2027",
-          title: "2027 Family Trip",
+          title: "Summer 2027",
+          subtitle: "Whole family · May–Aug 2027",
           status: "active",
           year: 2027,
-          lockedSeason: "TBD",
+          template: "standard5",
+          invitedHouseholds: ["h1", "h2", "gp", "bro"],
+          calMonths: [4, 5, 6, 7], // May–Aug 2027
+          lockedSeason: "Summer 2027",
           r5WinningLocation: "",
           rounds: {
             r1: { open: true, revealed: false },
@@ -166,18 +170,127 @@
           r4Votes: {},
           r5Options: [],
           r5Votes: {}
-        }
+        },
+        createPortugalTrip()
       ]
+    };
+  }
+
+  function createPortugalTrip() {
+    return {
+      id: "trip_pt_2027",
+      title: "Portugal March 2027",
+      subtitle: "Spring Break · Mar 20–Apr 3 (7 travelers)",
+      status: "active",
+      year: 2027,
+      template: "anchored4",
+      invitedHouseholds: ["h2", "gp", "bro"],
+      calMonths: [2, 3], // Mar–Apr 2027
+      lockedSeason: "Spring Break (Mar 20–Apr 3, 2027)",
+      rounds: {
+        r1: { open: true, revealed: false },
+        r2: { open: true, revealed: false },
+        r3: { open: false, revealed: false },
+        r4: { open: false, revealed: false }
+      },
+      r1Surveys: {},
+      r1TravelByAdult: {},
+      r1KidIdeas: {},
+      r1Availability: {
+        h2: {
+          "2027-03-25": { status: "green", note: "AIMA Biometrics (Portimão) & Funkle's 29th!" }
+        }
+      },
+      ptRoutes: [
+        { id: "rt_iberia", name: "Lisbon → Algarve → Seville → Madrid", sub: "Classic Iberia Easter · 13 nights", proposedBy: "Plan Doc" },
+        { id: "rt_coast", name: "Lisbon → Algarve (3n) → Cascais/Sintra → Lisbon", sub: "All-Portugal Coastal pace", proposedBy: "Plan Doc" },
+        { id: "rt_azores", name: "Lisbon → Algarve → Azores (São Miguel)", sub: "Volcanic lakes, hot springs & whales", proposedBy: "Sheet Idea" },
+        { id: "rt_marrakech", name: "Lisbon → Algarve → Marrakech & Agafay", sub: "Warm desert pools, souks & camel rides", proposedBy: "Sheet Idea" },
+        { id: "rt_budapest", name: "Lisbon → Algarve → Budapest", sub: "Danube river, castle towers & thermal baths", proposedBy: "Sheet Idea" }
+      ],
+      ptR1Decisions: {}, // adultId -> { routeIds: [], extraNight: "", birthdayPlan: "", lodgingStyle: "", sevilleVibe: "", note: "" }
+      ptStops: ["Lisbon", "Algarve", "Seville", "Madrid"],
+      ptStays: [
+        { id: "st_lis_1", stop: "Lisbon", name: "Martinhal Lisbon Chiado", area: "Chiado · Family Aparthotel", url: "https://www.martinhal.com/locations/chiado/", desc: "Kids Club (+ evening Pyjama Club), bunk beds, in-unit laundry, 20m from LIS", proposedBy: "Plan Doc" },
+        { id: "st_lis_2", stop: "Lisbon", name: "Magnificent 4-BR Apt (LovelyStay)", area: "Rato / Estrela · 4-BR Flat", url: "https://www.airbnb.com/rooms/812936231212760928", desc: "Entire flat (sleeps 7), laundry room, balcony, quiet walk to Estrela park", proposedBy: "Plan Doc" },
+        { id: "st_lis_3", stop: "Lisbon", name: "The Lumiares Hotel & Spa", area: "Príncipe Real · 5-Star Suites", url: "https://www.myboutiquehotel.com/en/boutique-hotels-lisbon/the-lumiares-hotel-spa.html", desc: "Rooftop dining, kitchens, spa, 400m to Rossio Sintra train", proposedBy: "Plan Doc" },
+        { id: "st_lis_4", stop: "Lisbon", name: "Estrela Luxury Apartment", area: "Estrela · 3-BR + Elevator", url: "https://www.booking.com/hotel/pt/estrela-luxury-apartment.html", desc: "Steps to Jardim da Estrela playground, rare elevator, sunny terrace", proposedBy: "Plan Doc" },
+        { id: "st_alg_1", stop: "Algarve", name: "Casa Rosfra (4-BR Villa)", area: "Carvoeiro · Private Pool", url: "https://www.booking.com/hotel/pt/casa-rosfra.en-gb.html", desc: "Heated private pool, 2 wings, 6m walk to beach, 15m to Portimão", proposedBy: "Plan Doc" },
+        { id: "st_alg_2", stop: "Algarve", name: "Carvoeiro 4-BR Sea-View Villa", area: "Carvoeiro · Fenced Garden", url: "https://www.airbnb.com/rooms/1333238081097246741", desc: "4 full baths, fenced yard for kids, BBQ terrace, optional pool heat", proposedBy: "Plan Doc" },
+        { id: "st_alg_3", stop: "Algarve", name: "Martinhal Quinta do Lago", area: "Quinta do Lago · 4-BR Resort Villa", url: "https://www.martinhal.com/locations/quinta/4-bedroom-luxury-villa/", desc: "Private pool + resort clubhouse, playground & game room (40m to Portimão)", proposedBy: "Plan Doc" },
+        { id: "st_alg_4", stop: "Algarve", name: "Tivoli Carvoeiro Resort", area: "Carvoeiro Cliffs · 5-Star", url: "https://www.booking.com/hotel/pt/tvalmansorcarveiro.html", desc: "Cliff views, indoor spa pool, Sky Bar sunset, 15m to Portimão", proposedBy: "Plan Doc" },
+        { id: "st_sev_1", stop: "Seville", name: "Calma Places — OM Home Triana", area: "Triana · 4-BR / 4-BA House", url: "https://www.booking.com/hotel/es/calma-places-om-home-triana.html", desc: "4 full baths, quiet terrace, 6m to Triana Bridge & Good Friday parade", proposedBy: "Plan Doc" },
+        { id: "st_sev_2", stop: "Seville", name: "Plaza España Family House", area: "El Porvenir · 4-BR / 4-BA", url: "https://www.booking.com/hotel/es/plaza-de-espana-family-house-sevilla.en-gb.html", desc: "5-min walk to Plaza de España & park playgrounds, quiet street", proposedBy: "Plan Doc" },
+        { id: "st_sev_3", stop: "Seville", name: "Meliá Sevilla Hotel", area: "El Porvenir · 4-Star Pool", url: "https://www.melia.com/en/hotels/spain/seville/melia-sevilla", desc: "Year-round outdoor pool facing Plaza de España & María Luisa Park", proposedBy: "Plan Doc" },
+        { id: "st_sev_4", stop: "Seville", name: "Riverside Apartment in Triana", area: "Triana · 4-BR / 2-BA Apt", url: "https://www.booking.com/hotel/es/riverside-apartment-in-triana-4bdr-2bath-ac-amp-wifi-sevilla.html", desc: "Bright flat 2m from Triana Bridge, market & river tapas", proposedBy: "Plan Doc" },
+        { id: "st_mad_1", stop: "Madrid", name: "Retiro / Museums 4-BR Flat", area: "Retiro / Atocha · 4-BR / 3-BA", url: "https://www.airbnb.com/rooms/20304887", desc: "8-seat table, washer, quiet study; walkable to Retiro, Prado & Atocha", proposedBy: "Plan Doc" },
+        { id: "st_mad_2", stop: "Madrid", name: "Petit Palace Savoy Alfonso XII", area: "Jerónimos · 4-Star Facing Retiro", url: "https://www.booking.com/hotel/es/petit-palace-savoy-alfonso-xii.html", desc: "Kids bunk room + doubles, 2m to El Retiro Park, 7m to Prado", proposedBy: "Plan Doc" },
+        { id: "st_mad_3", stop: "Madrid", name: "Only YOU Hotel Atocha", area: "Atocha · 4-Star Boutique", url: "https://www.onlyyouhotels.com/en/hotels/only-you-hotel-atocha/", desc: "Across from Seville train station, 4m to Retiro, rooftop dining", proposedBy: "Plan Doc" },
+        { id: "st_mad_4", stop: "Madrid", name: "Bright 4-BR Goya / Salamanca", area: "North Retiro · Elevator Flat", url: "https://www.booking.com/hotel/es/4-bedrooms-2-bathrooms-furnished-salamanca-largue-mintystay-madrid.html", desc: "Walkable to Calle de Ibiza tapas & Retiro, washer & elevator", proposedBy: "Plan Doc" },
+        { id: "st_mad_5", stop: "Madrid", name: "Wellington Hotel & Spa", area: "Salamanca / Retiro · 5-Star", url: "https://www.hotel-wellington.com/en/", desc: "Grand classic hotel 3m from Retiro with full spa & wellness center", proposedBy: "Plan Doc" }
+      ],
+      ptStayVotes: {}, // adultId -> { stayIds: [], notes: {} }
+      r2DateWindows: [],
+      r2Options: [],
+      r2Votes: {},
+      r3Options: [
+        { id: "pt_e_lis", name: "Lisbon", emoji: "🚋", optionA: "Sintra fairytale castles & gardens day trip", optionB: "Oceanário de Lisboa, Tram 28 & Belém pastéis" },
+        { id: "pt_e_alg", name: "Algarve", emoji: "🌊", optionA: "Private Benagil Sea Caves boat + Rei das Praias sunset", optionB: "Seven Hanging Valleys cliff hike & heated pool chill day" },
+        { id: "pt_e_sev", name: "Seville", emoji: "💃", optionA: "45m AVE day trip to Córdoba (Mezquita & patios)", optionB: "Relaxed Seville Monday: Plaza de España boats & tapas" },
+        { id: "pt_e_mad", name: "Madrid", emoji: "🎨", optionA: "El Retiro rowboats, playgrounds & Calle de Ibiza tapas", optionB: "Prado Museum, Royal Palace & Mercado San Miguel" }
+      ],
+      r3Votes: {},
+      ptExpIdeas: [], // [{ id, stop, text, proposedBy }]
+      r4Options: [],
+      r4Votes: {},
+      r5Options: [
+        {
+          id: "pt_fin_2a",
+          name: "Variant 2A · 3n Algarve Villa",
+          emoji: "🏖️",
+          sub: "Stay-together 4-BRs · Relaxed mid-trip exhale",
+          travel: "SUVs coast + private van + AVE rail",
+          lodging: "4-BR villas & flats w/ laundry",
+          days: [
+            ["Mar 20", "Depart CHS → LIS (overnight)"],
+            ["Mar 21–22", "Lisbon parks, Oceanarium & Sintra"],
+            ["Mar 23–25", "Algarve villa · Pool, AIMA Thu AM & Benagil Bday!"],
+            ["Mar 26–29", "Seville Easter (Triana or El Porvenir)"],
+            ["Mar 30–Apr 2", "Madrid · El Retiro, museums & tapas"],
+            ["Apr 3", "Fly MAD → CHS"]
+          ]
+        },
+        {
+          id: "pt_fin_2b",
+          name: "Variant 2B · 3n Lisbon/Sintra",
+          emoji: "🏰",
+          sub: "Extra Lisbon/Sintra time · Resort/Hotel mix",
+          travel: "SUVs coast + private van + AVE rail",
+          lodging: "Family hotels / aparthotels + mix",
+          days: [
+            ["Mar 20", "Depart CHS → LIS (overnight)"],
+            ["Mar 21–23", "Lisbon + full unhurried Sintra castle day"],
+            ["Mar 24–25", "Algarve · AIMA Thu AM + Funkle's 29th!"],
+            ["Mar 26–29", "Seville Easter (Alcázar & processions)"],
+            ["Mar 30–Apr 2", "Madrid finale & park days"],
+            ["Apr 3", "Fly MAD → CHS"]
+          ]
+        }
+      ],
+      r5Votes: {}
     };
   }
 
   let state = loadState();
   let session = {
     unlocked: false,
+    gatePickedAdultId: null,
     adminUnlocked: true,
     activeTripId: state.trips[0].id,
     activeTab: "r1",
-    r1Step: "cal",           // "cal" | "kids" (Experiences) | "vibe" (Lodging & Vibe)
+    r1Step: "cal",           // "cal" | "kids" (Experiences) | "vibe" (Lodging & Travel)
+    ptR1Step: "decisions",   // "decisions" | "routes" | "cal"
+    ptStopFilter: "Lisbon",
     adminTab: "rounds",      // "rounds" | "digest" | "builder" | "families" | "themes" | "heatmap" | "backend"
     activeUserId: state.roster[0].id,
     pickerHouseholdId: state.households[0].id,
@@ -188,9 +301,9 @@
     lastCalNote: "",
     adminCalMonth: 5,
     selectedKidId: null,
-    r1VibeTab: "lodging",    // mobile toggle: "lodging" | "vibe"
+    r1VibeTab: "lodging",
     adminFamilyHhId: state.households[0].id,
-    adminBuilderTab: "r2",   // "r2" | "r3" | "r4"
+    adminBuilderTab: "r2",
     r3MobileIdx: 0,
     r4MobileIdx: 0,
     profileAvatarChoice: "😎",
@@ -202,9 +315,28 @@
     if (!s.settings) s.settings = {};
     if (!s.settings.roundThemes) s.settings.roundThemes = { r1: "coastal", r2: "editorial", r3: "scrapbook", r4: "camp", r5: "coastal" };
     if (!s.settings.roundThemes.r5) s.settings.roundThemes.r5 = "coastal";
-    (s.trips || []).forEach(t => {
+    if (!Array.isArray(s.trips) || !s.trips.length) s.trips = createSeedState().trips;
+    // Ensure Portugal March 2027 trip exists on existing D1 state
+    if (!s.trips.some(t => t.id === "trip_pt_2027")) {
+      s.trips.push(createPortugalTrip());
+    }
+    s.trips.forEach(t => {
+      if (!t.template) t.template = (t.id === "trip_pt_2027") ? "anchored4" : "standard5";
+      if (!Array.isArray(t.invitedHouseholds) || !t.invitedHouseholds.length) {
+        t.invitedHouseholds = (t.id === "trip_pt_2027") ? ["h2", "gp", "bro"] : (s.households || []).map(h => h.id);
+      }
+      if (!Array.isArray(t.calMonths) || !t.calMonths.length) {
+        t.calMonths = (t.id === "trip_pt_2027") ? [2, 3] : (t.id === "trip_2027" ? [4, 5, 6, 7] : [0,1,2,3,4,5,6,7,8,9,10,11]);
+      }
+      if (t.id === "trip_2027") {
+        // Rename legacy title cleanly while preserving all saved responses
+        if (!t.title || t.title === "2027 Family Trip") t.title = "Summer 2027";
+        t.calMonths = [4, 5, 6, 7];
+        if (!t.subtitle) t.subtitle = "Whole family · May–Aug 2027";
+      }
       if (!t.rounds) t.rounds = {};
-      ["r1", "r2", "r3", "r4", "r5"].forEach(rk => {
+      const rKeys = t.template === "anchored4" ? ["r1", "r2", "r3", "r4"] : ["r1", "r2", "r3", "r4", "r5"];
+      rKeys.forEach(rk => {
         if (!t.rounds[rk]) t.rounds[rk] = { open: rk === "r1", revealed: false };
       });
       if (typeof t.r5WinningLocation !== "string") t.r5WinningLocation = "";
@@ -218,6 +350,14 @@
       if (!t.r4Votes) t.r4Votes = {};
       if (!Array.isArray(t.r5Options)) t.r5Options = [];
       if (!t.r5Votes) t.r5Votes = {};
+      if (t.template === "anchored4") {
+        if (!Array.isArray(t.ptRoutes)) t.ptRoutes = [];
+        if (!t.ptR1Decisions) t.ptR1Decisions = {};
+        if (!Array.isArray(t.ptStops)) t.ptStops = ["Stop 1"];
+        if (!Array.isArray(t.ptStays)) t.ptStays = [];
+        if (!t.ptStayVotes) t.ptStayVotes = {};
+        if (!Array.isArray(t.ptExpIdeas)) t.ptExpIdeas = [];
+      }
     });
     return s;
   }
@@ -331,6 +471,68 @@
     document.getElementById("pickerModal").classList.remove("hidden");
   }
 
+  function getTripsForUser(user) {
+    const u = user || getUser();
+    return state.trips.filter(t => !Array.isArray(t.invitedHouseholds) || !t.invitedHouseholds.length || t.invitedHouseholds.includes(u.householdId));
+  }
+
+  function getTripRoundDefs(trip) {
+    if (trip && trip.template === "anchored4") {
+      return [
+        ["r1", "1. Big Decisions"],
+        ["r2", "2. Pick Stays"],
+        ["r3", "3. Experiences"],
+        ["r4", "4. Final Outline"]
+      ];
+    }
+    return [
+      ["r1", "1. Brainstorm"],
+      ["r2", "2. Define"],
+      ["r3", "3. Top 5"],
+      ["r4", "4. Final 3"],
+      ["r5", "5. Outline"]
+    ];
+  }
+
+  function getAllowedMonths(trip) {
+    const ms = (trip && Array.isArray(trip.calMonths) && trip.calMonths.length) ? trip.calMonths : [0,1,2,3,4,5,6,7,8,9,10,11];
+    return [...new Set(ms)].filter(m => m >= 0 && m <= 11).sort((a, b) => a - b);
+  }
+
+  function ensureCalMonthInTrip(trip) {
+    const allowed = getAllowedMonths(trip);
+    if (!allowed.includes(session.calMonth)) session.calMonth = allowed[0];
+    if (!allowed.includes(session.adminCalMonth)) session.adminCalMonth = allowed[0];
+  }
+
+  function ensureValidTripForUser(user) {
+    const allowed = getTripsForUser(user);
+    if (allowed.length && !allowed.some(t => t.id === session.activeTripId)) {
+      session.activeTripId = allowed[0].id;
+    }
+    const trip = getTrip();
+    const validTabs = getTripRoundDefs(trip).map(([k]) => k);
+    if (session.activeTab !== "admin" && !validTabs.includes(session.activeTab)) {
+      session.activeTab = "r1";
+    }
+    ensureCalMonthInTrip(trip);
+  }
+
+  function selectActiveTrip(tripId) {
+    const t = state.trips.find(x => x.id === tripId);
+    if (!t) return;
+    session.activeTripId = t.id;
+    const validTabs = getTripRoundDefs(t).map(([k]) => k);
+    if (session.activeTab !== "admin" && !validTabs.includes(session.activeTab)) {
+      session.activeTab = "r1";
+    }
+    ensureCalMonthInTrip(t);
+    if (t.template === "anchored4" && Array.isArray(t.ptStops) && t.ptStops.length && !t.ptStops.includes(session.ptStopFilter)) {
+      session.ptStopFilter = t.ptStops[0];
+    }
+    syncTheme(); renderHeader(); renderActivePanel();
+  }
+
   function renderPickerModal() {
     const hBar = document.getElementById("pickerHouseholds");
     hBar.innerHTML = state.households.map(h =>
@@ -351,9 +553,24 @@
     grid.querySelectorAll("[data-pp]").forEach(b => b.addEventListener("click", () => {
       session.activeUserId = b.dataset.pp;
       session.selectedKidId = null;
-      document.getElementById("pickerModal").classList.add("hidden");
+      ensureValidTripForUser(getUser());
+      renderPickerModal();
       renderHeader(); renderActivePanel();
     }));
+
+    // Switch Vacation list filtered strictly to active user's household
+    const tripList = document.getElementById("pickerTripList");
+    if (tripList) {
+      const allowedTrips = getTripsForUser(getUser());
+      tripList.innerHTML = allowedTrips.map(t =>
+        `<button type="button" data-picker-trip="${t.id}" class="chip ${t.id === session.activeTripId ? "active" : ""}">${esc(t.title)}</button>`
+      ).join("");
+      tripList.querySelectorAll("[data-picker-trip]").forEach(b => b.addEventListener("click", () => {
+        selectActiveTrip(b.dataset.pickerTrip);
+        document.getElementById("pickerModal").classList.add("hidden");
+        toast(`Switched to ${getTrip().title}`);
+      }));
+    }
   }
 
   function renderHeader() {
@@ -371,9 +588,14 @@
     document.getElementById("headerAvatar").innerHTML = renderAvatar(u.avatar, "avatar-img-sm", "text-lg");
     document.getElementById("headerNickname").textContent = u.nickname || u.name;
 
-    document.querySelectorAll(".nav-tab").forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.tab === session.activeTab);
-    });
+    const nav = document.getElementById("navTabs");
+    if (nav) {
+      const defs = getTripRoundDefs(trip);
+      nav.innerHTML = defs.map(([k, label]) =>
+        `<button data-tab="${k}" class="nav-tab whitespace-nowrap ${k === session.activeTab ? "active" : ""}">${esc(label)}</button>`
+      ).join("");
+      nav.querySelectorAll(".nav-tab").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+    }
     const gearBtn = document.getElementById("openAdminGearBtn");
     if (gearBtn) gearBtn.classList.toggle("active", session.activeTab === "admin");
   }
@@ -386,12 +608,20 @@
   }
 
   function renderActivePanel() {
+    const trip = getTrip();
+    if (session.activeTab === "admin") { renderAdmin(); return; }
+    if (trip.template === "anchored4") {
+      if (session.activeTab === "r1") renderPtR1();
+      if (session.activeTab === "r2") renderPtR2();
+      if (session.activeTab === "r3") renderPtR3();
+      if (session.activeTab === "r4") renderR5(); // Shared Final Outline adults-only view
+      return;
+    }
     if (session.activeTab === "r1") renderR1();
     if (session.activeTab === "r2") renderR2();
     if (session.activeTab === "r3") renderR3();
     if (session.activeTab === "r4") renderR4();
     if (session.activeTab === "r5") renderR5();
-    if (session.activeTab === "admin") renderAdmin();
   }
 
   function getLengthDescriptor(d) {
@@ -611,7 +841,10 @@
 
     if (session.r1Step === "cal") {
       const calData = trip.r1Availability[h.id] || {};
+      ensureCalMonthInTrip(trip);
+      const allowedMonths = getAllowedMonths(trip);
       const m = session.calMonth;
+      const mIdx = allowedMonths.indexOf(m);
       const blanks = Array.from({ length: START_DOW_2027[m] }, () => `<div></div>`).join("");
       const daysHtml = Array.from({ length: DAYS_IN_MONTH_2027[m] }, (_, i) => {
         const d = i + 1;
@@ -642,9 +875,9 @@
           <!-- Single compact toolbar row -->
           <div class="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
             <div class="flex items-center gap-1">
-              <button type="button" id="calPrevBtn" class="btn-soft px-2.5 py-1 text-xs" ${m === 0 ? "disabled style='opacity:0.4'" : ""}>←</button>
+              <button type="button" id="calPrevBtn" class="btn-soft px-2.5 py-1 text-xs" ${mIdx <= 0 ? "disabled style='opacity:0.4'" : ""}>←</button>
               <span class="font-head text-sm sm:text-base font-bold min-w-[96px] text-center">${MONTHS[m].slice(0, 3)} 2027</span>
-              <button type="button" id="calNextBtn" class="btn-soft px-2.5 py-1 text-xs" ${m === 11 ? "disabled style='opacity:0.4'" : ""}>→</button>
+              <button type="button" id="calNextBtn" class="btn-soft px-2.5 py-1 text-xs" ${mIdx >= allowedMonths.length - 1 ? "disabled style='opacity:0.4'" : ""}>→</button>
             </div>
             <div class="flex items-center gap-1.5">
               <div class="seg-vote" style="min-width:106px;">
@@ -848,8 +1081,14 @@
 
     const prev = document.getElementById("calPrevBtn");
     const next = document.getElementById("calNextBtn");
-    if (prev) prev.addEventListener("click", () => { if (session.calMonth > 0) { session.calMonth--; renderR1(); } });
-    if (next) next.addEventListener("click", () => { if (session.calMonth < 11) { session.calMonth++; renderR1(); } });
+    if (prev) prev.addEventListener("click", () => {
+      const am = getAllowedMonths(trip); const i = am.indexOf(session.calMonth);
+      if (i > 0) { session.calMonth = am[i - 1]; renderR1(); }
+    });
+    if (next) next.addEventListener("click", () => {
+      const am = getAllowedMonths(trip); const i = am.indexOf(session.calMonth);
+      if (i >= 0 && i < am.length - 1) { session.calMonth = am[i + 1]; renderR1(); }
+    });
     document.querySelectorAll("[data-brush]").forEach(b => b.addEventListener("click", () => { session.calBrush = b.dataset.brush; renderR1(); }));
     document.querySelectorAll("[data-cal-mode]").forEach(b => b.addEventListener("click", () => { session.calMode = b.dataset.calMode; session.calRangeStart = null; renderR1(); }));
     const noteInp = document.getElementById("r1CalNoteInput");
@@ -1153,16 +1392,368 @@
     if (sn) sn.addEventListener("click", () => { ensureV().note = document.getElementById("r4RankNoteInput").value.trim(); saveState(); toast("Ranking saved!"); });
   }
 
+  // ===================== ANCHORED 4-ROUND TEMPLATE (PORTUGAL MARCH 2027) =====================
+  function renderPtR1() {
+    const trip = getTrip();
+    const user = getUser();
+    const isAdult = user.role === "adult";
+    const isFunkle = user.householdId === "bro";
+    if (!trip.ptRoutes) trip.ptRoutes = [];
+    if (!trip.ptR1Decisions) trip.ptR1Decisions = {};
+    const dec = trip.ptR1Decisions[user.id] || {
+      routeIds: [], extraNight: "", birthdayPlan: "", lodgingStyle: "", sevilleVibe: "", note: ""
+    };
+    const step = session.ptR1Step || "decisions";
+    const h = getHousehold(user.householdId);
+    const allowedMonths = getAllowedMonths(trip);
+    ensureCalMonthInTrip(trip);
+    const m = session.calMonth;
+    const mIdx = allowedMonths.indexOf(m);
+
+    const optPills = (field, options) => `
+      <div class="flex flex-wrap gap-1.5">
+        ${options.map(([val, lbl]) => {
+          const on = dec[field] === val;
+          return `<button type="button" data-pt-dec="${field}" data-val="${val}" ${!isAdult ? "disabled" : ""} class="chip ${on ? "active" : ""}">${esc(lbl)}</button>`;
+        }).join("")}
+      </div>`;
+
+    let bodyHtml = "";
+    if (step === "decisions") {
+      bodyHtml = `
+        <div class="panel-scroll space-y-2.5 pr-0.5 text-xs">
+          <div class="glass-sub p-2.5 space-y-1.5">
+            <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Extra Night Split (2A vs 2B)</div>
+            ${optPills("extraNight", [["2a", "2A: 3n Algarve Villa"], ["2b", "2B: 3n Lisbon/Sintra"], ["either", "Either works"]])}
+          </div>
+          <div class="glass-sub p-2.5 space-y-1.5" style="border-color: rgba(217,119,6,0.35);">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--accent);">Funkle's 29th Birthday · Thu Mar 25</span>
+              ${isFunkle ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--accent-soft);color:var(--accent);">Birthday VIP Tie-Breaker</span>` : ""}
+            </div>
+            ${optPills("birthdayPlan", [["plan_a", "Plan A: Benagil Boat + Sunset"], ["plan_b", "Plan B: Seville Maundy Thu"], ["funkle", "Funkle's call!"]])}
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div class="glass-sub p-2.5 space-y-1.5">
+              <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Lodging Style</div>
+              ${optPills("lodgingStyle", [["together", "4-BR stay-together"], ["hotels", "Family hotels"], ["mix", "Mix of both"]])}
+            </div>
+            <div class="glass-sub p-2.5 space-y-1.5">
+              <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Seville Vibe (Easter)</div>
+              ${optPills("sevilleVibe", [["triana", "Triana (parade & river)"], ["porvenir", "El Porvenir (quiet & park)"], ["either", "Either"]])}
+            </div>
+          </div>
+          <div class="flex gap-2 items-center">
+            <input id="ptR1Note" type="text" class="field-input py-1.5 text-xs flex-1" value="${esc(dec.note || "")}" ${!isAdult ? "disabled" : ""} placeholder="Any wishes, must-dos, or downtime requests..." />
+            ${isAdult ? `<button type="button" id="ptR1SaveNote" class="btn-primary px-3.5 py-1.5 text-xs shrink-0">Save</button>` : ""}
+          </div>
+        </div>`;
+    } else if (step === "routes") {
+      bodyHtml = `
+        <div class="panel-scroll space-y-2 pr-0.5 text-xs">
+          <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Pick the route(s) you're excited about (multi-select)</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            ${trip.ptRoutes.map(rt => {
+              const on = (dec.routeIds || []).includes(rt.id);
+              return `
+                <button type="button" data-pt-route="${rt.id}" ${!isAdult ? "disabled" : ""} class="text-left glass-sub p-3 transition" style="${on ? "border:2px solid var(--primary);background:rgba(15,118,110,0.08);" : ""}">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="font-bold leading-snug">${on ? "✓ " : ""}${esc(rt.name)}</div>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/70 shrink-0" style="color: var(--muted);">${esc(rt.proposedBy || "Plan")}</span>
+                  </div>
+                  <div class="text-[11px] mt-0.5" style="color: var(--muted);">${esc(rt.sub || "")}</div>
+                </button>`;
+            }).join("")}
+          </div>
+          ${isAdult ? `
+            <div class="glass-sub p-2.5 flex flex-wrap gap-2 items-center">
+              <input id="ptNewRouteName" type="text" class="field-input py-1.5 text-xs flex-1 min-w-[160px]" placeholder="Propose another route (e.g. Lisbon → Porto → Douro)..." />
+              <input id="ptNewRouteSub" type="text" class="field-input py-1.5 text-xs w-44" placeholder="Short vibe (optional)" />
+              <button type="button" id="ptAddRouteBtn" class="btn-primary px-3 py-1.5 text-xs shrink-0">+ Propose</button>
+            </div>` : ""}
+        </div>`;
+    } else {
+      const calData = trip.r1Availability[h.id] || {};
+      const blanks = Array.from({ length: START_DOW_2027[m] }, () => `<div></div>`).join("");
+      const daysHtml = Array.from({ length: DAYS_IN_MONTH_2027[m] }, (_, i) => {
+        const d = i + 1;
+        const key = `2027-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const info = calData[key];
+        const cls = info ? (info.status === "green" ? "cal-green" : "cal-red") : "";
+        const isAnchor = key === "2027-03-25";
+        return `<button type="button" data-pt-cal-day="${key}" class="cal-cell ${cls}" style="${isAnchor ? "outline:2px solid var(--accent);" : ""}" title="${esc(info?.note || (isAnchor ? "AIMA Biometrics & Funkle's 29th!" : ""))}">
+          <div class="w-full flex justify-between items-start"><span class="font-bold text-[11px] leading-none">${d}</span>${info ? `<span class="text-[8px]">${info.status === "green" ? "🟢" : "🔴"}</span>` : (isAnchor ? `<span class="text-[8px]">★</span>` : "")}</div>
+          ${info?.note ? `<span class="text-[8px] leading-tight line-clamp-1">${esc(info.note)}</span>` : ""}
+        </button>`;
+      }).join("");
+      bodyHtml = `
+        <div class="panel-scroll flex flex-col gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
+            <div class="flex items-center gap-1">
+              <button type="button" id="ptCalPrev" class="btn-soft px-2.5 py-1 text-xs" ${mIdx <= 0 ? "disabled style='opacity:0.4'" : ""}>←</button>
+              <span class="font-head text-sm font-bold min-w-[92px] text-center">${MONTHS[m].slice(0, 3)} 2027</span>
+              <button type="button" id="ptCalNext" class="btn-soft px-2.5 py-1 text-xs" ${mIdx >= allowedMonths.length - 1 ? "disabled style='opacity:0.4'" : ""}>→</button>
+            </div>
+            <div class="text-[10px] font-semibold" style="color: var(--muted);">Anchor: ★ Thu Mar 25 (Portimão AIMA &amp; Bday)</div>
+          </div>
+          <div class="flex gap-1.5 items-center text-xs shrink-0">
+            <div class="seg-vote" style="min-width:120px;">
+              <button type="button" data-brush="green" class="${session.calBrush === "green" ? "active-pos" : ""}" style="padding:0.25rem 0.3rem;font-size:0.68rem;">Good</button>
+              <button type="button" data-brush="red" class="${session.calBrush === "red" ? "active-neg" : ""}" style="padding:0.25rem 0.3rem;font-size:0.68rem;">Conflict</button>
+              <button type="button" data-brush="clear" class="${session.calBrush === "clear" ? "active-zero" : ""}" style="padding:0.25rem 0.3rem;font-size:0.68rem;">Clear</button>
+            </div>
+            <input id="ptCalNoteInput" type="text" class="field-input py-1 text-xs flex-1" value="${esc(session.lastCalNote)}" placeholder="e.g. Arriving 1 day early..." />
+          </div>
+          <div class="cal-grid-dow">${DOW_LABELS.map(d => `<div class="text-center text-[10px] font-bold" style="color:var(--muted);">${d}</div>`).join("")}</div>
+          <div class="cal-grid-wrap">${blanks}${daysHtml}</div>
+        </div>`;
+    }
+
+    document.getElementById("panel-r1").innerHTML = `
+      <div class="glass-panel panel-fill p-3 sm:p-4 gap-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div>
+            <span class="font-head text-base sm:text-lg font-bold mr-2">Portugal · Big Decisions</span>
+            <span class="text-[11px] font-semibold" style="color: var(--muted);">Mar 20–Apr 3, 2027</span>
+          </div>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:rgba(15,118,110,0.12);color:var(--primary);">${esc(user.nickname || user.name)}${isAdult ? "" : " · Preview"}</span>
+        </div>
+        <div class="seg-vote shrink-0">
+          <button type="button" data-pt-r1="decisions" class="${step === "decisions" ? "active-zero" : ""}">Decisions</button>
+          <button type="button" data-pt-r1="routes" class="${step === "routes" ? "active-zero" : ""}">Route Options (${trip.ptRoutes.length})</button>
+          <button type="button" data-pt-r1="cal" class="${step === "cal" ? "active-zero" : ""}">Mar–Apr Dates</button>
+        </div>
+        ${bodyHtml}
+      </div>`;
+
+    const ensureDec = () => {
+      if (!trip.ptR1Decisions[user.id]) trip.ptR1Decisions[user.id] = { routeIds: [], extraNight: "", birthdayPlan: "", lodgingStyle: "", sevilleVibe: "", note: "" };
+      return trip.ptR1Decisions[user.id];
+    };
+    document.querySelectorAll("[data-pt-r1]").forEach(b => b.addEventListener("click", () => { session.ptR1Step = b.dataset.ptR1; renderPtR1(); }));
+    document.querySelectorAll("[data-pt-dec]").forEach(b => b.addEventListener("click", () => {
+      if (!isAdult) return;
+      const d = ensureDec();
+      d[b.dataset.ptDec] = d[b.dataset.ptDec] === b.dataset.val ? "" : b.dataset.val;
+      saveState(); renderPtR1();
+    }));
+    const sn = document.getElementById("ptR1SaveNote");
+    if (sn) sn.addEventListener("click", () => { ensureDec().note = document.getElementById("ptR1Note").value.trim(); saveState(); toast("Saved!"); });
+    document.querySelectorAll("[data-pt-route]").forEach(b => b.addEventListener("click", () => {
+      if (!isAdult) return;
+      const d = ensureDec();
+      if (!Array.isArray(d.routeIds)) d.routeIds = [];
+      const id = b.dataset.ptRoute;
+      d.routeIds = d.routeIds.includes(id) ? d.routeIds.filter(x => x !== id) : [...d.routeIds, id];
+      saveState(); renderPtR1();
+    }));
+    const addRt = document.getElementById("ptAddRouteBtn");
+    if (addRt) addRt.addEventListener("click", () => {
+      const name = document.getElementById("ptNewRouteName").value.trim();
+      if (!name) return;
+      const id = "rt_" + Date.now();
+      trip.ptRoutes.push({ id, name, sub: document.getElementById("ptNewRouteSub").value.trim() || "Proposed route", proposedBy: user.nickname || user.name });
+      ensureDec().routeIds.push(id);
+      saveState(); toast("Route proposed!"); renderPtR1();
+    });
+    const cp = document.getElementById("ptCalPrev"), cn = document.getElementById("ptCalNext");
+    if (cp) cp.addEventListener("click", () => { const am = getAllowedMonths(trip); const i = am.indexOf(session.calMonth); if (i > 0) { session.calMonth = am[i - 1]; renderPtR1(); } });
+    if (cn) cn.addEventListener("click", () => { const am = getAllowedMonths(trip); const i = am.indexOf(session.calMonth); if (i >= 0 && i < am.length - 1) { session.calMonth = am[i + 1]; renderPtR1(); } });
+    document.querySelectorAll("[data-brush]").forEach(b => b.addEventListener("click", () => { session.calBrush = b.dataset.brush; renderPtR1(); }));
+    const ptNote = document.getElementById("ptCalNoteInput");
+    if (ptNote) ptNote.addEventListener("input", () => { session.lastCalNote = ptNote.value; });
+    document.querySelectorAll("[data-pt-cal-day]").forEach(b => b.addEventListener("click", () => {
+      const key = b.dataset.ptCalDay;
+      if (!trip.r1Availability[h.id]) trip.r1Availability[h.id] = {};
+      if (session.calBrush === "clear") delete trip.r1Availability[h.id][key];
+      else trip.r1Availability[h.id][key] = { status: session.calBrush, note: session.lastCalNote.trim() };
+      saveState(); renderPtR1();
+    }));
+  }
+
+  function renderPtR2() {
+    const trip = getTrip();
+    const user = getUser();
+    const budget = getR2VoteBudget(user); // 1 for couples, 2 for Funkle, 0 for kids
+    const stops = (trip.ptStops && trip.ptStops.length) ? trip.ptStops : ["Lisbon"];
+    if (!stops.includes(session.ptStopFilter)) session.ptStopFilter = stops[0];
+    const activeStop = session.ptStopFilter;
+    if (!trip.ptStays) trip.ptStays = [];
+    if (!trip.ptStayVotes) trip.ptStayVotes = {};
+    const myVotes = trip.ptStayVotes[user.id] || { stayIds: [] };
+    const staysInStop = trip.ptStays.filter(s => s.stop === activeStop);
+    const usedInStop = staysInStop.filter(s => (myVotes.stayIds || []).includes(s.id)).length;
+
+    document.getElementById("panel-r2").innerHTML = `
+      <div class="glass-panel panel-fill p-3 sm:p-4 gap-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 shrink-0 text-xs">
+          <div>
+            <span class="font-head text-base sm:text-lg font-bold mr-2">Pick Stays · ${esc(activeStop)}</span>
+            <span style="color: var(--muted);">No prices shown</span>
+          </div>
+          <span class="glass-sub px-2.5 py-1 font-bold" style="color: var(--primary);">${budget > 0 ? `${usedInStop} / ${budget} pick${budget > 1 ? "s" : ""} here` : "Read-Only Preview"}</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5 shrink-0">
+          ${stops.map(st => {
+            const cnt = trip.ptStays.filter(s => s.stop === st).length;
+            return `<button type="button" data-pt-stop="${esc(st)}" class="chip ${st === activeStop ? "active" : ""}">${esc(st)} (${cnt})</button>`;
+          }).join("")}
+        </div>
+        <div class="panel-scroll grid grid-cols-1 md:grid-cols-2 gap-2.5 pr-0.5 text-xs">
+          ${staysInStop.map(st => {
+            const picked = (myVotes.stayIds || []).includes(st.id);
+            return `
+              <div class="glass-sub p-3 flex flex-col justify-between gap-2" style="${picked ? "border:2px solid var(--primary);background:rgba(15,118,110,0.08);" : ""}">
+                <div class="space-y-1">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="font-head text-sm font-bold leading-snug">${esc(st.name)}</div>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/75 shrink-0" style="color: var(--muted);">${esc(st.proposedBy || "Plan")}</span>
+                  </div>
+                  <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--primary);">${esc(st.area || "")}</div>
+                  <p class="text-[11px] leading-snug" style="color: var(--muted);">${esc(st.desc || "")}</p>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-1.5 border-t" style="border-color: var(--border);">
+                  ${st.url ? `<a href="${esc(st.url)}" target="_blank" rel="noopener" class="underline font-semibold text-[11px]" style="color: var(--primary);">View stay ↗</a>` : `<span class="text-[10px]" style="color:var(--muted);">No link yet</span>`}
+                  ${budget > 0 ? `<button type="button" data-pt-stay-vote="${st.id}" class="${picked ? "btn-primary" : "btn-soft"} px-3 py-1 text-[11px]">${picked ? "✓ Picked" : "Pick"}</button>` : ""}
+                </div>
+              </div>`;
+          }).join("")}
+        </div>
+        ${budget > 0 ? `
+          <div class="glass-sub p-2 flex flex-wrap gap-1.5 items-center text-xs shrink-0">
+            <input id="ptNewStayName" type="text" class="field-input py-1 text-xs flex-1 min-w-[130px]" placeholder="Propose a stay in ${esc(activeStop)}..." />
+            <input id="ptNewStayUrl" type="url" class="field-input py-1 text-xs w-40" placeholder="Link (optional)" />
+            <input id="ptNewStayDesc" type="text" class="field-input py-1 text-xs w-44" placeholder="Why it fits..." />
+            <button type="button" id="ptAddStayBtn" class="btn-primary px-3 py-1 text-xs shrink-0">+ Propose</button>
+          </div>` : ""}
+      </div>`;
+
+    document.querySelectorAll("[data-pt-stop]").forEach(b => b.addEventListener("click", () => { session.ptStopFilter = b.dataset.ptStop; renderPtR2(); }));
+    document.querySelectorAll("[data-pt-stay-vote]").forEach(b => b.addEventListener("click", () => {
+      if (!trip.ptStayVotes[user.id]) trip.ptStayVotes[user.id] = { stayIds: [] };
+      const v = trip.ptStayVotes[user.id];
+      const id = b.dataset.ptStayVote;
+      if (v.stayIds.includes(id)) {
+        v.stayIds = v.stayIds.filter(x => x !== id);
+      } else {
+        const curInStop = staysInStop.filter(s => v.stayIds.includes(s.id)).length;
+        if (curInStop >= budget) { toast(`Max ${budget} pick${budget > 1 ? "s" : ""} per stop.`); return; }
+        v.stayIds.push(id);
+      }
+      saveState(); renderPtR2();
+    }));
+    const addStay = document.getElementById("ptAddStayBtn");
+    if (addStay) addStay.addEventListener("click", () => {
+      const name = document.getElementById("ptNewStayName").value.trim();
+      if (!name) return;
+      const id = "st_" + Date.now();
+      trip.ptStays.push({
+        id, stop: activeStop, name,
+        area: `${activeStop} · Proposed`,
+        url: document.getElementById("ptNewStayUrl").value.trim(),
+        desc: document.getElementById("ptNewStayDesc").value.trim(),
+        proposedBy: user.nickname || user.name
+      });
+      saveState(); toast("Stay proposed!"); renderPtR2();
+    });
+  }
+
+  function renderPtR3() {
+    const trip = getTrip();
+    const user = getUser();
+    const canVote = user.role === "adult" || user.role === "kid_8plus";
+    if (!trip.r3Options) trip.r3Options = [];
+    if (!trip.r3Votes) trip.r3Votes = {};
+    if (!trip.ptExpIdeas) trip.ptExpIdeas = [];
+    const myVote = trip.r3Votes[user.id] || { tracks: {}, favorites: [], quote: "" };
+
+    document.getElementById("panel-r3").innerHTML = `
+      <div class="glass-panel panel-fill p-3 sm:p-4 gap-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+          <div>
+            <span class="font-head text-base sm:text-lg font-bold mr-2">Experiences · A | B</span>
+            <span style="color: var(--good); font-weight: 700;">Adults + Kids 8+ Equal</span>
+          </div>
+          <span class="glass-sub px-2.5 py-1 font-semibold">${canVote ? "Pick A or B + ★ Top" : "Preview (<8)"}</span>
+        </div>
+        <div class="panel-scroll space-y-2.5 pr-0.5 text-xs">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            ${trip.r3Options.map(loc => {
+              const pickedTrack = (myVote.tracks || {})[loc.id] || "";
+              const isFav = (myVote.favorites || []).includes(loc.id);
+              return `
+                <div class="glass-sub p-3 space-y-2" style="${isFav ? "border:2px solid var(--primary);" : ""}">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 font-head text-sm font-bold"><span>${loc.emoji || "📍"}</span><span>${esc(loc.name)}</span></div>
+                    ${canVote ? `<button type="button" data-r3-fav="${loc.id}" class="btn-soft px-2 py-0.5 text-[11px]" style="${isFav ? "background:var(--primary);color:var(--primary-fg);border-color:var(--primary);" : ""}">${isFav ? "★ Top" : "☆ Top"}</button>` : ""}
+                  </div>
+                  <div class="space-y-1.5">
+                    <button type="button" data-r3-track="${loc.id}" data-val="A" ${!canVote ? "disabled" : ""} class="w-full text-left bg-white/80 rounded-xl px-2.5 py-2 border transition" style="${pickedTrack === "A" ? "border:2px solid var(--primary);background:rgba(15,118,110,0.08);" : "border-color:var(--border);"}">
+                      <div class="text-[10px] font-bold uppercase" style="color: var(--primary);">Option A ${pickedTrack === "A" ? "✓" : ""}</div>
+                      <div>${esc(loc.optionA || "")}</div>
+                    </button>
+                    <button type="button" data-r3-track="${loc.id}" data-val="B" ${!canVote ? "disabled" : ""} class="w-full text-left bg-white/80 rounded-xl px-2.5 py-2 border transition" style="${pickedTrack === "B" ? "border:2px solid var(--accent);background:var(--accent-soft);" : "border-color:var(--border);"}">
+                      <div class="text-[10px] font-bold uppercase" style="color: var(--accent);">Option B ${pickedTrack === "B" ? "✓" : ""}</div>
+                      <div>${esc(loc.optionB || "")}</div>
+                    </button>
+                  </div>
+                </div>`;
+            }).join("")}
+          </div>
+          ${trip.ptExpIdeas.length ? `
+            <div class="glass-sub p-2.5 space-y-1">
+              <div class="text-[10px] font-bold uppercase tracking-wide" style="color: var(--muted);">Proposed Experience Ideas</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${trip.ptExpIdeas.map(e => `<span class="bg-white/85 border rounded-full px-2.5 py-0.5 text-[11px]" style="border-color:var(--border);"><strong>${esc(e.stop)}:</strong> ${esc(e.text)} <span class="opacity-60">(${esc(e.proposedBy)})</span></span>`).join("")}
+              </div>
+            </div>` : ""}
+        </div>
+        ${canVote ? `
+          <div class="glass-sub p-2 flex flex-wrap gap-1.5 items-center text-xs shrink-0">
+            <select id="ptExpStop" class="field-input py-1 text-xs w-28">
+              ${(trip.ptStops || ["Lisbon"]).map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("")}
+            </select>
+            <input id="ptExpText" type="text" class="field-input py-1 text-xs flex-1 min-w-[150px]" placeholder="Propose an activity or experience..." />
+            <button type="button" id="ptAddExpBtn" class="btn-primary px-3 py-1 text-xs shrink-0">+ Propose</button>
+          </div>` : ""}
+      </div>`;
+
+    const ensureV = () => {
+      if (!trip.r3Votes[user.id]) trip.r3Votes[user.id] = { tracks: {}, favorites: [], quote: "" };
+      if (!trip.r3Votes[user.id].tracks) trip.r3Votes[user.id].tracks = {};
+      if (!trip.r3Votes[user.id].favorites) trip.r3Votes[user.id].favorites = [];
+      return trip.r3Votes[user.id];
+    };
+    document.querySelectorAll("[data-r3-track]").forEach(b => b.addEventListener("click", () => {
+      const v = ensureV(); const id = b.dataset.r3Track;
+      v.tracks[id] = v.tracks[id] === b.dataset.val ? "" : b.dataset.val;
+      saveState(); renderPtR3();
+    }));
+    document.querySelectorAll("[data-r3-fav]").forEach(b => b.addEventListener("click", () => {
+      const v = ensureV(); const id = b.dataset.r3Fav;
+      v.favorites = v.favorites.includes(id) ? v.favorites.filter(x => x !== id) : [...v.favorites, id];
+      saveState(); renderPtR3();
+    }));
+    const addExp = document.getElementById("ptAddExpBtn");
+    if (addExp) addExp.addEventListener("click", () => {
+      const text = document.getElementById("ptExpText").value.trim();
+      if (!text) return;
+      trip.ptExpIdeas.push({ id: "exp_" + Date.now(), stop: document.getElementById("ptExpStop").value, text, proposedBy: user.nickname || user.name });
+      saveState(); toast("Idea proposed!"); renderPtR3();
+    });
+  }
+
   // ===================== ROUND 5: OUTLINE (WINNING LOCATION × 2–3 ITINERARY OUTLINES, ADULTS-ONLY) =====================
   function renderR5() {
     const trip = getTrip();
+    const targetId = (trip.template === "anchored4") ? "panel-r4" : "panel-r5";
     const user = getUser();
     const isAdult = user.role === "adult";
     if (!trip.r5Options) trip.r5Options = [];
     if (!trip.r5Votes) trip.r5Votes = {};
     const myVote = trip.r5Votes[user.id] || { optionId: null, anyOk: false, note: "" };
 
-    document.getElementById("panel-r5").innerHTML = `
+    document.getElementById(targetId).innerHTML = `
       <div class="glass-panel p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
         <div>
           <span class="font-head text-base sm:text-lg font-bold mr-2">${trip.r5WinningLocation ? esc(trip.r5WinningLocation) : "Winning Location"} · Outlines</span>
@@ -1223,28 +1814,68 @@
     let bodyHtml = "";
 
     if (session.adminTab === "rounds") {
+      const roundDefs = getTripRoundDefs(trip);
+      const allowedM = getAllowedMonths(trip);
       bodyHtml = `
-        <div class="glass-panel p-5 space-y-4">
+        <div class="glass-panel p-4 sm:p-5 space-y-3.5 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-head text-lg font-bold">Trips &amp; Round Controls</h3>
-            <button type="button" id="adminNewTripBtn" class="btn-primary px-3.5 py-1.5 text-xs">+ New Trip</button>
+            <h3 class="font-head text-lg font-bold">Manage Vacations &amp; Rounds</h3>
+            <span class="glass-sub px-2.5 py-1 font-semibold" style="color: var(--primary);">${state.trips.length} vacations</span>
           </div>
           <div class="flex flex-wrap gap-1.5">
-            ${state.trips.map(t => `<button type="button" data-adm-trip="${t.id}" class="chip ${t.id === trip.id ? "active" : ""}">${esc(t.title)}${t.status === "archived" ? " 📦" : ""}</button>`).join("")}
+            ${state.trips.map(t => `<button type="button" data-adm-trip="${t.id}" class="chip ${t.id === trip.id ? "active" : ""}">${esc(t.title)}${t.template === "anchored4" ? " · 4R" : " · 5R"}${t.status === "archived" ? " 📦" : ""}</button>`).join("")}
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
-            ${[["r1","1. Brainstorm"],["r2","2. Define"],["r3","3. Top 5 A | B"],["r4","4. Final 3"],["r5","5. Outline"]].map(([rk, label]) => `
-              <div class="glass-sub px-3 py-2.5 flex items-center justify-between gap-2">
-                <span class="font-bold">${label}</span>
+          <div class="glass-sub p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-bold">Invited Households (${(trip.invitedHouseholds || []).length})</div>
+              <span class="text-[10px]" style="color: var(--muted);">${trip.template === "anchored4" ? "4-Round Anchored Template" : "5-Round Full Brainstorm"}</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${state.households.map(hh => {
+                const on = (trip.invitedHouseholds || []).includes(hh.id);
+                return `<button type="button" data-inv-hh="${hh.id}" class="chip ${on ? "active" : ""}">${on ? "✓ " : ""}${esc(hh.name)}</button>`;
+              }).join("")}
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            ${roundDefs.map(([rk, label]) => `
+              <div class="glass-sub px-3 py-2 flex items-center justify-between gap-2">
+                <span class="font-bold">${esc(label)}</span>
                 <div class="flex gap-3">
                   <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" data-round-open="${rk}" ${trip.rounds[rk]?.open ? "checked" : ""} /> Open</label>
                   <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" data-round-reveal="${rk}" ${trip.rounds[rk]?.revealed ? "checked" : ""} /> Reveal</label>
                 </div>
               </div>`).join("")}
           </div>
-          <div class="flex items-center gap-2 pt-2 border-t text-xs" style="border-color: var(--border);">
-            <label class="font-bold" style="color: var(--muted);">R2 Locked Season:</label>
-            <input id="adminSeasonInput" type="text" class="field-input py-1.5 text-xs w-48" value="${esc(trip.lockedSeason)}" />
+          <div class="glass-sub p-3 space-y-1.5">
+            <div class="font-bold">Calendar Months (${allowedM.map(i => MONTHS[i].slice(0, 3)).join(", ")})</div>
+            <div class="flex flex-wrap gap-1">
+              ${MONTHS.map((mn, i) => {
+                const on = allowedM.includes(i);
+                return `<button type="button" data-trip-month="${i}" class="chip py-0.5 px-2 text-[10px] ${on ? "active" : ""}">${mn.slice(0, 3)}</button>`;
+              }).join("")}
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t" style="border-color: var(--border);">
+            <label class="font-bold" style="color: var(--muted);">Season / Window:</label>
+            <input id="adminSeasonInput" type="text" class="field-input py-1 text-xs flex-1 min-w-[160px]" value="${esc(trip.lockedSeason || "")}" />
+          </div>
+          <div class="glass-sub p-3 space-y-2 border" style="border-color: rgba(15,118,110,0.28);">
+            <div class="font-bold" style="color: var(--primary);">+ Kick Off a New Vacation</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="newTripTitle" type="text" class="field-input py-1 text-xs" placeholder="Trip name (e.g. Ski Week 2028)" />
+              <select id="newTripTemplate" class="field-input py-1 text-xs">
+                <option value="standard5">5-Round Full Brainstorm</option>
+                <option value="anchored4">4-Round Anchored Route</option>
+              </select>
+              <input id="newTripYear" type="number" class="field-input py-1 text-xs" value="2028" min="2027" max="2032" />
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-2">
+                ${state.households.map(hh => `<label class="flex items-center gap-1 text-[11px] cursor-pointer"><input type="checkbox" data-new-trip-hh="${hh.id}" checked /> ${esc(hh.name)}</label>`).join("")}
+              </div>
+              <button type="button" id="adminNewTripBtn" class="btn-primary px-3.5 py-1.5 text-xs shrink-0">+ Create Vacation</button>
+            </div>
           </div>
         </div>`;
     }
@@ -1492,17 +2123,56 @@
     if (activeAdmTab && activeAdmTab.scrollIntoView) activeAdmTab.scrollIntoView({ inline: "center", block: "nearest" });
 
     document.querySelectorAll("[data-atab]").forEach(b => b.addEventListener("click", () => { session.adminTab = b.dataset.atab; renderAdmin(); }));
-    document.querySelectorAll("[data-adm-trip]").forEach(b => b.addEventListener("click", () => { session.activeTripId = b.dataset.admTrip; renderHeader(); renderAdmin(); }));
+    document.querySelectorAll("[data-adm-trip]").forEach(b => b.addEventListener("click", () => { selectActiveTrip(b.dataset.admTrip); renderAdmin(); }));
+    document.querySelectorAll("[data-inv-hh]").forEach(b => b.addEventListener("click", () => {
+      const hhId = b.dataset.invHh;
+      if (!Array.isArray(trip.invitedHouseholds)) trip.invitedHouseholds = [];
+      if (trip.invitedHouseholds.includes(hhId)) {
+        if (trip.invitedHouseholds.length <= 1) { toast("Keep at least 1 household invited."); return; }
+        trip.invitedHouseholds = trip.invitedHouseholds.filter(x => x !== hhId);
+      } else {
+        trip.invitedHouseholds.push(hhId);
+      }
+      saveState(); renderAdmin();
+    }));
+    document.querySelectorAll("[data-trip-month]").forEach(b => b.addEventListener("click", () => {
+      const mNum = Number(b.dataset.tripMonth);
+      let am = getAllowedMonths(trip);
+      if (am.includes(mNum)) {
+        if (am.length <= 1) { toast("Keep at least 1 month."); return; }
+        am = am.filter(x => x !== mNum);
+      } else {
+        am = [...am, mNum].sort((a, c) => a - c);
+      }
+      trip.calMonths = am;
+      ensureCalMonthInTrip(trip);
+      saveState(); renderAdmin();
+    }));
     document.querySelectorAll("[data-round-open]").forEach(cb => cb.addEventListener("change", () => { trip.rounds[cb.dataset.roundOpen].open = cb.checked; saveState(); }));
     document.querySelectorAll("[data-round-reveal]").forEach(cb => cb.addEventListener("change", () => { trip.rounds[cb.dataset.roundReveal].revealed = cb.checked; saveState(); toast("Reveal updated!"); }));
     const sInp = document.getElementById("adminSeasonInput");
     if (sInp) sInp.addEventListener("change", () => { trip.lockedSeason = sInp.value.trim() || "TBD"; saveState(); });
     const ntBtn = document.getElementById("adminNewTripBtn");
     if (ntBtn) ntBtn.addEventListener("click", () => {
-      const title = prompt("New trip name:");
-      if (!title) return;
-      const nt = { id: "trip_" + Date.now(), title: title.trim(), status: "active", year: 2028, lockedSeason: "TBD", r5WinningLocation: "", rounds: { r1: { open: true, revealed: false }, r2: { open: false, revealed: false }, r3: { open: false, revealed: false }, r4: { open: false, revealed: false }, r5: { open: false, revealed: false } }, r1Surveys: {}, r1TravelByAdult: {}, r1KidIdeas: {}, r1Availability: {}, r2DateWindows: [], r2Options: [], r2Votes: {}, r3Options: [], r3Votes: {}, r4Options: [], r4Votes: {}, r5Options: [], r5Votes: {} };
-      state.trips.unshift(nt); session.activeTripId = nt.id; saveState(); renderHeader(); renderAdmin(); toast("Trip created!");
+      const title = (document.getElementById("newTripTitle")?.value || "").trim();
+      if (!title) { toast("Enter a vacation name first."); return; }
+      const template = document.getElementById("newTripTemplate")?.value || "standard5";
+      const year = Number(document.getElementById("newTripYear")?.value) || 2028;
+      const invited = [...document.querySelectorAll("[data-new-trip-hh]:checked")].map(el => el.dataset.newTripHh);
+      const nt = {
+        id: "trip_" + Date.now(), title, subtitle: `${year} · ${invited.length} households`,
+        status: "active", year, template,
+        invitedHouseholds: invited.length ? invited : state.households.map(h => h.id),
+        calMonths: [4, 5, 6, 7], lockedSeason: "TBD", r5WinningLocation: "",
+        rounds: template === "anchored4"
+          ? { r1: { open: true, revealed: false }, r2: { open: false, revealed: false }, r3: { open: false, revealed: false }, r4: { open: false, revealed: false } }
+          : { r1: { open: true, revealed: false }, r2: { open: false, revealed: false }, r3: { open: false, revealed: false }, r4: { open: false, revealed: false }, r5: { open: false, revealed: false } },
+        r1Surveys: {}, r1TravelByAdult: {}, r1KidIdeas: {}, r1Availability: {},
+        r2DateWindows: [], r2Options: [], r2Votes: {},
+        r3Options: [], r3Votes: {}, r4Options: [], r4Votes: {}, r5Options: [], r5Votes: {},
+        ...(template === "anchored4" ? { ptRoutes: [], ptR1Decisions: {}, ptStops: ["Stop 1"], ptStays: [], ptStayVotes: {}, ptExpIdeas: [] } : {})
+      };
+      state.trips.push(nt); session.activeTripId = nt.id; saveState(); renderHeader(); renderAdmin(); toast("Vacation created!");
     });
 
     // Builder actions
@@ -1628,14 +2298,45 @@
     }).join("");
     grid.querySelectorAll("[data-start-adult]").forEach(btn => {
       btn.addEventListener("click", () => {
+        const picked = state.roster.find(p => p.id === btn.dataset.startAdult);
         session.activeUserId = btn.dataset.startAdult;
         session.selectedKidId = null;
-        session.unlocked = true;
-        document.getElementById("gateOverlay").classList.add("hidden");
-        syncTheme(); renderHeader(); renderActivePanel();
+        const allowed = getTripsForUser(picked);
+        if (allowed.length <= 1) {
+          if (allowed[0]) selectActiveTrip(allowed[0].id);
+          session.unlocked = true;
+          document.getElementById("gateOverlay").classList.add("hidden");
+          syncTheme(); renderHeader(); renderActivePanel();
+        } else {
+          const hh = getHousehold(picked.householdId);
+          document.getElementById("gateTripGreeting").textContent = `Hi ${picked.nickname || picked.name} (${hh.name}) — pick a trip to plan.`;
+          document.getElementById("gateTripList").innerHTML = allowed.map(t => `
+            <button type="button" data-gate-trip="${t.id}" class="glass-sub p-3.5 text-left hover:scale-[1.01] transition border-2" style="border-color: var(--border);">
+              <div class="font-head text-base font-bold leading-tight">${esc(t.title)}</div>
+              <div class="text-[11px] mt-1" style="color: var(--muted);">${esc(t.subtitle || t.lockedSeason || `${t.year}`)}</div>
+              <div class="text-[10px] font-bold mt-1.5" style="color: var(--primary);">${t.template === "anchored4" ? "4 Rounds · Anchored Route" : "5 Rounds · Full Brainstorm"}</div>
+            </button>`).join("");
+          document.getElementById("gateTripList").querySelectorAll("[data-gate-trip]").forEach(tb => {
+            tb.addEventListener("click", () => {
+              selectActiveTrip(tb.dataset.gateTrip);
+              session.unlocked = true;
+              document.getElementById("gateOverlay").classList.add("hidden");
+              document.getElementById("gateAdultStep").classList.remove("hidden");
+              document.getElementById("gateTripStep").classList.add("hidden");
+              syncTheme(); renderHeader(); renderActivePanel();
+            });
+          });
+          document.getElementById("gateAdultStep").classList.add("hidden");
+          document.getElementById("gateTripStep").classList.remove("hidden");
+        }
       });
     });
   }
+  const gateBack = document.getElementById("gateTripBackBtn");
+  if (gateBack) gateBack.addEventListener("click", () => {
+    document.getElementById("gateTripStep").classList.add("hidden");
+    document.getElementById("gateAdultStep").classList.remove("hidden");
+  });
 
   async function loadRemoteState() {
     const api = (state.settings.apiUrl || "").replace(/\/+$/, "");
@@ -1654,6 +2355,7 @@
         if (!state.roster.some(p => p.id === session.activeUserId)) {
           session.activeUserId = state.roster[0].id;
         }
+        ensureValidTripForUser(getUser());
         syncTheme(); renderHeader(); renderStartupPicker();
         if (session.unlocked) renderActivePanel();
       }
@@ -1686,9 +2388,10 @@
     saveState(); document.getElementById("profileModal").classList.add("hidden"); renderHeader(); renderActivePanel(); toast("Profile updated!");
   });
   document.getElementById("headerTripBtn").addEventListener("click", () => {
-    const idx = state.trips.findIndex(t => t.id === session.activeTripId);
-    session.activeTripId = state.trips[(idx + 1) % state.trips.length].id;
-    renderHeader(); renderActivePanel();
+    const allowed = getTripsForUser(getUser());
+    if (allowed.length <= 1) return;
+    const idx = allowed.findIndex(t => t.id === session.activeTripId);
+    selectActiveTrip(allowed[(idx + 1) % allowed.length].id);
   });
   document.getElementById("backToActiveTripBtn").addEventListener("click", () => {
     session.activeTripId = (state.trips.find(t => t.status === "active") || state.trips[0]).id;
