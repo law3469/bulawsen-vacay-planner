@@ -1327,7 +1327,7 @@
               }).join("")}
             </div>
             <div class="glass-sub px-2.5 py-1.5 flex items-center justify-between gap-2 flex-nowrap">
-              <div class="text-xs font-bold leading-tight whitespace-nowrap shrink-0">Max Stops</div>
+              <div class="text-xs font-bold leading-tight whitespace-nowrap shrink-0">Max Stay Locations</div>
               <div class="seg-vote shrink-0" style="min-width: 158px;">
                 ${MAX_STOPS_OPTS.map(ms => {
                   const active = String(travel.maxStops || "1") === ms;
@@ -3424,7 +3424,7 @@
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
             <div class="glass-sub p-3 space-y-1"><div class="font-bold uppercase" style="color:var(--muted);">Getting There (Agg.)</div>${fmtCounts(gtCounts, GETTING_THERE_OPTS)}</div>
             <div class="glass-sub p-3 space-y-1"><div class="font-bold uppercase" style="color:var(--muted);">Getting Around (Agg.)</div>${fmtCounts(gaCounts, GETTING_AROUND_OPTS)}</div>
-            <div class="glass-sub p-3 space-y-1"><div class="font-bold uppercase" style="color:var(--muted);">Max Stops (Agg.)</div>${fmtCounts(stopsCounts, null)}</div>
+            <div class="glass-sub p-3 space-y-1"><div class="font-bold uppercase" style="color:var(--muted);">Max Stay Locations (Agg.)</div>${fmtCounts(stopsCounts, null)}</div>
             <div class="glass-sub p-3 space-y-1"><div class="font-bold uppercase" style="color:var(--bad);">Between-Stop Vetoes</div>${fmtCounts(vetoCounts, BETWEEN_VETO_OPTS)}</div>
           </div>
           ${(() => {
