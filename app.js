@@ -161,10 +161,10 @@
   }
 
   function getSummerLocTotals(trip, locKey) {
-    const tot = { heart: 0, up: 0, down: 0 };
+    const tot = { heart: 0, up: 0, neutral: 0, down: 0 };
     Object.values(trip.r1TravelByAdult || {}).forEach(tr => {
       const v = (tr?.locationVotes || {})[locKey];
-      if (v === "heart" || v === "up" || v === "down") tot[v]++;
+      if (v === "heart" || v === "up" || v === "neutral" || v === "down") tot[v]++;
     });
     return tot;
   }
@@ -176,23 +176,24 @@
     const myVote = ((trip.r1TravelByAdult || {})[user.id]?.locationVotes || {})[locKey] || "";
     const tot = getSummerLocTotals(trip, locKey);
 
-    card.classList.remove("voted-heart", "voted-up", "voted-down");
+    card.classList.remove("voted-heart", "voted-up", "voted-neutral", "voted-down");
     if (myVote) card.classList.add(`voted-${myVote}`);
 
     const badge = card.querySelector(".sc-vote-badge");
     if (badge) {
-      badge.classList.remove("is-heart", "is-up", "is-down", "hidden");
+      badge.classList.remove("is-heart", "is-up", "is-neutral", "is-down", "hidden");
       if (myVote === "heart") { badge.textContent = "❤️"; badge.classList.add("is-heart"); }
       else if (myVote === "up") { badge.textContent = "👍"; badge.classList.add("is-up"); }
+      else if (myVote === "neutral") { badge.textContent = "🤷"; badge.classList.add("is-neutral"); }
       else if (myVote === "down") { badge.textContent = "👎"; badge.classList.add("is-down"); }
       else { badge.textContent = ""; badge.classList.add("hidden"); }
     }
 
-    const icons = { heart: "❤️", up: "👍", down: "👎" };
-    ["heart", "up", "down"].forEach(val => {
+    const icons = { heart: "❤️", up: "👍", neutral: "🤷", down: "👎" };
+    ["heart", "up", "neutral", "down"].forEach(val => {
       const btn = card.querySelector(`[data-sc-vote="${conceptKey}"][data-val="${val}"]`);
       if (!btn) return;
-      btn.classList.remove("active-heart", "active-up", "active-down");
+      btn.classList.remove("active-heart", "active-up", "active-neutral", "active-down");
       if (myVote === val) btn.classList.add(`active-${val}`);
       btn.innerHTML = `${icons[val]}${tot[val] ? `<span class="sc-cnt">${tot[val]}</span>` : ""}`;
     });
@@ -1312,7 +1313,7 @@
       const showVeto = String(travel.maxStops || "1") !== "1";
       const locationVotes = travel.locationVotes || {};
       if (!window.__scIdx) window.__scIdx = { home_base: 0, road_loop: 0, bucket_list: 0, resort: 0 };
-      const voteIconMap = { heart: "❤️", up: "👍", down: "👎" };
+      const voteIconMap = { heart: "❤️", up: "👍", neutral: "🤷", down: "👎" };
       stepHtml = `
         <div class="glass-panel panel-fill pt-mobile-card p-2.5 sm:p-4 gap-2">
           <div class="panel-scroll flex flex-col gap-2 pr-0.5">
@@ -1377,6 +1378,7 @@
                         <div class="sc-react-bar">
                           <button type="button" data-sc-vote="${c.key}" data-val="heart" ${!isAdult ? "disabled" : ""} class="sc-react-btn ${myVote === "heart" ? "active-heart" : ""}" aria-label="Heart ${esc(place.name)}">❤️${tot.heart ? `<span class="sc-cnt">${tot.heart}</span>` : ""}</button>
                           <button type="button" data-sc-vote="${c.key}" data-val="up" ${!isAdult ? "disabled" : ""} class="sc-react-btn ${myVote === "up" ? "active-up" : ""}" aria-label="Thumbs up ${esc(place.name)}">👍${tot.up ? `<span class="sc-cnt">${tot.up}</span>` : ""}</button>
+                          <button type="button" data-sc-vote="${c.key}" data-val="neutral" ${!isAdult ? "disabled" : ""} class="sc-react-btn ${myVote === "neutral" ? "active-neutral" : ""}" aria-label="Neutral ${esc(place.name)}">🤷${tot.neutral ? `<span class="sc-cnt">${tot.neutral}</span>` : ""}</button>
                           <button type="button" data-sc-vote="${c.key}" data-val="down" ${!isAdult ? "disabled" : ""} class="sc-react-btn ${myVote === "down" ? "active-down" : ""}" aria-label="Thumbs down ${esc(place.name)}">👎${tot.down ? `<span class="sc-cnt">${tot.down}</span>` : ""}</button>
                         </div>
                       </div>
@@ -3432,11 +3434,11 @@
             Object.entries(trip.r1TravelByAdult || {}).forEach(([uid, t]) => {
               const lv = t?.locationVotes || {};
               Object.entries(lv).forEach(([locKey, v]) => {
-                if (v !== "heart" && v !== "up" && v !== "down") return;
+                if (v !== "heart" && v !== "up" && v !== "neutral" && v !== "down") return;
                 if (!locMap[locKey]) {
                   const [ck, ...rest] = locKey.split(":");
                   const cObj = SUMMER_CONCEPTS.find(x => x.key === ck);
-                  locMap[locKey] = { concept: cObj ? cObj.title : ck, name: rest.join(":"), heart: [], up: [], down: [] };
+                  locMap[locKey] = { concept: cObj ? cObj.title : ck, name: rest.join(":"), heart: [], up: [], neutral: [], down: [] };
                 }
                 if (!locMap[locKey][v].includes(uid)) locMap[locKey][v].push(uid);
               });
@@ -3462,6 +3464,7 @@
                       <span class="flex items-center gap-2 shrink-0 text-[11px]">
                         ${r.heart.length ? `<span class="flex items-center gap-1" style="color:#be123c;">${avRow(r.heart)}<strong>❤️${r.heart.length}</strong></span>` : ""}
                         ${r.up.length ? `<span class="flex items-center gap-1" style="color:#047857;">${avRow(r.up)}<strong>👍${r.up.length}</strong></span>` : ""}
+                        ${r.neutral.length ? `<span class="flex items-center gap-1" style="color:#475569;">${avRow(r.neutral)}<strong>🤷${r.neutral.length}</strong></span>` : ""}
                         ${r.down.length ? `<span class="flex items-center gap-1" style="color:#b91c1c;">${avRow(r.down)}<strong>👎${r.down.length}</strong></span>` : ""}
                         <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/80" style="color:var(--primary);">${r.score >= 0 ? "+" : ""}${r.score}</span>
                       </span>

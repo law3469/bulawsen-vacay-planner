@@ -1557,9 +1557,10 @@ html, body {
   box-shadow: 0 3px 10px rgba(15, 25, 30, 0.06);
   transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
-.sc-card.voted-heart { border-color: rgba(225, 29, 72, 0.55); box-shadow: 0 4px 12px rgba(225, 29, 72, 0.14); }
-.sc-card.voted-up    { border-color: rgba(5, 150, 105, 0.55); box-shadow: 0 4px 12px rgba(5, 150, 105, 0.13); }
-.sc-card.voted-down  { border-color: rgba(185, 28, 28, 0.42); box-shadow: 0 4px 12px rgba(185, 28, 28, 0.10); }
+.sc-card.voted-heart   { border-color: rgba(225, 29, 72, 0.55); box-shadow: 0 4px 12px rgba(225, 29, 72, 0.14); }
+.sc-card.voted-up      { border-color: rgba(5, 150, 105, 0.55); box-shadow: 0 4px 12px rgba(5, 150, 105, 0.13); }
+.sc-card.voted-neutral { border-color: rgba(100, 116, 139, 0.45); box-shadow: 0 4px 12px rgba(100, 116, 139, 0.10); }
+.sc-card.voted-down    { border-color: rgba(185, 28, 28, 0.42); box-shadow: 0 4px 12px rgba(185, 28, 28, 0.10); }
 .sc-banner {
   position: relative;
   height: 58px;
@@ -1625,10 +1626,11 @@ html, body {
   line-height: 1;
   pointer-events: none;
 }
-.sc-vote-badge.is-heart { border: 1px solid rgba(225, 29, 72, 0.55); background: rgba(255, 241, 242, 0.96); }
-.sc-vote-badge.is-up    { border: 1px solid rgba(5, 150, 105, 0.55); background: rgba(236, 253, 245, 0.96); }
-.sc-vote-badge.is-down  { border: 1px solid rgba(185, 28, 28, 0.45); background: rgba(254, 242, 242, 0.96); }
-.sc-vote-badge.hidden   { display: none; }
+.sc-vote-badge.is-heart   { border: 1px solid rgba(225, 29, 72, 0.55); background: rgba(255, 241, 242, 0.96); }
+.sc-vote-badge.is-up      { border: 1px solid rgba(5, 150, 105, 0.55); background: rgba(236, 253, 245, 0.96); }
+.sc-vote-badge.is-neutral { border: 1px solid rgba(100, 116, 139, 0.45); background: rgba(241, 245, 249, 0.96); }
+.sc-vote-badge.is-down    { border: 1px solid rgba(185, 28, 28, 0.45); background: rgba(254, 242, 242, 0.96); }
+.sc-vote-badge.hidden     { display: none; }
 .sc-scrim {
   position: absolute;
   inset: 0;
@@ -1682,19 +1684,19 @@ html, body {
 }
 .sc-react-bar {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.26rem;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.22rem;
 }
 .sc-react-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  padding: 0.2rem 0.18rem;
+  gap: 1.5px;
+  padding: 0.2rem 0.1rem;
   border-radius: 8px;
   border: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.88);
-  font-size: 12px;
+  font-size: 11.5px;
   line-height: 1;
   cursor: pointer;
   transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
@@ -1710,6 +1712,11 @@ html, body {
   background: rgba(236, 253, 245, 0.96);
   border-color: rgba(5, 150, 105, 0.55);
   color: #047857;
+}
+.sc-react-btn.active-neutral {
+  background: rgba(241, 245, 249, 0.96);
+  border-color: rgba(100, 116, 139, 0.5);
+  color: #475569;
 }
 .sc-react-btn.active-down {
   background: rgba(254, 242, 242, 0.94);
