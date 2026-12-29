@@ -1093,38 +1093,48 @@
     }
 
     if (session.adminTab === "families") {
+      if (!state.households.some(x => x.id === session.adminFamilyHhId)) {
+        session.adminFamilyHhId = state.households[0].id;
+      }
+      const activeHh = state.households.find(x => x.id === session.adminFamilyHhId) || state.households[0];
+      const members = state.roster.filter(p => p.householdId === activeHh.id);
       bodyHtml = `
-        <div class="space-y-3">
-          <div class="glass-panel p-3.5 flex flex-wrap items-center gap-2">
-            <input id="newHhName" type="text" class="field-input py-1.5 text-xs flex-1 min-w-[160px]" placeholder="New household name..." />
+        <div class="space-y-2.5">
+          <div class="glass-panel p-2.5 flex flex-wrap items-center gap-1.5">
+            ${state.households.map(hh => {
+              const cnt = state.roster.filter(p => p.householdId === hh.id).length;
+              return `<button type="button" data-adm-hh="${hh.id}" class="chip py-1 px-2.5 text-xs ${hh.id === activeHh.id ? "active" : ""}">${esc(hh.name)} <span class="opacity-70">(${cnt})</span></button>`;
+            }).join("")}
+          </div>
+
+          <div class="glass-panel p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="font-head font-bold text-base">${esc(activeHh.name)}</div>
+                <div class="text-[11px]" style="color: var(--muted);">${activeHh.isCouple ? "Couple (1 R2 vote each)" : "Solo (2 R2 votes)"} · ${members.length} ${members.length === 1 ? "person" : "people"}</div>
+              </div>
+              <button type="button" data-add-member-hh="${activeHh.id}" class="btn-soft px-2.5 py-1 text-[11px]">+ Person</button>
+            </div>
+            <div class="space-y-1.5">
+              ${members.map(p => `
+                <div class="glass-sub px-2.5 py-1.5 flex items-center gap-2">
+                  <button type="button" data-emoji-person="${p.id}" class="w-9 h-9 rounded-full bg-white/90 border flex items-center justify-center shrink-0 hover:scale-105 transition overflow-hidden" style="border-color: var(--border);">${renderAvatar(p.avatar, "avatar-img-md", "text-base")}</button>
+                  <input data-nick-person="${p.id}" type="text" class="field-input py-1 px-2 text-xs flex-1 min-w-0" value="${esc(p.nickname || p.name)}" />
+                  <select data-role-person="${p.id}" class="field-input py-1 px-1.5 text-[11px] w-24">
+                    <option value="adult" ${p.role === "adult" ? "selected" : ""}>Adult</option>
+                    <option value="kid_8plus" ${p.role === "kid_8plus" ? "selected" : ""}>Kid 8+</option>
+                    <option value="kid_3to7" ${p.role === "kid_3to7" ? "selected" : ""}>Kid 3–7</option>
+                    <option value="kid_under3" ${p.role === "kid_under3" ? "selected" : ""}>Under 3</option>
+                  </select>
+                  <button type="button" data-del-person="${p.id}" class="text-xs font-bold px-1 opacity-60 hover:opacity-100" style="color:var(--bad);">✕</button>
+                </div>`).join("")}
+            </div>
+          </div>
+
+          <div class="glass-panel p-2.5 flex flex-wrap items-center gap-2">
+            <input id="newHhName" type="text" class="field-input py-1.5 text-xs flex-1 min-w-[150px]" placeholder="Add a new household..." />
             <label class="flex items-center gap-1 text-xs"><input id="newHhCouple" type="checkbox" checked /> Couple</label>
             <button type="button" id="addHhBtn" class="btn-primary px-3 py-1.5 text-xs">+ Household</button>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            ${state.households.map(h => {
-              const members = state.roster.filter(p => p.householdId === h.id);
-              return `
-                <div class="glass-panel p-4 space-y-2.5">
-                  <div class="flex items-center justify-between">
-                    <div><div class="font-head font-bold text-base">${esc(h.name)}</div><div class="text-[11px]" style="color: var(--muted);">${h.isCouple ? "Couple" : "Solo (2 R2 votes)"} · ${members.length} ${members.length === 1 ? "person" : "people"}</div></div>
-                    <button type="button" data-add-member-hh="${h.id}" class="btn-soft px-2.5 py-1 text-[11px]">+ Person</button>
-                  </div>
-                  <div class="space-y-1.5">
-                    ${members.map(p => `
-                      <div class="glass-sub px-2.5 py-1.5 flex items-center gap-2">
-                        <button type="button" data-emoji-person="${p.id}" class="w-9 h-9 rounded-full bg-white/90 border flex items-center justify-center shrink-0 hover:scale-105 transition overflow-hidden" style="border-color: var(--border);">${renderAvatar(p.avatar, "avatar-img-md", "text-base")}</button>
-                        <input data-nick-person="${p.id}" type="text" class="field-input py-1 px-2 text-xs flex-1 min-w-0" value="${esc(p.nickname || p.name)}" />
-                        <select data-role-person="${p.id}" class="field-input py-1 px-1.5 text-[11px] w-24">
-                          <option value="adult" ${p.role === "adult" ? "selected" : ""}>Adult</option>
-                          <option value="kid_8plus" ${p.role === "kid_8plus" ? "selected" : ""}>Kid 8+</option>
-                          <option value="kid_3to7" ${p.role === "kid_3to7" ? "selected" : ""}>Kid 3–7</option>
-                          <option value="kid_under3" ${p.role === "kid_under3" ? "selected" : ""}>Under 3</option>
-                        </select>
-                        <button type="button" data-del-person="${p.id}" class="text-xs font-bold px-1 opacity-60 hover:opacity-100" style="color:var(--bad);">✕</button>
-                      </div>`).join("")}
-                  </div>
-                </div>`;
-            }).join("")}
           </div>
         </div>`;
     }
@@ -1257,6 +1267,10 @@
     document.querySelectorAll("[data-del-r4]").forEach(b => b.addEventListener("click", () => { trip.r4Options = trip.r4Options.filter(x => x.id !== b.dataset.delR4); saveState(); renderAdmin(); }));
 
     // Family actions
+    document.querySelectorAll("[data-adm-hh]").forEach(b => b.addEventListener("click", () => {
+      session.adminFamilyHhId = b.dataset.admHh;
+      renderAdmin();
+    }));
     const addHh = document.getElementById("addHhBtn");
     if (addHh) addHh.addEventListener("click", () => {
       const name = document.getElementById("newHhName").value.trim();
