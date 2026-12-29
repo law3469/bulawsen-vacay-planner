@@ -203,11 +203,11 @@
         }
       },
       ptRoutes: [
-        { id: "rt_iberia", name: "Lisbon → Algarve → Seville → Madrid", sub: "Classic Iberia Easter · 13 nights", img: "assets/portugal/route_iberia.jpg", codes: ["LIS", "FAO", "SVQ", "MAD"], proposedBy: "Plan Doc" },
-        { id: "rt_coast", name: "Lisbon → Algarve (3n) → Cascais/Sintra → Lisbon", sub: "All-Portugal Coastal pace", img: "assets/portugal/route_coast.jpg", codes: ["LIS", "FAO", "SIN", "LIS"], proposedBy: "Plan Doc" },
-        { id: "rt_azores", name: "Lisbon → Algarve → Azores (São Miguel)", sub: "Volcanic lakes, hot springs & whales", img: "assets/portugal/route_azores.jpg", codes: ["LIS", "FAO", "PDL"], proposedBy: "Sheet Idea" },
-        { id: "rt_marrakech", name: "Lisbon → Algarve → Marrakech & Agafay", sub: "Warm desert pools, souks & camel rides", img: "assets/portugal/route_marrakech.jpg", codes: ["LIS", "FAO", "RAK"], proposedBy: "Sheet Idea" },
-        { id: "rt_budapest", name: "Lisbon → Algarve → Budapest", sub: "Danube river, castle towers & thermal baths", img: "assets/portugal/route_budapest.jpg", codes: ["LIS", "FAO", "BUD"], proposedBy: "Sheet Idea" }
+        { id: "rt_iberia", name: "Lisbon → Algarve → Seville → Madrid", sub: "Classic Iberia Easter · 13 nights", img: "assets/portugal/route_iberia.jpg", codes: ["LIS", "FAO", "SVQ", "MAD"] },
+        { id: "rt_coast", name: "Lisbon → Algarve (3n) → Cascais/Sintra → Lisbon", sub: "All-Portugal Coastal pace", img: "assets/portugal/route_coast.jpg", codes: ["LIS", "FAO", "SIN", "LIS"] },
+        { id: "rt_azores", name: "Lisbon → Algarve → Azores (São Miguel)", sub: "Volcanic lakes, hot springs & whales", img: "assets/portugal/route_azores.jpg", codes: ["LIS", "FAO", "PDL"] },
+        { id: "rt_marrakech", name: "Lisbon → Algarve → Marrakech & Agafay", sub: "Warm desert pools, souks & camel rides", img: "assets/portugal/route_marrakech.jpg", codes: ["LIS", "FAO", "RAK"] },
+        { id: "rt_budapest", name: "Lisbon → Algarve → Budapest", sub: "Danube river, castle towers & thermal baths", img: "assets/portugal/route_budapest.jpg", codes: ["LIS", "FAO", "BUD"] }
       ],
       ptR1Decisions: {}, // adultId -> { routeIds: [], extraNight: "", birthdayPlan: "", lodgingStyle: "", sevilleVibe: "", note: "" }
       ptStops: ["Lisbon", "Algarve", "Seville", "Madrid"],
@@ -1511,7 +1511,7 @@
                     <span class="pt-dec-stamp" style="top:6px;right:6px;z-index:2;">✓</span>
                     <div style="position:absolute;left:8px;right:8px;bottom:6px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:4px;">
                       ${dotStrip(rt.codes)}
-                      <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full" style="background:rgba(255,255,255,0.88);color:var(--text);">${esc(rt.proposedBy || "Plan")}</span>
+                      ${rt.proposedBy && !["Plan Doc","Sheet Idea","Plan"].includes(rt.proposedBy) ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full" style="background:rgba(255,255,255,0.88);color:var(--text);">${esc(rt.proposedBy)}</span>` : ""}
                     </div>
                   </div>
                   <div class="p-2.5">
