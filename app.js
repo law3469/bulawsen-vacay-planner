@@ -82,7 +82,7 @@
         adminPin: cfg.DEFAULT_ADMIN_PIN || "2027",
         globalTheme: "coastal",
         autoRoundTheme: false,
-        roundThemes: { r1: "coastal", r2: "editorial", r3: "scrapbook", r4: "camp" }
+        roundThemes: { r1: "coastal", r2: "editorial", r3: "scrapbook", r4: "camp", r5: "coastal" }
       },
       households: [
         { id: "h1", name: "Boise Crew", subtitle: "Couple + 6 kids", isCouple: true },
@@ -114,11 +114,13 @@
           status: "active",
           year: 2027,
           lockedSeason: "TBD",
+          r5WinningLocation: "",
           rounds: {
             r1: { open: true, revealed: false },
             r2: { open: false, revealed: false },
             r3: { open: false, revealed: false },
-            r4: { open: false, revealed: false }
+            r4: { open: false, revealed: false },
+            r5: { open: false, revealed: false }
           },
           r1Surveys: {},
           r1KidIdeas: {},
@@ -129,7 +131,9 @@
           r3Options: [],
           r3Votes: {},
           r4Options: [],
-          r4Votes: {}
+          r4Votes: {},
+          r5Options: [],
+          r5Votes: {}
         }
       ]
     };
@@ -161,10 +165,34 @@
     emojiCallback: null
   };
 
+  function ensureStateSchema(s) {
+    if (!s || typeof s !== "object") return createSeedState();
+    if (!s.settings) s.settings = {};
+    if (!s.settings.roundThemes) s.settings.roundThemes = { r1: "coastal", r2: "editorial", r3: "scrapbook", r4: "camp", r5: "coastal" };
+    if (!s.settings.roundThemes.r5) s.settings.roundThemes.r5 = "coastal";
+    (s.trips || []).forEach(t => {
+      if (!t.rounds) t.rounds = {};
+      ["r1", "r2", "r3", "r4", "r5"].forEach(rk => {
+        if (!t.rounds[rk]) t.rounds[rk] = { open: rk === "r1", revealed: false };
+      });
+      if (typeof t.r5WinningLocation !== "string") t.r5WinningLocation = "";
+      if (!Array.isArray(t.r2DateWindows)) t.r2DateWindows = [];
+      if (!Array.isArray(t.r2Options)) t.r2Options = [];
+      if (!t.r2Votes) t.r2Votes = {};
+      if (!Array.isArray(t.r3Options)) t.r3Options = [];
+      if (!t.r3Votes) t.r3Votes = {};
+      if (!Array.isArray(t.r4Options)) t.r4Options = [];
+      if (!t.r4Votes) t.r4Votes = {};
+      if (!Array.isArray(t.r5Options)) t.r5Options = [];
+      if (!t.r5Votes) t.r5Votes = {};
+    });
+    return s;
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw) return ensureStateSchema(JSON.parse(raw));
     } catch (_) {}
     return createSeedState();
   }
@@ -313,6 +341,8 @@
     document.querySelectorAll(".nav-tab").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.tab === session.activeTab);
     });
+    const gearBtn = document.getElementById("openAdminGearBtn");
+    if (gearBtn) gearBtn.classList.toggle("active", session.activeTab === "admin");
   }
 
   function switchTab(tab) {
@@ -327,6 +357,7 @@
     if (session.activeTab === "r2") renderR2();
     if (session.activeTab === "r3") renderR3();
     if (session.activeTab === "r4") renderR4();
+    if (session.activeTab === "r5") renderR5();
     if (session.activeTab === "admin") renderAdmin();
   }
 
@@ -733,7 +764,7 @@
     document.getElementById("panel-r2").innerHTML = `
       <div class="glass-panel p-4 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div>
-          <span class="font-head text-lg font-bold mr-2">${esc(trip.lockedSeason)} · Narrow Options</span>
+          <span class="font-head text-lg font-bold mr-2">${esc(trip.lockedSeason)} · Define Options</span>
           <span style="color: var(--muted);">${trip.rounds.r2.revealed ? "🔓 Anonymous totals revealed" : "🔒 Blind voting"}</span>
         </div>
         <div class="glass-sub px-3 py-1 font-bold" style="color: var(--primary);">
@@ -837,148 +868,215 @@
     });
   }
 
-  // ===================== ROUND 3 (RANKED FALLBACK + REACTION TAGS + QUOTE) =====================
+  // ===================== ROUND 3: TOP 5 A | B (5 LOCATIONS × OPTION A vs B, ADULTS + KIDS 8+) =====================
   function renderR3() {
     const trip = getTrip();
     const user = getUser();
     const canVote = user.role === "adult" || user.role === "kid_8plus";
-    const myVote = trip.r3Votes[user.id] || { locationId: null, backupId: null, reactions: {}, quote: "" };
+    const myVote = trip.r3Votes[user.id] || { tracks: {}, favorites: [], quote: "" };
     const voters = state.roster.filter(p => p.role === "adult" || p.role === "kid_8plus");
+    if (!trip.r3Options) trip.r3Options = [];
 
     document.getElementById("panel-r3").innerHTML = `
-      <div class="glass-panel p-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="glass-panel p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
         <div>
-          <span class="font-head text-lg font-bold mr-2">Top 3 × 3 Experiences</span>
-          <span style="color: var(--good); font-weight: 700;">Kids 8+ = Equal 1:1 Vote (${voters.length} total)</span>
+          <span class="font-head text-base sm:text-lg font-bold mr-2">Top 5 A | B</span>
+          <span style="color: var(--good); font-weight: 700;">Adults + Kids 8+ Equal (${voters.length})</span>
         </div>
-        <span class="glass-sub px-3 py-1 font-semibold">${canVote ? "Pick #1 (+ optional #2 backup)" : "Preview only (<8)"}</span>
+        <span class="glass-sub px-2.5 py-1 font-semibold">${canVote ? "Pick A or B per location" : "Preview (<8)"}</span>
       </div>
-      ${trip.r3Options.length === 0 ? `<div class="glass-panel p-6 text-center text-sm" style="color: var(--muted);">Round 3 isn't populated yet. Admins can add the top 3 locations &amp; experiences in <strong>Admin → Builder</strong>.</div>` : `
-        <div class="panel-scroll grid grid-cols-1 md:grid-cols-3 gap-3 pr-0.5">
+      ${trip.r3Options.length === 0 ? `<div class="glass-panel p-6 text-center text-sm" style="color: var(--muted);">Round 3 (Top 5 A | B) isn't populated yet. Admins can add the 5 locations and their Option A / Option B experience tracks in <strong>Admin (⚙) → Builder</strong>.</div>` : `
+        <div class="panel-scroll grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 pr-0.5">
           ${trip.r3Options.map(loc => {
-            const is1 = myVote.locationId === loc.id;
-            const is2 = myVote.backupId === loc.id;
+            const pickedTrack = (myVote.tracks || {})[loc.id] || "";
+            const isFav = (myVote.favorites || []).includes(loc.id);
+            const optA = loc.optionA || (loc.experiences && loc.experiences[0]) || "Option A track";
+            const optB = loc.optionB || (loc.experiences && loc.experiences[1]) || "Option B track";
             return `
-              <div class="glass-panel p-4 flex flex-col justify-between gap-3" style="${is1 ? "border:2px solid var(--primary);" : is2 ? "border:2px dashed var(--accent);" : ""}">
+              <div class="glass-panel p-3.5 flex flex-col justify-between gap-2.5" style="${isFav ? "border:2px solid var(--primary);" : ""}">
                 <div class="space-y-2">
                   <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2"><span class="text-2xl">${loc.emoji || "📍"}</span><h3 class="font-head text-lg font-bold">${esc(loc.name)}</h3></div>
-                    ${is1 ? `<span class="text-[11px] font-bold" style="color:var(--primary);">#1</span>` : is2 ? `<span class="text-[11px] font-bold" style="color:var(--accent);">#2</span>` : ""}
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="text-xl">${loc.emoji || "📍"}</span>
+                      <h3 class="font-head text-base font-bold truncate">${esc(loc.name)}</h3>
+                    </div>
+                    ${canVote ? `<button type="button" data-r3-fav="${loc.id}" class="btn-soft px-2 py-0.5 text-[11px] shrink-0" style="${isFav ? "background:var(--primary);color:var(--primary-fg);border-color:var(--primary);" : ""}">${isFav ? "★ Top" : "☆ Top"}</button>` : ""}
                   </div>
-                  ${(loc.experiences || []).map((ex, i) => {
-                    const key = `${loc.id}_${i}`;
-                    const r = (myVote.reactions || {})[key] || "";
-                    return `
-                      <div class="glass-sub px-2.5 py-2 flex items-center justify-between gap-2 text-xs">
-                        <span class="leading-tight">${esc(ex)}</span>
-                        <div class="react-strip">
-                          <button type="button" data-r3-react="${key}" data-val="must" class="${r === "must" ? "must" : ""}" ${!canVote ? "disabled" : ""} title="Must Do!">★</button>
-                          <button type="button" data-r3-react="${key}" data-val="fun" class="${r === "fun" ? "fun" : ""}" ${!canVote ? "disabled" : ""} title="Looks Fun">👍</button>
-                          <button type="button" data-r3-react="${key}" data-val="skip" class="${r === "skip" ? "skip" : ""}" ${!canVote ? "disabled" : ""} title="Skip">–</button>
-                        </div>
-                      </div>`;
-                  }).join("")}
+                  <div class="space-y-1.5 text-xs">
+                    <button type="button" data-r3-track="${loc.id}" data-val="A" ${!canVote ? "disabled" : ""} class="w-full text-left glass-sub px-2.5 py-2 transition" style="${pickedTrack === "A" ? "border:2px solid var(--primary);background:rgba(15,118,110,0.10);" : ""}">
+                      <div class="text-[10px] font-bold uppercase" style="color: var(--primary);">Option A ${pickedTrack === "A" ? "✓" : ""}</div>
+                      <div class="leading-tight">${esc(optA)}</div>
+                    </button>
+                    <button type="button" data-r3-track="${loc.id}" data-val="B" ${!canVote ? "disabled" : ""} class="w-full text-left glass-sub px-2.5 py-2 transition" style="${pickedTrack === "B" ? "border:2px solid var(--accent);background:var(--accent-soft);" : ""}">
+                      <div class="text-[10px] font-bold uppercase" style="color: var(--accent);">Option B ${pickedTrack === "B" ? "✓" : ""}</div>
+                      <div class="leading-tight">${esc(optB)}</div>
+                    </button>
+                  </div>
                 </div>
-                ${canVote ? `
-                  <div class="grid grid-cols-2 gap-1.5">
-                    <button type="button" data-r3-loc="${loc.id}" class="${is1 ? "btn-primary" : "btn-soft"} py-1.5 text-xs">${is1 ? "✓ #1 Pick" : "Pick #1"}</button>
-                    <button type="button" data-r3-bak="${loc.id}" class="${is2 ? "btn-accent" : "btn-soft"} py-1.5 text-xs">${is2 ? "✓ #2 Backup" : "#2 Backup"}</button>
-                  </div>` : ""}
               </div>`;
           }).join("")}
         </div>
         ${canVote ? `
-          <div class="glass-panel p-4 flex flex-wrap gap-2 items-center text-xs">
-            <input id="r3QuoteInput" type="text" class="field-input flex-1 py-1.5 text-xs" value="${esc(myVote.quote || "")}" placeholder="What are you most excited for on this trip?" />
-            <button type="button" id="saveR3QuoteBtn" class="btn-primary px-4 py-1.5 text-xs">Save</button>
+          <div class="glass-panel p-2.5 flex gap-2 items-center text-xs shrink-0">
+            <input id="r3QuoteInput" type="text" class="field-input flex-1 py-1.5 text-xs" value="${esc(myVote.quote || "")}" placeholder="What are you most excited for?" />
+            <button type="button" id="saveR3QuoteBtn" class="btn-primary px-3.5 py-1.5 text-xs shrink-0">Save</button>
           </div>` : ""}
       `}
     `;
 
     const ensureV = () => {
-      if (!trip.r3Votes[user.id]) trip.r3Votes[user.id] = { locationId: null, backupId: null, reactions: {}, quote: "" };
+      if (!trip.r3Votes[user.id]) trip.r3Votes[user.id] = { tracks: {}, favorites: [], quote: "" };
+      if (!trip.r3Votes[user.id].tracks) trip.r3Votes[user.id].tracks = {};
+      if (!trip.r3Votes[user.id].favorites) trip.r3Votes[user.id].favorites = [];
       return trip.r3Votes[user.id];
     };
-    document.querySelectorAll("[data-r3-loc]").forEach(b => b.addEventListener("click", () => {
-      const v = ensureV(); v.locationId = b.dataset.r3Loc;
-      if (v.backupId === v.locationId) v.backupId = null;
-      saveState(); toast("#1 pick saved!"); renderR3();
+    document.querySelectorAll("[data-r3-track]").forEach(b => b.addEventListener("click", () => {
+      const v = ensureV();
+      const id = b.dataset.r3Track;
+      v.tracks[id] = v.tracks[id] === b.dataset.val ? "" : b.dataset.val;
+      saveState(); renderR3();
     }));
-    document.querySelectorAll("[data-r3-bak]").forEach(b => b.addEventListener("click", () => {
-      const v = ensureV(); v.backupId = b.dataset.r3Bak;
-      if (v.locationId === v.backupId) v.locationId = null;
-      saveState(); toast("#2 backup saved!"); renderR3();
-    }));
-    document.querySelectorAll("[data-r3-react]").forEach(b => b.addEventListener("click", () => {
-      const v = ensureV(); v.reactions = v.reactions || {};
-      const k = b.dataset.r3React;
-      v.reactions[k] = v.reactions[k] === b.dataset.val ? "" : b.dataset.val;
+    document.querySelectorAll("[data-r3-fav]").forEach(b => b.addEventListener("click", () => {
+      const v = ensureV();
+      const id = b.dataset.r3Fav;
+      v.favorites = v.favorites.includes(id) ? v.favorites.filter(x => x !== id) : [...v.favorites, id];
       saveState(); renderR3();
     }));
     const sq = document.getElementById("saveR3QuoteBtn");
     if (sq) sq.addEventListener("click", () => { ensureV().quote = document.getElementById("r3QuoteInput").value.trim(); saveState(); toast("Saved!"); });
   }
 
-  // ===================== ROUND 4 (QUICK-COMPARE + SIGN-OFF NOTE) =====================
+  // ===================== ROUND 4: FINAL 3 (RANK 1ST / 2ND / 3RD, ADULTS + KIDS 8+) =====================
   function renderR4() {
     const trip = getTrip();
     const user = getUser();
-    const isAdult = user.role === "adult";
-    const myVote = trip.r4Votes[user.id] || { optionId: null, eitherOk: false, note: "" };
+    const canVote = user.role === "adult" || user.role === "kid_8plus";
+    const voters = state.roster.filter(p => p.role === "adult" || p.role === "kid_8plus");
+    if (!trip.r4Options) trip.r4Options = [];
+    const myVote = trip.r4Votes[user.id] || { ranks: {}, note: "" };
+    const ranks = myVote.ranks || {};
 
     document.getElementById("panel-r4").innerHTML = `
-      <div class="glass-panel p-4 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span class="font-head text-lg font-bold">Final 2 Itineraries</span>
-        <span class="glass-sub px-3 py-1 font-semibold">${isAdult ? "Adults-Only Final Vote" : "🔒 Read-Only Preview"}</span>
+      <div class="glass-panel p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+        <div>
+          <span class="font-head text-base sm:text-lg font-bold mr-2">Final 3 — Rank All 3</span>
+          <span style="color: var(--good); font-weight: 700;">Adults + Kids 8+ Equal (${voters.length})</span>
+        </div>
+        <span class="glass-sub px-2.5 py-1 font-semibold">${canVote ? "Rank 1st, 2nd & 3rd" : "Preview (<8)"}</span>
       </div>
-      ${trip.r4Options.length === 0 ? `<div class="glass-panel p-6 text-center text-sm" style="color: var(--muted);">Final 2 itineraries aren't built yet. Admins can build them in <strong>Admin → Builder</strong>.</div>` : `
-        <div class="panel-scroll grid grid-cols-1 md:grid-cols-2 gap-4 pr-0.5">
-          ${trip.r4Options.map(it => {
-            const picked = myVote.optionId === it.id;
+      ${trip.r4Options.length === 0 ? `<div class="glass-panel p-6 text-center text-sm" style="color: var(--muted);">Round 4 (Final 3) isn't populated yet. Admins can add the 3 finalist locations in <strong>Admin (⚙) → Builder</strong>.</div>` : `
+        <div class="panel-scroll grid grid-cols-1 md:grid-cols-3 gap-3 pr-0.5">
+          ${trip.r4Options.map(loc => {
+            const myRank = ranks[loc.id] || 0;
             return `
-              <div class="glass-panel p-4 space-y-3" style="${picked && isAdult ? "border:2px solid var(--primary);" : ""}">
-                <div>
-                  <div class="text-2xl">${it.emoji || "🗺️"}</div>
-                  <h3 class="font-head text-xl font-bold">${esc(it.name)}</h3>
-                  <p class="text-[11px]" style="color: var(--muted);">${esc(it.sub || "")}</p>
+              <div class="glass-panel p-4 flex flex-col justify-between gap-3" style="${myRank === 1 ? "border:2px solid var(--good);" : myRank === 2 ? "border:2px solid var(--primary);" : myRank === 3 ? "border:2px solid var(--accent);" : ""}">
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-2xl">${loc.emoji || "🗺️"}</span>
+                    ${myRank ? `<span class="text-xs font-bold px-2 py-0.5 rounded-full" style="background:${myRank===1?"var(--good)":myRank===2?"var(--primary)":"var(--accent)"};color:#fff;">#${myRank}</span>` : ""}
+                  </div>
+                  <h3 class="font-head text-lg font-bold">${esc(loc.name)}</h3>
+                  <p class="text-xs" style="color: var(--muted);">${esc(loc.desc || loc.sub || "")}</p>
                 </div>
-                <div class="grid grid-cols-2 gap-1.5 text-[11px]">
-                  <div class="glass-sub p-2"><strong>Travel:</strong> ${esc(it.travel || "TBD")}</div>
-                  <div class="glass-sub p-2"><strong>Lodging:</strong> ${esc(it.lodging || "TBD")}</div>
-                  <div class="glass-sub p-2"><strong>Nap/Quiet:</strong> ${esc(it.quiet || "TBD")}</div>
-                  <div class="glass-sub p-2"><strong>Access:</strong> ${esc(it.access || "TBD")}</div>
-                </div>
-                <div class="space-y-1 text-xs">
-                  ${(it.days || []).map(([d, t]) => `<div class="glass-sub px-2.5 py-1.5 flex gap-2"><strong class="w-12 shrink-0" style="color:var(--primary);">${esc(d)}</strong><span>${esc(t)}</span></div>`).join("")}
-                </div>
-                ${it.fits ? `<div class="text-[11px] px-2.5 py-1.5 rounded-lg" style="background:var(--good-soft);color:var(--good);"><strong>Family fit:</strong> ${esc(it.fits)}</div>` : ""}
-                ${isAdult && trip.status !== "archived" ? `<button type="button" data-r4-pick="${it.id}" class="${picked ? "btn-primary" : "btn-soft"} w-full py-2 text-xs">${picked ? "✓ My Final Vote" : "Vote for This Plan"}</button>` : ""}
+                ${canVote ? `
+                  <div class="rank-strip">
+                    ${[1, 2, 3].map(r => `<button type="button" data-r4-rank="${loc.id}" data-rank="${r}" class="${myRank === r ? `r${r}` : ""}">${r === 1 ? "1st" : r === 2 ? "2nd" : "3rd"}</button>`).join("")}
+                  </div>` : `<div class="text-center text-[11px] py-1.5 glass-sub" style="color: var(--muted);">Preview only (&lt;8)</div>`}
               </div>`;
           }).join("")}
         </div>
-        ${isAdult && trip.status !== "archived" ? `
-          <div class="glass-panel p-4 flex flex-wrap items-center gap-3 text-xs">
-            <label class="flex items-center gap-1.5 font-semibold cursor-pointer">
-              <input id="r4EitherOk" type="checkbox" ${myVote.eitherOk ? "checked" : ""} />
-              <span>I can make either work</span>
-            </label>
-            <input id="r4NoteInput" type="text" class="field-input flex-1 min-w-[180px] py-1.5 text-xs" value="${esc(myVote.note || "")}" placeholder="Private final sign-off note for Admin..." />
-            <button type="button" id="saveR4NoteBtn" class="btn-primary px-4 py-1.5 text-xs">Save</button>
+        ${canVote ? `
+          <div class="glass-panel p-2.5 flex gap-2 items-center text-xs shrink-0">
+            <input id="r4RankNoteInput" type="text" class="field-input flex-1 py-1.5 text-xs" value="${esc(myVote.note || "")}" placeholder="Optional note about your ranking..." />
+            <button type="button" id="saveR4RankNoteBtn" class="btn-primary px-3.5 py-1.5 text-xs shrink-0">Save</button>
           </div>` : ""}
       `}
     `;
 
     const ensureV = () => {
-      if (!trip.r4Votes[user.id]) trip.r4Votes[user.id] = { optionId: null, eitherOk: false, note: "" };
+      if (!trip.r4Votes[user.id]) trip.r4Votes[user.id] = { ranks: {}, note: "" };
+      if (!trip.r4Votes[user.id].ranks) trip.r4Votes[user.id].ranks = {};
       return trip.r4Votes[user.id];
     };
-    document.querySelectorAll("[data-r4-pick]").forEach(b => b.addEventListener("click", () => {
-      ensureV().optionId = b.dataset.r4Pick; saveState(); toast("Final vote saved!"); renderR4();
+    document.querySelectorAll("[data-r4-rank]").forEach(b => b.addEventListener("click", () => {
+      const v = ensureV();
+      const id = b.dataset.r4Rank;
+      const rank = Number(b.dataset.rank);
+      if (v.ranks[id] === rank) {
+        delete v.ranks[id];
+      } else {
+        // Ensure unique ranks (1st / 2nd / 3rd)
+        Object.keys(v.ranks).forEach(k => { if (v.ranks[k] === rank) delete v.ranks[k]; });
+        v.ranks[id] = rank;
+      }
+      saveState(); renderR4();
     }));
-    const eo = document.getElementById("r4EitherOk");
-    if (eo) eo.addEventListener("change", () => { ensureV().eitherOk = eo.checked; saveState(); });
-    const sn = document.getElementById("saveR4NoteBtn");
-    if (sn) sn.addEventListener("click", () => { ensureV().note = document.getElementById("r4NoteInput").value.trim(); saveState(); toast("Sign-off note saved!"); });
+    const sn = document.getElementById("saveR4RankNoteBtn");
+    if (sn) sn.addEventListener("click", () => { ensureV().note = document.getElementById("r4RankNoteInput").value.trim(); saveState(); toast("Ranking saved!"); });
+  }
+
+  // ===================== ROUND 5: OUTLINE (WINNING LOCATION × 2–3 ITINERARY OUTLINES, ADULTS-ONLY) =====================
+  function renderR5() {
+    const trip = getTrip();
+    const user = getUser();
+    const isAdult = user.role === "adult";
+    if (!trip.r5Options) trip.r5Options = [];
+    if (!trip.r5Votes) trip.r5Votes = {};
+    const myVote = trip.r5Votes[user.id] || { optionId: null, anyOk: false, note: "" };
+
+    document.getElementById("panel-r5").innerHTML = `
+      <div class="glass-panel p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+        <div>
+          <span class="font-head text-base sm:text-lg font-bold mr-2">${trip.r5WinningLocation ? esc(trip.r5WinningLocation) : "Winning Location"} · Outlines</span>
+        </div>
+        <span class="glass-sub px-2.5 py-1 font-semibold">${isAdult ? "Adults-Only Final Vote" : "Read-Only Preview"}</span>
+      </div>
+      ${trip.r5Options.length === 0 ? `<div class="glass-panel p-6 text-center text-sm" style="color: var(--muted);">Round 5 outlines aren't built yet. Admins can set the winning location and add 2–3 itinerary outlines in <strong>Admin (⚙) → Builder</strong>.</div>` : `
+        <div class="panel-scroll grid grid-cols-1 ${trip.r5Options.length >= 3 ? "md:grid-cols-3" : "md:grid-cols-2"} gap-3 pr-0.5">
+          ${trip.r5Options.map(it => {
+            const picked = myVote.optionId === it.id;
+            return `
+              <div class="glass-panel p-3.5 space-y-2.5" style="${picked && isAdult ? "border:2px solid var(--primary);" : ""}">
+                <div>
+                  <div class="text-xl">${it.emoji || "🗺️"}</div>
+                  <h3 class="font-head text-lg font-bold">${esc(it.name)}</h3>
+                  <p class="text-[11px]" style="color: var(--muted);">${esc(it.sub || "")}</p>
+                </div>
+                <div class="grid grid-cols-2 gap-1 text-[10px]">
+                  <div class="glass-sub p-1.5"><strong>Pace/Travel:</strong> ${esc(it.travel || "TBD")}</div>
+                  <div class="glass-sub p-1.5"><strong>Lodging:</strong> ${esc(it.lodging || "TBD")}</div>
+                </div>
+                <div class="space-y-1 text-xs">
+                  ${(it.days || []).map(([d, t]) => `<div class="glass-sub px-2.5 py-1 flex gap-2"><strong class="w-12 shrink-0" style="color:var(--primary);">${esc(d)}</strong><span>${esc(t)}</span></div>`).join("")}
+                </div>
+                ${isAdult && trip.status !== "archived" ? `<button type="button" data-r5-pick="${it.id}" class="${picked ? "btn-primary" : "btn-soft"} w-full py-2 text-xs">${picked ? "✓ My Final Outline" : "Vote for This Outline"}</button>` : ""}
+              </div>`;
+          }).join("")}
+        </div>
+        ${isAdult && trip.status !== "archived" ? `
+          <div class="glass-panel p-2.5 flex flex-wrap items-center gap-2 text-xs shrink-0">
+            <label class="flex items-center gap-1.5 font-semibold cursor-pointer">
+              <input id="r5AnyOk" type="checkbox" ${myVote.anyOk ? "checked" : ""} />
+              <span>I can make any work</span>
+            </label>
+            <input id="r5NoteInput" type="text" class="field-input flex-1 min-w-[160px] py-1.5 text-xs" value="${esc(myVote.note || "")}" placeholder="Private final sign-off note for Admin..." />
+            <button type="button" id="saveR5NoteBtn" class="btn-primary px-3.5 py-1.5 text-xs">Save</button>
+          </div>` : ""}
+      `}
+    `;
+
+    const ensureV = () => {
+      if (!trip.r5Votes) trip.r5Votes = {};
+      if (!trip.r5Votes[user.id]) trip.r5Votes[user.id] = { optionId: null, anyOk: false, note: "" };
+      return trip.r5Votes[user.id];
+    };
+    document.querySelectorAll("[data-r5-pick]").forEach(b => b.addEventListener("click", () => {
+      ensureV().optionId = b.dataset.r5Pick; saveState(); toast("Final outline vote saved!"); renderR5();
+    }));
+    const ao = document.getElementById("r5AnyOk");
+    if (ao) ao.addEventListener("change", () => { ensureV().anyOk = ao.checked; saveState(); });
+    const sn = document.getElementById("saveR5NoteBtn");
+    if (sn) sn.addEventListener("click", () => { ensureV().note = document.getElementById("r5NoteInput").value.trim(); saveState(); toast("Sign-off note saved!"); });
   }
 
   // ===================== ADMIN (DIGEST + BUILDER + FAMILIES + THEMES + HEATMAP) =====================
@@ -996,13 +1094,13 @@
           <div class="flex flex-wrap gap-1.5">
             ${state.trips.map(t => `<button type="button" data-adm-trip="${t.id}" class="chip ${t.id === trip.id ? "active" : ""}">${esc(t.title)}${t.status === "archived" ? " 📦" : ""}</button>`).join("")}
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-            ${["r1", "r2", "r3", "r4"].map(rk => `
-              <div class="glass-sub px-3 py-2.5 flex items-center justify-between">
-                <span class="font-bold">Round ${rk[1]}</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
+            ${[["r1","1. Brainstorm"],["r2","2. Define"],["r3","3. Top 5 A | B"],["r4","4. Final 3"],["r5","5. Outline"]].map(([rk, label]) => `
+              <div class="glass-sub px-3 py-2.5 flex items-center justify-between gap-2">
+                <span class="font-bold">${label}</span>
                 <div class="flex gap-3">
-                  <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" data-round-open="${rk}" ${trip.rounds[rk].open ? "checked" : ""} /> Open</label>
-                  <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" data-round-reveal="${rk}" ${trip.rounds[rk].revealed ? "checked" : ""} /> Reveal</label>
+                  <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" data-round-open="${rk}" ${trip.rounds[rk]?.open ? "checked" : ""} /> Open</label>
+                  <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" data-round-reveal="${rk}" ${trip.rounds[rk]?.revealed ? "checked" : ""} /> Reveal</label>
                 </div>
               </div>`).join("")}
           </div>
@@ -1069,32 +1167,48 @@
 
           <!-- R3 Builder -->
           <div class="glass-panel p-4 space-y-3">
-            <h3 class="font-head text-base font-bold">Round 3: Top 3 Locations × 3 Experiences</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <h3 class="font-head text-base font-bold">Round 3: Top 5 A | B (5 Locations × Option A / B)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <input id="bR3Name" class="field-input py-1.5 text-xs" placeholder="Location name" />
-              <input id="bR3Exps" class="field-input py-1.5 text-xs" placeholder="3 experiences separated by commas" />
+              <input id="bR3OptA" class="field-input py-1.5 text-xs" placeholder="Option A experience track" />
+              <input id="bR3OptB" class="field-input py-1.5 text-xs" placeholder="Option B experience track" />
             </div>
             <button type="button" id="bAddR3" class="btn-primary px-4 py-1.5 text-xs">+ Add R3 Location</button>
             <div class="flex flex-wrap gap-1.5">
-              ${trip.r3Options.map(o => `<span class="glass-sub px-2.5 py-1 flex items-center gap-1.5"><strong>${esc(o.name)}</strong> (${(o.experiences||[]).length} exp) <button type="button" data-del-r3="${o.id}" style="color:var(--bad);">✕</button></span>`).join("")}
+              ${(trip.r3Options || []).map(o => `<span class="glass-sub px-2.5 py-1 flex items-center gap-1.5"><strong>${esc(o.name)}</strong> <span class="opacity-70">(A | B)</span> <button type="button" data-del-r3="${o.id}" style="color:var(--bad);">✕</button></span>`).join("")}
             </div>
           </div>
 
           <!-- R4 Builder -->
           <div class="glass-panel p-4 space-y-3">
-            <h3 class="font-head text-base font-bold">Round 4: Final 2 Itineraries</h3>
+            <h3 class="font-head text-base font-bold">Round 4: Final 3 (Ranked 1st / 2nd / 3rd)</h3>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <input id="bR4Name" class="field-input py-1.5 text-xs" placeholder="Itinerary title" />
-              <input id="bR4Sub" class="field-input py-1.5 text-xs" placeholder="Dates / subtitle" />
-              <input id="bR4Travel" class="field-input py-1.5 text-xs" placeholder="Travel time" />
-              <input id="bR4Lodging" class="field-input py-1.5 text-xs" placeholder="Lodging style" />
-              <input id="bR4Quiet" class="field-input py-1.5 text-xs" placeholder="Nap / quiet rooms" />
-              <input id="bR4Access" class="field-input py-1.5 text-xs" placeholder="Accessibility" />
+              <input id="bR4Name" class="field-input py-1.5 text-xs" placeholder="Finalist location name" />
+              <input id="bR4Desc" class="field-input py-1.5 text-xs sm:col-span-2" placeholder="Short description (optional)" />
             </div>
-            <textarea id="bR4Days" rows="3" class="field-input text-xs" placeholder="One day per line, e.g.&#10;Day 1: Arrive, pool swim, tacos&#10;Day 2: Beach morning &amp; ice cream"></textarea>
-            <button type="button" id="bAddR4" class="btn-primary px-4 py-1.5 text-xs">+ Add R4 Itinerary</button>
+            <button type="button" id="bAddR4" class="btn-primary px-4 py-1.5 text-xs">+ Add Final 3 Location</button>
             <div class="flex flex-wrap gap-1.5">
-              ${trip.r4Options.map(o => `<span class="glass-sub px-2.5 py-1 flex items-center gap-1.5"><strong>${esc(o.name)}</strong> <button type="button" data-del-r4="${o.id}" style="color:var(--bad);">✕</button></span>`).join("")}
+              ${(trip.r4Options || []).map(o => `<span class="glass-sub px-2.5 py-1 flex items-center gap-1.5"><strong>${esc(o.name)}</strong> <button type="button" data-del-r4="${o.id}" style="color:var(--bad);">✕</button></span>`).join("")}
+            </div>
+          </div>
+
+          <!-- R5 Builder -->
+          <div class="glass-panel p-4 space-y-3">
+            <h3 class="font-head text-base font-bold">Round 5: Outline (Adults-Only Final Vote)</h3>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="font-bold whitespace-nowrap" style="color: var(--muted);">Winning Location:</label>
+              <input id="bR5WinLoc" class="field-input py-1.5 text-xs flex-1 min-w-[180px]" value="${esc(trip.r5WinningLocation || "")}" placeholder="e.g. Oregon Coast" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="bR5Name" class="field-input py-1.5 text-xs" placeholder="Outline title (e.g. Relaxed Beach Pace)" />
+              <input id="bR5Sub" class="field-input py-1.5 text-xs" placeholder="Dates / subtitle" />
+              <input id="bR5Travel" class="field-input py-1.5 text-xs" placeholder="Pace / Travel" />
+              <input id="bR5Lodging" class="field-input py-1.5 text-xs" placeholder="Lodging style" />
+            </div>
+            <textarea id="bR5Days" rows="3" class="field-input text-xs" placeholder="One day per line, e.g.&#10;Day 1: Arrive, pool swim, tacos&#10;Day 2: Beach morning &amp; ice cream"></textarea>
+            <button type="button" id="bAddR5" class="btn-primary px-4 py-1.5 text-xs">+ Add R5 Outline</button>
+            <div class="flex flex-wrap gap-1.5">
+              ${(trip.r5Options || []).map(o => `<span class="glass-sub px-2.5 py-1 flex items-center gap-1.5"><strong>${esc(o.name)}</strong> (${(o.days||[]).length}d) <button type="button" data-del-r5="${o.id}" style="color:var(--bad);">✕</button></span>`).join("")}
             </div>
           </div>
         </div>`;
@@ -1158,8 +1272,8 @@
             ${THEME_META.map(t => `<button type="button" data-pick-global-theme="${t.id}" class="theme-thumb ${state.settings.globalTheme === t.id ? "active" : ""}" style="background-image:url('${t.img}')"><span class="theme-thumb-label">${t.label}</span></button>`).join("")}
           </div>
           ${state.settings.autoRoundTheme ? `
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t text-xs" style="border-color: var(--border);">
-              ${["r1", "r2", "r3", "r4"].map(rk => `
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2 border-t text-xs" style="border-color: var(--border);">
+              ${["r1", "r2", "r3", "r4", "r5"].map(rk => `
                 <div class="glass-sub p-2.5 space-y-1.5">
                   <div class="font-bold uppercase">Round ${rk[1]}</div>
                   <div class="grid grid-cols-2 gap-1">${THEME_META.map(t => `<button type="button" data-rt="${rk}:${t.id}" class="h-8 rounded-lg border-2 bg-cover bg-center" style="background-image:url('${t.img}');border-color:${state.settings.roundThemes[rk] === t.id ? "var(--primary)" : "transparent"};"></button>`).join("")}</div>
@@ -1229,7 +1343,7 @@
     if (ntBtn) ntBtn.addEventListener("click", () => {
       const title = prompt("New trip name:");
       if (!title) return;
-      const nt = { id: "trip_" + Date.now(), title: title.trim(), status: "active", year: 2028, lockedSeason: "TBD", rounds: { r1: { open: true, revealed: false }, r2: { open: false, revealed: false }, r3: { open: false, revealed: false }, r4: { open: false, revealed: false } }, r1Surveys: {}, r1KidIdeas: {}, r1Availability: {}, r2DateWindows: [], r2Options: [], r2Votes: {}, r3Options: [], r3Votes: {}, r4Options: [], r4Votes: {} };
+      const nt = { id: "trip_" + Date.now(), title: title.trim(), status: "active", year: 2028, lockedSeason: "TBD", r5WinningLocation: "", rounds: { r1: { open: true, revealed: false }, r2: { open: false, revealed: false }, r3: { open: false, revealed: false }, r4: { open: false, revealed: false }, r5: { open: false, revealed: false } }, r1Surveys: {}, r1KidIdeas: {}, r1Availability: {}, r2DateWindows: [], r2Options: [], r2Votes: {}, r3Options: [], r3Votes: {}, r4Options: [], r4Votes: {}, r5Options: [], r5Votes: {} };
       state.trips.unshift(nt); session.activeTripId = nt.id; saveState(); renderHeader(); renderAdmin(); toast("Trip created!");
     });
 
@@ -1255,24 +1369,39 @@
     if (addR3) addR3.addEventListener("click", () => {
       const name = document.getElementById("bR3Name").value.trim();
       if (!name) return;
-      const experiences = document.getElementById("bR3Exps").value.split(",").map(s => s.trim()).filter(Boolean).slice(0, 3);
-      trip.r3Options.push({ id: "r3_" + Date.now(), name, emoji: "📍", experiences });
+      const optionA = document.getElementById("bR3OptA").value.trim() || "Option A track";
+      const optionB = document.getElementById("bR3OptB").value.trim() || "Option B track";
+      if (!trip.r3Options) trip.r3Options = [];
+      trip.r3Options.push({ id: "r3_" + Date.now(), name, emoji: "📍", optionA, optionB });
       saveState(); toast("R3 location added!"); renderAdmin();
     });
-    document.querySelectorAll("[data-del-r3]").forEach(b => b.addEventListener("click", () => { trip.r3Options = trip.r3Options.filter(x => x.id !== b.dataset.delR3); saveState(); renderAdmin(); }));
+    document.querySelectorAll("[data-del-r3]").forEach(b => b.addEventListener("click", () => { trip.r3Options = (trip.r3Options || []).filter(x => x.id !== b.dataset.delR3); saveState(); renderAdmin(); }));
 
     const addR4 = document.getElementById("bAddR4");
     if (addR4) addR4.addEventListener("click", () => {
       const name = document.getElementById("bR4Name").value.trim();
       if (!name) return;
-      const days = document.getElementById("bR4Days").value.split("\n").map(l => l.trim()).filter(Boolean).map(l => {
+      if (!trip.r4Options) trip.r4Options = [];
+      trip.r4Options.push({ id: "r4_" + Date.now(), name, emoji: "🗺️", desc: document.getElementById("bR4Desc").value.trim() });
+      saveState(); toast("Final 3 location added!"); renderAdmin();
+    });
+    document.querySelectorAll("[data-del-r4]").forEach(b => b.addEventListener("click", () => { trip.r4Options = (trip.r4Options || []).filter(x => x.id !== b.dataset.delR4); saveState(); renderAdmin(); }));
+
+    const r5WinInp = document.getElementById("bR5WinLoc");
+    if (r5WinInp) r5WinInp.addEventListener("change", () => { trip.r5WinningLocation = r5WinInp.value.trim(); saveState(); toast("Winning location saved!"); });
+    const addR5 = document.getElementById("bAddR5");
+    if (addR5) addR5.addEventListener("click", () => {
+      const name = document.getElementById("bR5Name").value.trim();
+      if (!name) return;
+      const days = document.getElementById("bR5Days").value.split("\n").map(l => l.trim()).filter(Boolean).map(l => {
         const idx = l.indexOf(":");
         return idx > -1 ? [l.slice(0, idx).trim(), l.slice(idx + 1).trim()] : ["Day", l];
       });
-      trip.r4Options.push({ id: "r4_" + Date.now(), name, emoji: "🗺️", sub: document.getElementById("bR4Sub").value.trim(), travel: document.getElementById("bR4Travel").value.trim(), lodging: document.getElementById("bR4Lodging").value.trim(), quiet: document.getElementById("bR4Quiet").value.trim(), access: document.getElementById("bR4Access").value.trim(), days, fits: "" });
-      saveState(); toast("R4 itinerary added!"); renderAdmin();
+      if (!trip.r5Options) trip.r5Options = [];
+      trip.r5Options.push({ id: "r5_" + Date.now(), name, emoji: "🗺️", sub: document.getElementById("bR5Sub").value.trim(), travel: document.getElementById("bR5Travel").value.trim(), lodging: document.getElementById("bR5Lodging").value.trim(), days });
+      saveState(); toast("R5 outline added!"); renderAdmin();
     });
-    document.querySelectorAll("[data-del-r4]").forEach(b => b.addEventListener("click", () => { trip.r4Options = trip.r4Options.filter(x => x.id !== b.dataset.delR4); saveState(); renderAdmin(); }));
+    document.querySelectorAll("[data-del-r5]").forEach(b => b.addEventListener("click", () => { trip.r5Options = (trip.r5Options || []).filter(x => x.id !== b.dataset.delR5); saveState(); renderAdmin(); }));
 
     // Family actions
     document.querySelectorAll("[data-adm-hh]").forEach(b => b.addEventListener("click", () => {
@@ -1360,8 +1489,7 @@
       const data = await res.json();
       if (res.ok && data && data.ok && data.state) {
         const preservedUrl = api;
-        state = data.state;
-        if (!state.settings) state.settings = {};
+        state = ensureStateSchema(data.state);
         state.settings.apiUrl = preservedUrl;
         if (!state.settings.familyPasscode) state.settings.familyPasscode = "family2027";
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
@@ -1375,6 +1503,8 @@
   }
 
   document.querySelectorAll(".nav-tab").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+  const adminGearBtn = document.getElementById("openAdminGearBtn");
+  if (adminGearBtn) adminGearBtn.addEventListener("click", () => switchTab("admin"));
   document.getElementById("openPickerBtn").addEventListener("click", openPickerModal);
   document.getElementById("closePickerModal").addEventListener("click", () => document.getElementById("pickerModal").classList.add("hidden"));
   document.getElementById("pickerDoneBtn").addEventListener("click", () => document.getElementById("pickerModal").classList.add("hidden"));

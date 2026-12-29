@@ -102,20 +102,28 @@
           </div>
         </div>
 
-        <button type="button" id="openPickerBtn" class="avatar-pill flex items-center gap-1.5 px-2.5 py-1 rounded-full border bg-white/80 hover:bg-white transition shrink-0" style="border-color: var(--border);">
-          <span id="headerAvatar" class="text-base leading-none">👩</span>
-          <span id="headerNickname" class="text-xs font-bold max-w-[85px] truncate">Mom</span>
-          <span class="text-[10px]" style="color: var(--muted);">▾</span>
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="openPickerBtn" class="avatar-pill flex items-center gap-1.5 px-2.5 py-1 rounded-full border bg-white/80 hover:bg-white transition shrink-0" style="border-color: var(--border);">
+            <span id="headerAvatar" class="text-base leading-none">👩</span>
+            <span id="headerNickname" class="text-xs font-bold max-w-[80px] truncate">Mom</span>
+            <span class="text-[10px]" style="color: var(--muted);">▾</span>
+          </button>
+          <button type="button" id="openAdminGearBtn" data-tab="admin" class="nav-tab-gear w-8 h-8 rounded-full border bg-white/80 hover:bg-white transition flex items-center justify-center shrink-0" style="border-color: var(--border); color: var(--text);" title="Admin Settings" aria-label="Admin Settings">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
       </div>
 
-      <!-- Sleek Underline Round Tabs -->
+      <!-- Sleek Underline 5-Round Tabs -->
       <nav class="underline-tabs flex items-center justify-between sm:justify-start gap-2 sm:gap-6 overflow-x-auto no-scrollbar" id="navTabs">
         <button data-tab="r1" class="nav-tab whitespace-nowrap">1. Brainstorm</button>
-        <button data-tab="r2" class="nav-tab whitespace-nowrap">2. Narrow</button>
-        <button data-tab="r3" class="nav-tab whitespace-nowrap">3. Top 3</button>
-        <button data-tab="r4" class="nav-tab whitespace-nowrap">4. Final 2</button>
-        <button data-tab="admin" class="nav-tab whitespace-nowrap">Admin</button>
+        <button data-tab="r2" class="nav-tab whitespace-nowrap">2. Define</button>
+        <button data-tab="r3" class="nav-tab whitespace-nowrap">3. Top 5</button>
+        <button data-tab="r4" class="nav-tab whitespace-nowrap">4. Final 3</button>
+        <button data-tab="r5" class="nav-tab whitespace-nowrap">5. Outline</button>
       </nav>
     </div>
   </header>
@@ -134,6 +142,7 @@
     <section id="panel-r2" class="tab-panel hidden gap-2"></section>
     <section id="panel-r3" class="tab-panel hidden gap-2"></section>
     <section id="panel-r4" class="tab-panel hidden gap-2"></section>
+    <section id="panel-r5" class="tab-panel hidden gap-2"></section>
     <section id="panel-admin" class="tab-panel hidden gap-2"></section>
   </main>
 

@@ -864,4 +864,34 @@ html, body {
   }
 }
 
+/* Active state for Admin Settings gear button in header */
+.nav-tab-gear.active {
+  background: var(--primary) !important;
+  color: var(--primary-fg) !important;
+  border-color: var(--primary) !important;
+}
+
+/* Ranked-choice strip (1st / 2nd / 3rd) for Round 4 Final 3 */
+.rank-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.72);
+}
+.rank-strip button {
+  padding: 0.36rem 0.25rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+  border-right: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+.rank-strip button:last-child { border-right: none; }
+.rank-strip button.r1 { background: var(--good); color: #fff; }
+.rank-strip button.r2 { background: var(--primary); color: #fff; }
+.rank-strip button.r3 { background: var(--accent); color: #fff; }
+
 
