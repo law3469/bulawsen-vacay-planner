@@ -2840,7 +2840,8 @@
     hlBox.innerHTML = hl.slice(0, 4).map(([title, desc, img], i) => {
       const stopKey = resolvePtStopKey(title);
       const guide = stopKey ? PT_STOP_GUIDES[stopKey] : null;
-      const thumb = img || (guide ? guide.photos[getPtStopEntry(stopKey, rt.id).photo || 0] : "");
+      const routeEntry = guide && guide.routeEntry && guide.routeEntry[rt.id];
+      const thumb = (routeEntry ? guide.photos[routeEntry.photo || 0] : "") || img || (guide ? guide.photos[0] : "");
       if (stopKey) {
         return `
           <button type="button" class="pt-hl-btn rounded-xl overflow-hidden border bg-white/90 flex flex-col text-left" style="border-color: var(--border);" data-open-stop="${esc(stopKey)}">
