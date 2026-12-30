@@ -2774,13 +2774,16 @@
 
     const matrix = document.getElementById("ptStopMatrix");
     if (matrix) {
-      matrix.innerHTML = page.items.map(item => {
+      matrix.innerHTML = page.items.map((item, idx) => {
         const key = `${ptStopState.stopKey}:${item}`;
         const isHearted = hearted.includes(key);
+        const actImg = `assets/portugal/activities/${ptStopState.stopKey}_p${pgIdx}_${idx}.jpg`;
         return `
           <button type="button" class="pt-stop-act-card ${isHearted ? "hearted" : ""}" data-stop-act="${esc(key)}">
-            <span>${esc(item)}</span>
-            <span class="pt-stop-heart" aria-hidden="true">${isHearted ? "♥" : "♡"}</span>
+            <div class="pt-stop-act-img" style="background-image:url('${actImg}');">
+              <span class="pt-stop-heart" aria-hidden="true">${isHearted ? "♥" : "♡"}</span>
+            </div>
+            <span class="pt-stop-act-title">${esc(item)}</span>
           </button>`;
       }).join("");
       matrix.querySelectorAll("[data-stop-act]").forEach(btn => {
