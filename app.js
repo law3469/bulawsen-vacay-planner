@@ -654,6 +654,13 @@
         rt.r4Options = lt.r4Options;
         rt.r5Options = lt.r5Options;
       }
+      // Shared R2 write-in destinations (merge by id so everyone's suggestions persist)
+      if (Array.isArray(lt.r2WriteIns) && lt.r2WriteIns.length) {
+        const byId = new Map();
+        (rt.r2WriteIns || []).forEach(w => { if (w && w.id) byId.set(w.id, w); });
+        lt.r2WriteIns.forEach(w => { if (w && w.id) byId.set(w.id, w); });
+        rt.r2WriteIns = Array.from(byId.values());
+      }
       // Per-household slices
       if (lt.r1Surveys && lt.r1Surveys[hhId] !== undefined) {
         rt.r1Surveys = rt.r1Surveys || {};
@@ -1842,9 +1849,78 @@
     const txt = p.concerns.join(" · ");
     return `<span class="r2-warn" tabindex="0" role="button" data-warn="${esc(txt)}" title="${esc(txt)}">⚠️</span>`;
   }
+  function allR2Places(trip) {
+    const D = window.SUMMER_R2;
+    const base = (D && D.places) ? D.places : [];
+    const writes = (trip && Array.isArray(trip.r2WriteIns)) ? trip.r2WriteIns : [];
+    return [...base, ...writes];
+  }
+  function showR2WarnTip(el) {
+    let tip = document.getElementById("r2WarnTip");
+    if (!tip) { tip = document.createElement("div"); tip.id = "r2WarnTip"; tip.className = "r2-tip"; document.body.appendChild(tip); }
+    const r = el.getBoundingClientRect();
+    tip.textContent = el.dataset.warn;
+    tip.style.left = Math.max(8, Math.min(window.innerWidth - 210, r.left - 80)) + "px";
+    tip.style.top = (r.bottom + 6) + "px";
+    tip.style.display = "block";
+    clearTimeout(window._r2TipTimer);
+    window._r2TipTimer = setTimeout(() => { tip.style.display = "none"; }, 3500);
+  }
+  function openR2SuggestModal() {
+    let m = document.getElementById("r2SuggestModal");
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "r2SuggestModal";
+      m.className = "fixed inset-0 z-[75] flex items-center justify-center p-4";
+      m.style.cssText = "background:rgba(15,25,30,.48);backdrop-filter:blur(8px);";
+      document.body.appendChild(m);
+      m.addEventListener("click", e => { if (e.target === m) m.style.display = "none"; });
+    }
+    m.innerHTML = `<div class="glass-modal w-full max-w-sm p-4 space-y-2.5 text-xs">
+      <div class="flex items-center justify-between"><div class="font-head text-base font-bold">Suggest a spot</div><button type="button" id="r2SugClose" class="btn-soft px-2 py-0.5 text-xs">✕</button></div>
+      <div style="color:var(--muted);">Adds it right into the shared pool with your avatar so everyone can react to it.</div>
+      <input id="r2SugName" class="field-input text-xs py-1.5" placeholder="Destination name (e.g. San Diego, CA)" maxlength="50" />
+      <input id="r2SugLink" class="field-input text-xs py-1.5" placeholder="Optional link (Airbnb, resort, park...)" />
+      <textarea id="r2SugWhy" rows="2" class="field-input text-xs py-1.5" placeholder="Optional: why would it be great for our crew?"></textarea>
+      <div class="flex justify-end gap-2 pt-1"><button type="button" id="r2SugCancel" class="btn-soft px-3 py-1.5 text-xs">Cancel</button><button type="button" id="r2SugSave" class="btn-primary px-4 py-1.5 text-xs">Add spot</button></div>
+    </div>`;
+    m.style.display = "flex";
+    const close = () => { m.style.display = "none"; };
+    m.querySelector("#r2SugClose").addEventListener("click", close);
+    m.querySelector("#r2SugCancel").addEventListener("click", close);
+    m.querySelector("#r2SugSave").addEventListener("click", () => {
+      const name = (m.querySelector("#r2SugName").value || "").trim();
+      if (!name) { m.querySelector("#r2SugName").focus(); return; }
+      const url = (m.querySelector("#r2SugLink").value || "").trim();
+      const why = (m.querySelector("#r2SugWhy").value || "").trim();
+      const trip = getTrip(), user = getUser();
+      if (!Array.isArray(trip.r2WriteIns)) trip.r2WriteIns = [];
+      const slug = "wi_" + Date.now().toString(36);
+      trip.r2WriteIns.push({
+        id: slug,
+        name,
+        origin: "writein",
+        by: user.id,
+        why: why || `Suggested by ${user.nickname || user.name}`,
+        link: url,
+        concerns: [],
+        imgs: ["assets/summer/concepts/home_02_obx.jpg"],
+        stays: url ? [{ type: "🔗 Link", name: name + " idea", url, note: "Shared link" }] : [],
+        exps: [],
+        nearby: []
+      });
+      if (!trip.r2Votes[user.id]) trip.r2Votes[user.id] = { dateRank: [], placeVotes: {}, actVotes: {} };
+      trip.r2Votes[user.id].placeVotes = trip.r2Votes[user.id].placeVotes || {};
+      trip.r2Votes[user.id].placeVotes[slug] = "up";
+      saveState();
+      close();
+      renderSummerR2();
+    });
+  }
   function renderSummerR2() {
     const trip = getTrip(), user = getUser();
     const D = window.SUMMER_R2;
+    const allPlaces = allR2Places(trip);
     const el = document.getElementById("panel-r2");
     const mine = r2Mine(trip, user);
     const order = [...mine.dateRank.filter(id => D.dates.some(d => d.id === id)), ...D.dates.map(d => d.id).filter(id => !mine.dateRank.includes(id))];
@@ -1860,16 +1936,19 @@
           <button type="button" data-r2-mv="${id}" data-dir="-1">▲</button><button type="button" data-r2-mv="${id}" data-dir="1">▼</button></div>`; }).join("")}
       </div>
       <div class="glass-panel p-3">
-        <div class="font-head text-base font-bold">2. Where to?</div>
+        <div class="flex items-center justify-between gap-2">
+          <div class="font-head text-base font-bold">2. Where to?</div>
+          <button type="button" id="r2AddSuggestBtn" class="btn-soft px-2.5 py-1 text-[11px] font-semibold">+ Suggest spot</button>
+        </div>
         <div class="text-[10px] mb-2" style="color:var(--muted);">🔥 did well in R1 · ⭐ new idea from R1 trends · ⚠️ tap for a heads-up</div>
         ${(() => {
           const desk = r2IsDesktop();
-          const pages = Math.ceil(D.places.length / 4);
+          const pages = Math.max(1, Math.ceil(allPlaces.length / 4));
           if (r2Page >= pages) r2Page = 0;
-          const list = desk ? D.places : D.places.slice(r2Page * 4, r2Page * 4 + 4);
-          const cards = list.map(p => { const my = mine.placeVotes[p.id]; return `
+          const list = desk ? allPlaces : allPlaces.slice(r2Page * 4, r2Page * 4 + 4);
+          const cards = list.map(p => { const my = mine.placeVotes[p.id]; const img0 = (p.imgs && p.imgs[0]) || "assets/summer/concepts/home_02_obx.jpg"; return `
             <div class="r2-place" data-r2-place="${p.id}">
-              <div class="r2-place-img" data-r2-imgs="${p.id}" style="background-image:url('${p.imgs[0]}');">
+              <div class="r2-place-img" data-r2-imgs="${p.id}" style="background-image:url('${img0}');">
                 ${r2OriginBadge(p)}${r2WarnIcon(p)}
                 <span class="r2-place-name">${esc(p.name)}</span>
               </div>
@@ -1879,8 +1958,10 @@
           return `<div class="${desk ? "r2-grid-desk" : "grid grid-cols-2 gap-2"}">${cards}</div>${nav}`;
         })()}
       </div>`;
+    const sugBtn = document.getElementById("r2AddSuggestBtn");
+    if (sugBtn) sugBtn.addEventListener("click", openR2SuggestModal);
     el.querySelectorAll("[data-r2-pg]").forEach(b => b.addEventListener("click", () => {
-      const pages = Math.ceil(D.places.length / 4);
+      const pages = Math.max(1, Math.ceil(allPlaces.length / 4));
       r2Page = (r2Page + +b.dataset.r2Pg + pages) % pages; renderSummerR2();
     }));
     if (!window._r2ResizeBound) { window._r2ResizeBound = true; let was = r2IsDesktop(); window.addEventListener("resize", () => { const now = r2IsDesktop(); if (now !== was) { was = now; if (session.activeTab === "r2" && document.getElementById("panel-r2").querySelector("[data-r2-place]")) renderSummerR2(); } }); }
@@ -1898,22 +1979,15 @@
     }));
     el.querySelectorAll(".r2-warn").forEach(w => w.addEventListener("click", e => {
       e.stopPropagation();
-      let tip = document.getElementById("r2WarnTip");
-      if (!tip) { tip = document.createElement("div"); tip.id = "r2WarnTip"; tip.className = "r2-tip"; document.body.appendChild(tip); }
-      const r = w.getBoundingClientRect();
-      tip.textContent = w.dataset.warn;
-      tip.style.left = Math.max(8, Math.min(window.innerWidth - 200, r.left - 80)) + "px";
-      tip.style.top = (r.bottom + 6) + "px";
-      tip.style.display = "block";
-      setTimeout(() => { tip.style.display = "none"; }, 3500);
+      showR2WarnTip(w);
     }));
     el.querySelectorAll("[data-r2-place]").forEach(c => c.addEventListener("click", () => openR2PlaceModal(c.dataset.r2Place)));
     // rotate photos every 60s
     if (window._r2Rot) clearInterval(window._r2Rot);
     window._r2Rot = setInterval(() => {
       if (!document.getElementById("panel-r2") || session.activeTab !== "r2") return;
-      D.places.forEach(p => {
-        if (p.imgs.length < 2) return;
+      allR2Places(getTrip()).forEach(p => {
+        if (!p.imgs || p.imgs.length < 2) return;
         p._i = ((p._i || 0) + 1) % p.imgs.length;
         const n = el.querySelector(`[data-r2-imgs="${p.id}"]`);
         if (n) n.style.backgroundImage = `url('${p.imgs[p._i]}')`;
@@ -1921,7 +1995,7 @@
     }, 60000);
   }
   function openR2PlaceModal(placeId, tab) {
-    r2ModalState = { placeId, tab: tab || r2ModalState.tab || "stay" };
+    r2ModalState = { placeId, tab: tab || "stay", stayPage: 0, expPage: 0, photoIdx: 0 };
     let m = document.getElementById("r2PlaceModal");
     if (!m) {
       m = document.createElement("div");
@@ -1936,20 +2010,33 @@
   }
   function renderR2PlaceModal() {
     const trip = getTrip(), user = getUser();
-    const p = window.SUMMER_R2.places.find(x => x.id === r2ModalState.placeId);
+    const p = allR2Places(trip).find(x => x.id === r2ModalState.placeId);
+    if (!p) return;
     const m = document.getElementById("r2PlaceModal");
     const mine = r2Mine(trip, user);
     let tab = r2ModalState.tab;
-    if (tab === "near" && !(p.nearby && p.nearby.length)) tab = r2ModalState.tab = "stay";
-    const bg = `background-image:url('${p.imgs[0]}');`;
+    const stays = p.stays || [];
+    const exps = p.exps || [];
+    const nb = p.nearby || [];
+    if (tab === "near" && !nb.length) tab = r2ModalState.tab = "stay";
+    const imgs = (p.imgs && p.imgs.length) ? p.imgs : ["assets/summer/concepts/home_02_obx.jpg"];
+    const pIdx = (r2ModalState.photoIdx || 0) % imgs.length;
+    const bg = `background-image:url('${imgs[pIdx]}');`;
     const tbg = (kind, i) => p.photos ? `background-image:url('assets/summer/r2/${p.id}/${kind}_${i}.jpg');` : bg;
-    let body;
+    let body = "";
     if (tab === "stay") {
-      body = `<div class="grid grid-cols-2 gap-2">${p.stays.map((s, si) => `
-        <a class="r2-tile" href="${esc(s.url)}" target="_blank" rel="noopener"><div class="r2-tile-img" style="${tbg("stay", si % 4)}"><span class="r2-tile-type">${esc(s.type)}</span></div>
-        <div class="r2-tile-t">${esc(s.name)}</div><div class="r2-tile-n">${esc(s.note)} ↗</div></a>`).join("")}</div>`;
+      if (!stays.length) {
+        body = `<div class="text-center py-6" style="color:var(--muted);">No stays added yet for this suggestion.</div>`;
+      } else {
+        const spages = Math.ceil(stays.length / 4);
+        const sp = Math.min(r2ModalState.stayPage || 0, spages - 1);
+        const slice = stays.slice(sp * 4, sp * 4 + 4);
+        body = `<div class="grid grid-cols-2 gap-2">${slice.map((s, si) => `
+          <a class="r2-tile" href="${esc(s.url)}" target="_blank" rel="noopener"><div class="r2-tile-img" style="${tbg("stay", (sp * 4 + si) % 4)}"><span class="r2-tile-type">${esc(s.type)}</span></div>
+          <div class="r2-tile-t">${esc(s.name)}</div><div class="r2-tile-n">${esc(s.note)} ↗</div></a>`).join("")}</div>
+          ${spages > 1 ? `<div class="flex items-center justify-between pt-2"><button type="button" class="btn-soft px-3 py-0.5" data-r2-mp="stay:-1">‹</button><span class="text-[10px]" style="color:var(--muted);">Stays ${sp + 1} / ${spages}</span><button type="button" class="btn-soft px-3 py-0.5" data-r2-mp="stay:1">›</button></div>` : ""}`;
+      }
     } else if (tab === "near") {
-      const nb = p.nearby || [];
       const tile = (x, key, loc, ti) => { const my = mine.actVotes[key]; return `
         <div class="r2-tile"><div class="r2-tile-img" style="${tbg("near", ti)}"><span class="r2-tile-emoji">${x.emoji}</span><span class="r2-tile-type">${esc(loc)}</span></div>
         <div class="r2-tile-t">${esc(x.title)}</div>
@@ -1959,27 +2046,57 @@
         <div class="r2-react">${R2_REACTS.map(([k, e]) => `<button type="button" data-r2-av="${lk}" data-k="${k}" class="${lv === k ? "on" : ""}">${e}</button>`).join("")}</div></div>
         <div class="grid grid-cols-2 gap-2">${n.exps.map((x, xi) => tile(x, p.id + ":near" + ni + ":" + xi, n.name, (nb.length === 1 ? xi : ni * 2 + xi) % 4)).join("")}</div></div>`; }).join("");
     } else {
-      body = `<div class="grid grid-cols-2 gap-2">${p.exps.map((x, i) => { const key = p.id + ":" + i; const my = mine.actVotes[key]; return `
-        <div class="r2-tile"><div class="r2-tile-img" style="${tbg("exp", i % 4)}"><span class="r2-tile-emoji">${x.emoji}</span><span class="r2-tile-type">${esc(x.tag)}</span></div>
-        <div class="r2-tile-t">${esc(x.title)}</div>
-        <div class="r2-react">${R2_REACTS.map(([k, e]) => `<button type="button" data-r2-av="${key}" data-k="${k}" class="${my === k ? "on" : ""}">${e}</button>`).join("")}</div></div>`; }).join("")}</div>`;
+      if (!exps.length) {
+        body = `<div class="text-center py-6" style="color:var(--muted);">No experiences added yet for this suggestion.</div>`;
+      } else {
+        const epages = Math.ceil(exps.length / 4);
+        const ep = Math.min(r2ModalState.expPage || 0, epages - 1);
+        const slice = exps.slice(ep * 4, ep * 4 + 4);
+        body = `<div class="grid grid-cols-2 gap-2">${slice.map((x, i) => { const gi = ep * 4 + i; const key = p.id + ":" + gi; const my = mine.actVotes[key]; return `
+          <div class="r2-tile"><div class="r2-tile-img" style="${tbg("exp", gi % 4)}"><span class="r2-tile-emoji">${x.emoji}</span><span class="r2-tile-type">${esc(x.tag)}</span></div>
+          <div class="r2-tile-t">${esc(x.title)}</div>
+          <div class="r2-react">${R2_REACTS.map(([k, e]) => `<button type="button" data-r2-av="${key}" data-k="${k}" class="${my === k ? "on" : ""}">${e}</button>`).join("")}</div></div>`; }).join("")}</div>
+          ${epages > 1 ? `<div class="flex items-center justify-between pt-2"><button type="button" class="btn-soft px-3 py-0.5" data-r2-mp="exp:-1">‹</button><span class="text-[10px]" style="color:var(--muted);">Ideas ${ep + 1} / ${epages}</span><button type="button" class="btn-soft px-3 py-0.5" data-r2-mp="exp:1">›</button></div>` : ""}`;
+      }
     }
     m.innerHTML = `<div class="glass-modal w-full max-w-md overflow-hidden p-0" style="max-height:92vh;overflow:auto;">
-      <div class="relative h-32 bg-cover bg-center" style="${bg}"><div class="pt-route-scrim"></div>
+      <div class="relative h-32 bg-cover bg-center" style="${bg}transition:background-image .35s ease;"><div class="pt-route-scrim"></div>
         <button type="button" id="r2ModalClose" class="btn-soft px-2.5 py-1 text-xs" style="position:absolute;top:10px;right:10px;z-index:3;background:rgba(255,255,255,.92);">✕</button>
-        <div style="position:absolute;left:14px;bottom:10px;z-index:2;" class="font-head text-lg font-bold text-white">${esc(p.name)} ${r2WarnIcon(p)}</div></div>
+        ${imgs.length > 1 ? `<button type="button" id="r2BanPrev" class="pt-photo-nav" style="left:8px;" aria-label="Previous photo">‹</button><button type="button" id="r2BanNext" class="pt-photo-nav" style="right:8px;" aria-label="Next photo">›</button>` : ""}
+        <div style="position:absolute;left:14px;right:14px;bottom:10px;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;">
+          <div class="font-head text-lg font-bold text-white leading-tight">${esc(p.name)} ${r2WarnIcon(p)}</div>
+          ${imgs.length > 1 ? `<div class="text-[10px] font-semibold text-white/90" style="text-shadow:0 1px 3px rgba(0,0,0,.6);">${pIdx + 1}/${imgs.length}</div>` : ""}
+        </div></div>
       <div class="p-3 text-xs space-y-2">
-        ${p.why ? `<div style="color:var(--muted);">⭐ ${esc(p.why)}</div>` : ""}
-        <div class="flex gap-1.5"><button type="button" data-r2-tab="stay" class="chip flex-1 py-1 ${tab === "stay" ? "active" : ""}">Stay</button><button type="button" data-r2-tab="exp" class="chip flex-1 py-1 ${tab === "exp" ? "active" : ""}">Experiences</button>${(p.nearby && p.nearby.length) ? `<button type="button" data-r2-tab="near" class="chip flex-1 py-1 ${tab === "near" ? "active" : ""}">Nearby</button>` : ""}</div>
+        ${p.why ? `<div style="color:var(--muted);">${p.origin === "writein" ? "💬" : "⭐"} ${esc(p.why)}</div>` : ""}
+        <div class="flex gap-1.5">
+          <button type="button" data-r2-tab="stay" class="chip flex-1 py-1 ${tab === "stay" ? "active" : ""}">Stay (${stays.length})</button>
+          <button type="button" data-r2-tab="exp" class="chip flex-1 py-1 ${tab === "exp" ? "active" : ""}">Experiences (${exps.length})</button>
+          ${nb.length ? `<button type="button" data-r2-tab="near" class="chip flex-1 py-1 ${tab === "near" ? "active" : ""}">Nearby (${nb.length})</button>` : ""}
+        </div>
         ${body}</div></div>`;
     m.querySelector("#r2ModalClose").addEventListener("click", () => { m.style.display = "none"; });
+    const bp = m.querySelector("#r2BanPrev"), bn = m.querySelector("#r2BanNext");
+    if (bp) bp.addEventListener("click", () => { r2ModalState.photoIdx = (pIdx - 1 + imgs.length) % imgs.length; renderR2PlaceModal(); });
+    if (bn) bn.addEventListener("click", () => { r2ModalState.photoIdx = (pIdx + 1) % imgs.length; renderR2PlaceModal(); });
     m.querySelectorAll("[data-r2-tab]").forEach(b => b.addEventListener("click", () => { r2ModalState.tab = b.dataset.r2Tab; renderR2PlaceModal(); }));
+    m.querySelectorAll("[data-r2-mp]").forEach(b => b.addEventListener("click", () => {
+      const [kind, dir] = b.dataset.r2Mp.split(":");
+      if (kind === "stay") {
+        const total = Math.ceil(stays.length / 4);
+        r2ModalState.stayPage = ((r2ModalState.stayPage || 0) + +dir + total) % total;
+      } else {
+        const total = Math.ceil(exps.length / 4);
+        r2ModalState.expPage = ((r2ModalState.expPage || 0) + +dir + total) % total;
+      }
+      renderR2PlaceModal();
+    }));
     m.querySelectorAll("[data-r2-av]").forEach(b => b.addEventListener("click", () => {
       const k = b.dataset.r2Av;
       mine.actVotes[k] = mine.actVotes[k] === b.dataset.k ? "" : b.dataset.k;
       saveState(); renderR2PlaceModal();
     }));
-    m.querySelectorAll(".r2-warn").forEach(w => w.addEventListener("click", e => { e.stopPropagation(); alert(w.dataset.warn); }));
+    m.querySelectorAll(".r2-warn").forEach(w => w.addEventListener("click", e => { e.stopPropagation(); showR2WarnTip(w); }));
   }
 
   // ===================== ROUND 2 (SEGMENTED BAR + VETO REASON + LENGTH FINALIZER) =====================
@@ -3726,6 +3843,77 @@
                       </span>
                     </div>`).join("")}
                 </div>
+              </div>`;
+          })()}
+          ${(() => {
+            if (!isSummerR2Trip(trip) || !window.SUMMER_R2) return "";
+            const D = window.SUMMER_R2;
+            const r2v = trip.r2Votes || {};
+            const voters = Object.entries(r2v).filter(([, v]) => v && ((v.dateRank || []).length || Object.values(v.placeVotes || {}).some(Boolean) || Object.values(v.actVotes || {}).some(Boolean)));
+            if (!voters.length) return "";
+            const avRow = (ids) => ids.length ? `<span class="pt-avatar-stack">${ids.map(id => {
+              const p = state.roster.find(x => x.id === id);
+              if (!p) return "";
+              return isImgAvatar(p.avatar)
+                ? `<img src="${esc(p.avatar)}" alt="${esc(p.nickname || p.name)}" title="${esc(p.nickname || p.name)}" />`
+                : `<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-white text-[10px]" title="${esc(p.nickname || p.name)}">${esc(p.avatar || "🧑")}</span>`;
+            }).join("")}</span>` : "";
+            // Borda score for dates (1st=3, 2nd=2, 3rd=1)
+            const dateScores = D.dates.map(d => {
+              let pts = 0; const firsts = [];
+              voters.forEach(([uid, v]) => {
+                const idx = (v.dateRank || []).indexOf(d.id);
+                if (idx >= 0) { pts += Math.max(1, D.dates.length - idx); if (idx === 0) firsts.push(uid); }
+              });
+              return { ...d, pts, firsts };
+            }).sort((a, b) => b.pts - a.pts);
+            // Place reactions (love=2, up=1, down=-1)
+            const placeRows = allR2Places(trip).map(pl => {
+              const buckets = { love: [], up: [], meh: [], down: [] };
+              voters.forEach(([uid, v]) => {
+                const k = (v.placeVotes || {})[pl.id];
+                if (k && buckets[k]) buckets[k].push(uid);
+              });
+              const score = buckets.love.length * 2 + buckets.up.length - buckets.down.length;
+              const votes = buckets.love.length + buckets.up.length + buckets.meh.length + buckets.down.length;
+              return { pl, buckets, score, votes };
+            }).filter(r => r.votes > 0).sort((a, b) => b.score - a.score || b.buckets.love.length - a.buckets.love.length);
+            // Top hearted/upvoted experiences & nearby add-ons
+            const actRows = [];
+            allR2Places(trip).forEach(pl => {
+              const tally = (key, label) => {
+                let love = 0, up = 0, down = 0;
+                voters.forEach(([, v]) => {
+                  const k = (v.actVotes || {})[key];
+                  if (k === "love") love++; else if (k === "up") up++; else if (k === "down") down++;
+                });
+                const sc = love * 2 + up - down;
+                if (love || up || down) actRows.push({ label, love, up, down, sc });
+              };
+              (pl.exps || []).forEach((x, i) => tally(`${pl.id}:${i}`, `${pl.name} · ${x.title}`));
+              (pl.nearby || []).forEach((n, ni) => tally(`${pl.id}:near${ni}`, `${pl.name} ➕ ${n.name}`));
+            });
+            actRows.sort((a, b) => b.sc - a.sc || b.love - a.love);
+            return `
+              <div class="glass-sub p-3 space-y-2">
+                <div class="flex items-center justify-between"><span class="font-bold uppercase" style="color:var(--muted);">Round 2 Summary (${voters.length} voter${voters.length === 1 ? "" : "s"})</span><span class="text-[10px]" style="color:var(--muted);">${trip.rounds.r2.open === false ? "Staged preview" : "Live"}</span></div>
+                ${dateScores.some(d => d.pts > 0) ? `
+                  <div class="space-y-1">
+                    <div class="text-[10px] font-bold uppercase" style="color:var(--muted);">Date Window Rankings (Borda)</div>
+                    ${dateScores.map(d => `<div class="flex items-center justify-between gap-2 text-[11px]"><span><strong>${esc(d.label)}</strong></span><span class="flex items-center gap-2">${d.firsts.length ? `<span class="flex items-center gap-1" title="Ranked #1">${avRow(d.firsts)}<span class="text-[10px]" style="color:var(--muted);">#1</span></span>` : ""}<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/80" style="color:var(--primary);">${d.pts} pts</span></span></div>`).join("")}
+                  </div>` : ""}
+                ${placeRows.length ? `
+                  <div class="space-y-1">
+                    <div class="text-[10px] font-bold uppercase" style="color:var(--muted);">Top Places</div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1">
+                      ${placeRows.map(r => `<div class="flex items-center justify-between gap-2 text-[11px]"><span class="truncate"><strong>${esc(r.pl.name)}</strong>${r.pl.origin === "writein" ? " <span class='text-[10px]'>(write-in)</span>" : ""}</span><span class="flex items-center gap-1.5 shrink-0">${r.buckets.love.length ? `<span style="color:#be123c;">❤️${r.buckets.love.length}</span>` : ""}${r.buckets.up.length ? `<span style="color:#047857;">👍${r.buckets.up.length}</span>` : ""}${r.buckets.meh.length ? `<span style="color:#475569;">🤷${r.buckets.meh.length}</span>` : ""}${r.buckets.down.length ? `<span style="color:#b91c1c;">👎${r.buckets.down.length}</span>` : ""}<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/80" style="color:var(--primary);">${r.score >= 0 ? "+" : ""}${r.score}</span></span></div>`).join("")}
+                    </div>
+                  </div>` : ""}
+                ${actRows.length ? `
+                  <div class="space-y-1">
+                    <div class="text-[10px] font-bold uppercase" style="color:var(--muted);">Top Experiences &amp; Nearby Add-ons</div>
+                    ${actRows.slice(0, 8).map(a => `<div class="flex items-center justify-between gap-2 text-[11px]"><span class="truncate">${esc(a.label)}</span><span class="shrink-0 text-[10px] font-semibold">${a.love ? `❤️${a.love} ` : ""}${a.up ? `👍${a.up} ` : ""}${a.down ? `👎${a.down}` : ""}</span></div>`).join("")}
+                  </div>` : ""}
               </div>`;
           })()}
           ${links.length ? `<div class="glass-sub p-3 space-y-1"><div class="font-bold uppercase" style="color:var(--muted);">Inspiration Links</div>${links.map(l=>`<div><strong>${esc(l.hh)}:</strong> <a class="underline" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.url)}</a></div>`).join("")}</div>` : ""}
