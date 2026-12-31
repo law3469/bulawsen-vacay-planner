@@ -2136,8 +2136,9 @@
             ${trip.ptRoutes.map(rt => {
               const on = (dec.routeIds || []).includes(rt.id);
               const vetoed = (dec.routeVetoes || []).includes(rt.id);
-              const bgStyle = rt.img
-                ? `background-image:url('${esc(rt.img)}');`
+              const bannerImg = rt.img || getPtRouteBannerImg(rt);
+              const bgStyle = bannerImg
+                ? `background-image:url('${esc(bannerImg)}');`
                 : `background:linear-gradient(135deg,#0f766e,#0d9488 45%,#d97706);`;
               return `
                 <div class="pt-route-card ${on ? "active" : ""} ${vetoed ? "vetoed" : ""}" style="display:flex;flex-direction:column;">
@@ -2706,7 +2707,7 @@
     if (t.includes("seville") || t.includes("sevilla")) return "seville";
     if (t.includes("madrid") || t.includes("retiro")) return "madrid";
     if (t.includes("sintra") || t.includes("cascais")) return "sintra";
-    if (t.includes("riverfront") || t.includes("porto") || t.includes("ribeira")) return "riverfront";
+    if (t.includes("riverfront") || t.includes("porto") || t.includes("douro") || t.includes("ribeira")) return "riverfront";
     if (t.includes("furnas")) return "furnas";
     if (t.includes("sao miguel") || t.includes("azores") || t.includes("sete cidades")) return "saomiguel";
     if (t.includes("marrakech")) return "marrakech";
@@ -2714,6 +2715,39 @@
     if (t.includes("danube")) return "danube";
     if (t.includes("buda")) return "buda";
     return null;
+  }
+
+  function getPtRouteBannerImg(rt) {
+    if (!rt) return "";
+    if (rt.img) return rt.img;
+    const stopNames = String(rt.name || "").split("→").map(s => s.trim()).filter(Boolean);
+    const hlNames = Array.isArray(rt.highlights) ? rt.highlights.map(h => h && h[0]).filter(Boolean) : [];
+    const keys = [...stopNames, ...hlNames].map(resolvePtStopKey).filter(Boolean);
+    // Prefer the most distinctive non-hub stop photo, using the crisp 16:9 stops/*_2.jpg
+    const preferred = [...keys].reverse().find(k => k !== "lisbon" && k !== "algarve") || keys[keys.length - 1];
+    const guide = preferred ? PT_STOP_GUIDES[preferred] : null;
+    if (!guide) return "";
+    return guide.photos[1] || guide.photos[0] || "";
+  }
+
+  function resolvePtRouteHighlights(rt) {
+    const existing = Array.isArray(rt.highlights) ? rt.highlights : [];
+    const stopNames = String(rt.name || "").split("→").map(s => s.trim()).filter(Boolean);
+    const count = Math.max(existing.length, stopNames.length);
+    const out = [];
+    for (let i = 0; i < Math.min(4, count); i++) {
+      const ex = existing[i];
+      const title = (ex && ex[0]) || stopNames[i] || `Stop ${i + 1}`;
+      const stopKey = resolvePtStopKey(title);
+      const guide = stopKey ? PT_STOP_GUIDES[stopKey] : null;
+      const desc = (ex && ex[1]) || (guide ? guide.vibe : "Explore at a relaxed pace");
+      const routeEntry = guide && guide.routeEntry && guide.routeEntry[rt.id];
+      const img = (routeEntry ? guide.photos[routeEntry.photo || 0] : "")
+        || (ex && ex[2])
+        || (guide ? (guide.photos[1] || guide.photos[0]) : "");
+      out.push([title, desc, img]);
+    }
+    return out.length ? out : [["Overview", rt.sub || "Explore at a relaxed pace.", getPtRouteBannerImg(rt) || ""]];
   }
 
   function getPtStopEntry(stopKey, routeId) {
@@ -2821,7 +2855,8 @@
     const picked = (dec.routeIds || []).includes(rt.id);
 
     const banner = document.getElementById("ptPrevBanner");
-    banner.style.backgroundImage = rt.img ? `url('${rt.img}')` : "linear-gradient(135deg,#0f766e,#0d9488 45%,#d97706)";
+    const bannerImg = rt.img || getPtRouteBannerImg(rt);
+    banner.style.backgroundImage = bannerImg ? `url('${bannerImg}')` : "linear-gradient(135deg,#0f766e,#0d9488 45%,#d97706)";
     document.getElementById("ptPrevTitle").textContent = rt.name;
     document.getElementById("ptPrevSub").textContent = rt.sub || "";
     const codes = Array.isArray(rt.codes) ? rt.codes : [];
@@ -2835,9 +2870,7 @@
     } else {
       propEl.classList.add("hidden");
     }
-    const hl = Array.isArray(rt.highlights) && rt.highlights.length
-      ? rt.highlights
-      : [["Overview", rt.sub || "Explore at a relaxed pace.", rt.img || ""]];
+    const hl = resolvePtRouteHighlights(rt);
     const hlBox = document.getElementById("ptPrevHighlights");
     hlBox.className = "grid grid-cols-2 gap-2";
     hlBox.innerHTML = hl.slice(0, 4).map(([title, desc, img], i) => {
@@ -4058,15 +4091,20 @@
     const name = ptBuilderStops.map(([n]) => n).join(" → ");
     const codes = ptBuilderStops.map(([, c]) => c);
     const sub = (document.getElementById("ptBldSub")?.value || "").trim() || `${ptBuilderStops.length} stops · Proposed`;
-    const rawH = ["ptBldH1", "ptBldH2", "ptBldH3", "ptBldH4"].map((id, i) => {
+    const rawH = ptBuilderStops.slice(0, 4).map(([stopLbl], i) => {
+      const id = ["ptBldH1", "ptBldH2", "ptBldH3", "ptBldH4"][i];
       const txt = (document.getElementById(id)?.value || "").trim();
-      if (!txt) return null;
-      const stopLbl = ptBuilderStops[i] ? ptBuilderStops[i][0] : `Stop ${i + 1}`;
-      return [stopLbl, txt];
-    }).filter(Boolean);
+      const stopKey = resolvePtStopKey(stopLbl);
+      const guide = stopKey ? PT_STOP_GUIDES[stopKey] : null;
+      const img = guide ? (guide.photos[1] || guide.photos[0] || "") : "";
+      const desc = txt || (guide ? guide.vibe : "Explore at a relaxed pace");
+      return [stopLbl, desc, img];
+    });
     const id = "rt_" + Date.now();
+    const draftRt = { id, name, sub, codes, highlights: rawH, proposedBy: user.nickname || user.name };
+    draftRt.img = getPtRouteBannerImg(draftRt);
     if (!Array.isArray(trip.ptRoutes)) trip.ptRoutes = [];
-    trip.ptRoutes.push({ id, name, sub, codes, highlights: rawH, proposedBy: user.nickname || user.name });
+    trip.ptRoutes.push(draftRt);
     if (!trip.ptR1Decisions) trip.ptR1Decisions = {};
     if (!trip.ptR1Decisions[user.id]) trip.ptR1Decisions[user.id] = { routeIds: [] };
     if (!Array.isArray(trip.ptR1Decisions[user.id].routeIds)) trip.ptR1Decisions[user.id].routeIds = [];
