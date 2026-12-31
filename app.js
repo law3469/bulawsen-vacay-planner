@@ -1085,6 +1085,10 @@
   function renderActivePanel() {
     const trip = getTrip();
     if (session.activeTab === "admin") { renderAdmin(); return; }
+    if (session.activeTab === "r2" && isSummerR2Trip(trip) && window.SUMMER_R2) {
+      if (trip.rounds.r2.open === false && !r2Staged()) renderSummerR2Locked(trip); else renderSummerR2();
+      return;
+    }
     if (trip.rounds && trip.rounds[session.activeTab] && trip.rounds[session.activeTab].open === false) {
       renderLockedRound(session.activeTab, trip);
       return;
@@ -1775,6 +1779,182 @@
       }
       openCalDayEditor(trip, h.id, key, renderR1);
     }));
+  }
+
+  // ===================== SUMMER 2027 ROUND 2 (staged behind passcode) =====================
+  const R2_STAGE_KEY = "bulawsen_r2_stage";
+  const R2_REACTS = [["love", "❤️"], ["up", "👍"], ["meh", "🤷"], ["down", "👎"]];
+  let r2ModalState = { placeId: null, tab: "stay" };
+
+  function isSummerR2Trip(trip) {
+    return trip.template !== "anchored4" && /summer/i.test((trip.id || "") + (trip.title || "") + (trip.lockedSeason || ""));
+  }
+  function r2Staged() {
+    try { return localStorage.getItem(R2_STAGE_KEY) === window.SUMMER_R2.gateHash; } catch (e) { return false; }
+  }
+  async function r2TryCode(code) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("bulawsen:" + code));
+    const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    if (hex === window.SUMMER_R2.gateHash) { localStorage.setItem(R2_STAGE_KEY, hex); return true; }
+    return false;
+  }
+  function renderSummerR2Locked(trip) {
+    const el = document.getElementById("panel-r2");
+    el.innerHTML = `
+      <div class="glass-panel p-6 text-center flex flex-col items-center gap-3 my-auto">
+        <div style="font-size:38px;">🔒</div>
+        <div class="font-head text-xl font-bold">2. Define is Locked</div>
+        <p class="text-xs max-w-xs" style="color:var(--muted);"><strong>Building in progress.</strong> Waiting until everyone finishes Round 1 to unlock.</p>
+        <button type="button" id="r2PeekBtn" class="text-[10px]" style="color:var(--muted);opacity:.55;text-decoration:underline;">Preview</button>
+        <div id="r2PeekBox" class="hidden flex items-center gap-2">
+          <input id="r2PeekInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" class="field-input text-center" style="width:90px;" />
+          <button type="button" id="r2PeekGo" class="btn-primary px-3 py-1.5 text-xs">Go</button>
+        </div>
+        <button type="button" id="lockedGoR1Btn" class="btn-primary px-4 py-2 text-xs">← Back to Round 1</button>
+      </div>`;
+    document.getElementById("lockedGoR1Btn").addEventListener("click", () => switchTab("r1"));
+    document.getElementById("r2PeekBtn").addEventListener("click", () => document.getElementById("r2PeekBox").classList.toggle("hidden"));
+    const go = async () => {
+      const v = document.getElementById("r2PeekInput").value;
+      if (await r2TryCode(v)) renderSummerR2(); else document.getElementById("r2PeekInput").value = "";
+    };
+    document.getElementById("r2PeekGo").addEventListener("click", go);
+    document.getElementById("r2PeekInput").addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+  }
+  function r2Mine(trip, user) {
+    if (!trip.r2Votes[user.id]) trip.r2Votes[user.id] = {};
+    const v = trip.r2Votes[user.id];
+    if (!Array.isArray(v.dateRank)) v.dateRank = [];
+    if (!v.placeVotes) v.placeVotes = {};
+    if (!v.actVotes) v.actVotes = {};
+    return v;
+  }
+  function r2OriginBadge(p) {
+    if (p.origin === "r1") return `<span class="r2-badge" title="Did well in Round 1 (${esc(p.r1 || "")})">🔥<b>R1</b></span>`;
+    if (p.origin === "ai") return `<span class="r2-badge" title="New suggestion based on Round 1 trends">⭐</span>`;
+    const person = (state.roster || []).find(x => x.id === p.by);
+    return person ? `<span class="r2-badge" title="Suggested by ${esc(person.name)}">${renderAvatar(person.avatar, "avatar-img-sm", "text-sm")}</span>` : "";
+  }
+  function r2WarnIcon(p) {
+    if (!p.concerns || !p.concerns.length) return "";
+    const txt = p.concerns.join(" · ");
+    return `<span class="r2-warn" tabindex="0" role="button" data-warn="${esc(txt)}" title="${esc(txt)}">⚠️</span>`;
+  }
+  function renderSummerR2() {
+    const trip = getTrip(), user = getUser();
+    const D = window.SUMMER_R2;
+    const el = document.getElementById("panel-r2");
+    const mine = r2Mine(trip, user);
+    const order = [...mine.dateRank.filter(id => D.dates.some(d => d.id === id)), ...D.dates.map(d => d.id).filter(id => !mine.dateRank.includes(id))];
+    const stagedBanner = trip.rounds.r2.open === false
+      ? `<div class="glass-panel px-3 py-2 text-[11px] font-semibold" style="background:rgba(255,243,205,.85);">🛠 Building in progress. Waiting until everyone finishes Round 1 to unlock. (Admin preview)</div>` : "";
+    el.innerHTML = `
+      ${stagedBanner}
+      <div class="glass-panel p-3">
+        <div class="font-head text-base font-bold">1. Rank the dates</div>
+        <div class="text-[10px] mb-1" style="color:var(--muted);">Top = most preferred</div>
+        ${order.map((id, i) => { const d = D.dates.find(x => x.id === id); return `
+          <div class="r2-rank"><b>${i + 1}</b><div style="flex:1"><div class="text-sm font-semibold">${esc(d.label)}</div><div class="text-[10px]" style="color:var(--muted);">${esc(d.note)}</div></div>
+          <button type="button" data-r2-mv="${id}" data-dir="-1">▲</button><button type="button" data-r2-mv="${id}" data-dir="1">▼</button></div>`; }).join("")}
+      </div>
+      <div class="glass-panel p-3">
+        <div class="font-head text-base font-bold">2. Where to?</div>
+        <div class="text-[10px] mb-2" style="color:var(--muted);">🔥 did well in R1 · ⭐ new idea from R1 trends · ⚠️ tap for a heads-up</div>
+        <div class="grid grid-cols-2 gap-2">
+          ${D.places.map(p => { const my = mine.placeVotes[p.id]; return `
+            <div class="r2-place" data-r2-place="${p.id}">
+              <div class="r2-place-img" data-r2-imgs="${p.id}" style="background-image:url('${p.imgs[0]}');">
+                ${r2OriginBadge(p)}${r2WarnIcon(p)}
+                <span class="r2-place-name">${esc(p.name)}</span>
+              </div>
+              <div class="r2-react">${R2_REACTS.map(([k, e]) => `<button type="button" data-r2-pv="${p.id}" data-k="${k}" class="${my === k ? "on" : ""}">${e}</button>`).join("")}</div>
+            </div>`; }).join("")}
+        </div>
+      </div>`;
+    el.querySelectorAll("[data-r2-mv]").forEach(b => b.addEventListener("click", () => {
+      const id = b.dataset.r2Mv, dir = +b.dataset.dir, i = order.indexOf(id), j = i + dir;
+      if (j < 0 || j >= order.length) return;
+      [order[i], order[j]] = [order[j], order[i]];
+      mine.dateRank = order; saveState(); renderSummerR2();
+    }));
+    el.querySelectorAll("[data-r2-pv]").forEach(b => b.addEventListener("click", e => {
+      e.stopPropagation();
+      const id = b.dataset.r2Pv;
+      mine.placeVotes[id] = mine.placeVotes[id] === b.dataset.k ? "" : b.dataset.k;
+      saveState(); renderSummerR2();
+    }));
+    el.querySelectorAll(".r2-warn").forEach(w => w.addEventListener("click", e => {
+      e.stopPropagation();
+      let tip = document.getElementById("r2WarnTip");
+      if (!tip) { tip = document.createElement("div"); tip.id = "r2WarnTip"; tip.className = "r2-tip"; document.body.appendChild(tip); }
+      const r = w.getBoundingClientRect();
+      tip.textContent = w.dataset.warn;
+      tip.style.left = Math.max(8, Math.min(window.innerWidth - 200, r.left - 80)) + "px";
+      tip.style.top = (r.bottom + 6) + "px";
+      tip.style.display = "block";
+      setTimeout(() => { tip.style.display = "none"; }, 3500);
+    }));
+    el.querySelectorAll("[data-r2-place]").forEach(c => c.addEventListener("click", () => openR2PlaceModal(c.dataset.r2Place)));
+    // rotate photos every 60s
+    if (window._r2Rot) clearInterval(window._r2Rot);
+    window._r2Rot = setInterval(() => {
+      if (!document.getElementById("panel-r2") || session.activeTab !== "r2") return;
+      D.places.forEach(p => {
+        if (p.imgs.length < 2) return;
+        p._i = ((p._i || 0) + 1) % p.imgs.length;
+        const n = el.querySelector(`[data-r2-imgs="${p.id}"]`);
+        if (n) n.style.backgroundImage = `url('${p.imgs[p._i]}')`;
+      });
+    }, 60000);
+  }
+  function openR2PlaceModal(placeId, tab) {
+    r2ModalState = { placeId, tab: tab || r2ModalState.tab || "stay" };
+    let m = document.getElementById("r2PlaceModal");
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "r2PlaceModal";
+      m.className = "fixed inset-0 z-[70] flex items-center justify-center p-4";
+      m.style.cssText = "background:rgba(15,25,30,.48);backdrop-filter:blur(8px);";
+      document.body.appendChild(m);
+      m.addEventListener("click", e => { if (e.target === m) m.style.display = "none"; });
+    }
+    m.style.display = "flex";
+    renderR2PlaceModal();
+  }
+  function renderR2PlaceModal() {
+    const trip = getTrip(), user = getUser();
+    const p = window.SUMMER_R2.places.find(x => x.id === r2ModalState.placeId);
+    const m = document.getElementById("r2PlaceModal");
+    const mine = r2Mine(trip, user);
+    const tab = r2ModalState.tab;
+    const bg = `background-image:url('${p.imgs[0]}');`;
+    let body;
+    if (tab === "stay") {
+      body = `<div class="grid grid-cols-2 gap-2">${p.stays.map(s => `
+        <a class="r2-tile" href="${esc(s.url)}" target="_blank" rel="noopener"><div class="r2-tile-img" style="${bg}"><span class="r2-tile-type">${esc(s.type)}</span></div>
+        <div class="r2-tile-t">${esc(s.name)}</div><div class="r2-tile-n">${esc(s.note)} ↗</div></a>`).join("")}</div>`;
+    } else {
+      body = `<div class="grid grid-cols-2 gap-2">${p.exps.map((x, i) => { const key = p.id + ":" + i; const my = mine.actVotes[key]; return `
+        <div class="r2-tile"><div class="r2-tile-img" style="${bg}"><span class="r2-tile-emoji">${x.emoji}</span><span class="r2-tile-type">${esc(x.tag)}</span></div>
+        <div class="r2-tile-t">${esc(x.title)}</div>
+        <div class="r2-react">${R2_REACTS.map(([k, e]) => `<button type="button" data-r2-av="${key}" data-k="${k}" class="${my === k ? "on" : ""}">${e}</button>`).join("")}</div></div>`; }).join("")}</div>`;
+    }
+    m.innerHTML = `<div class="glass-modal w-full max-w-md overflow-hidden p-0" style="max-height:92vh;overflow:auto;">
+      <div class="relative h-32 bg-cover bg-center" style="${bg}"><div class="pt-route-scrim"></div>
+        <button type="button" id="r2ModalClose" class="btn-soft px-2.5 py-1 text-xs" style="position:absolute;top:10px;right:10px;z-index:3;background:rgba(255,255,255,.92);">✕</button>
+        <div style="position:absolute;left:14px;bottom:10px;z-index:2;" class="font-head text-lg font-bold text-white">${esc(p.name)} ${r2WarnIcon(p)}</div></div>
+      <div class="p-3 text-xs space-y-2">
+        ${p.why ? `<div style="color:var(--muted);">⭐ ${esc(p.why)}</div>` : ""}
+        <div class="flex gap-1.5"><button type="button" data-r2-tab="stay" class="chip flex-1 py-1 ${tab === "stay" ? "active" : ""}">Stay</button><button type="button" data-r2-tab="exp" class="chip flex-1 py-1 ${tab === "exp" ? "active" : ""}">Experiences</button></div>
+        ${body}</div></div>`;
+    m.querySelector("#r2ModalClose").addEventListener("click", () => { m.style.display = "none"; });
+    m.querySelectorAll("[data-r2-tab]").forEach(b => b.addEventListener("click", () => { r2ModalState.tab = b.dataset.r2Tab; renderR2PlaceModal(); }));
+    m.querySelectorAll("[data-r2-av]").forEach(b => b.addEventListener("click", () => {
+      const k = b.dataset.r2Av;
+      mine.actVotes[k] = mine.actVotes[k] === b.dataset.k ? "" : b.dataset.k;
+      saveState(); renderR2PlaceModal();
+    }));
+    m.querySelectorAll(".r2-warn").forEach(w => w.addEventListener("click", e => { e.stopPropagation(); alert(w.dataset.warn); }));
   }
 
   // ===================== ROUND 2 (SEGMENTED BAR + VETO REASON + LENGTH FINALIZER) =====================
