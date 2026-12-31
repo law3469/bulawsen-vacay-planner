@@ -1785,6 +1785,8 @@
   const R2_STAGE_KEY = "bulawsen_r2_stage";
   const R2_REACTS = [["love", "❤️"], ["up", "👍"], ["meh", "🤷"], ["down", "👎"]];
   let r2ModalState = { placeId: null, tab: "stay" };
+  let r2Page = 0;
+  const r2IsDesktop = () => window.matchMedia("(min-width:768px)").matches;
 
   function isSummerR2Trip(trip) {
     return trip.template !== "anchored4" && /summer/i.test((trip.id || "") + (trip.title || "") + (trip.lockedSeason || ""));
@@ -1860,17 +1862,28 @@
       <div class="glass-panel p-3">
         <div class="font-head text-base font-bold">2. Where to?</div>
         <div class="text-[10px] mb-2" style="color:var(--muted);">🔥 did well in R1 · ⭐ new idea from R1 trends · ⚠️ tap for a heads-up</div>
-        <div class="grid grid-cols-2 gap-2">
-          ${D.places.map(p => { const my = mine.placeVotes[p.id]; return `
+        ${(() => {
+          const desk = r2IsDesktop();
+          const pages = Math.ceil(D.places.length / 4);
+          if (r2Page >= pages) r2Page = 0;
+          const list = desk ? D.places : D.places.slice(r2Page * 4, r2Page * 4 + 4);
+          const cards = list.map(p => { const my = mine.placeVotes[p.id]; return `
             <div class="r2-place" data-r2-place="${p.id}">
               <div class="r2-place-img" data-r2-imgs="${p.id}" style="background-image:url('${p.imgs[0]}');">
                 ${r2OriginBadge(p)}${r2WarnIcon(p)}
                 <span class="r2-place-name">${esc(p.name)}</span>
               </div>
               <div class="r2-react">${R2_REACTS.map(([k, e]) => `<button type="button" data-r2-pv="${p.id}" data-k="${k}" class="${my === k ? "on" : ""}">${e}</button>`).join("")}</div>
-            </div>`; }).join("")}
-        </div>
+            </div>`; }).join("");
+          const nav = desk ? "" : `<div class="flex items-center justify-between mt-2"><button type="button" class="btn-soft px-3 py-1" data-r2-pg="-1">‹</button><span class="text-[11px]" style="color:var(--muted);">Page ${r2Page + 1} of ${pages}</span><button type="button" class="btn-soft px-3 py-1" data-r2-pg="1">›</button></div>`;
+          return `<div class="${desk ? "r2-grid-desk" : "grid grid-cols-2 gap-2"}">${cards}</div>${nav}`;
+        })()}
       </div>`;
+    el.querySelectorAll("[data-r2-pg]").forEach(b => b.addEventListener("click", () => {
+      const pages = Math.ceil(D.places.length / 4);
+      r2Page = (r2Page + +b.dataset.r2Pg + pages) % pages; renderSummerR2();
+    }));
+    if (!window._r2ResizeBound) { window._r2ResizeBound = true; let was = r2IsDesktop(); window.addEventListener("resize", () => { const now = r2IsDesktop(); if (now !== was) { was = now; if (session.activeTab === "r2" && document.getElementById("panel-r2").querySelector("[data-r2-place]")) renderSummerR2(); } }); }
     el.querySelectorAll("[data-r2-mv]").forEach(b => b.addEventListener("click", () => {
       const id = b.dataset.r2Mv, dir = +b.dataset.dir, i = order.indexOf(id), j = i + dir;
       if (j < 0 || j >= order.length) return;
@@ -1926,13 +1939,24 @@
     const p = window.SUMMER_R2.places.find(x => x.id === r2ModalState.placeId);
     const m = document.getElementById("r2PlaceModal");
     const mine = r2Mine(trip, user);
-    const tab = r2ModalState.tab;
+    let tab = r2ModalState.tab;
+    if (tab === "near" && !(p.nearby && p.nearby.length)) tab = r2ModalState.tab = "stay";
     const bg = `background-image:url('${p.imgs[0]}');`;
     let body;
     if (tab === "stay") {
       body = `<div class="grid grid-cols-2 gap-2">${p.stays.map(s => `
         <a class="r2-tile" href="${esc(s.url)}" target="_blank" rel="noopener"><div class="r2-tile-img" style="${bg}"><span class="r2-tile-type">${esc(s.type)}</span></div>
         <div class="r2-tile-t">${esc(s.name)}</div><div class="r2-tile-n">${esc(s.note)} ↗</div></a>`).join("")}</div>`;
+    } else if (tab === "near") {
+      const nb = p.nearby || [];
+      const tile = (x, key, loc) => { const my = mine.actVotes[key]; return `
+        <div class="r2-tile"><div class="r2-tile-img" style="${bg}"><span class="r2-tile-emoji">${x.emoji}</span><span class="r2-tile-type">${esc(loc)}</span></div>
+        <div class="r2-tile-t">${esc(x.title)}</div>
+        <div class="r2-react">${R2_REACTS.map(([k, e]) => `<button type="button" data-r2-av="${key}" data-k="${k}" class="${my === k ? "on" : ""}">${e}</button>`).join("")}</div></div>`; };
+      body = nb.map((n, ni) => { const lk = p.id + ":near" + ni, lv = mine.actVotes[lk]; return `
+        <div class="mb-2"><div class="flex items-center justify-between"><div class="font-head text-sm font-bold">📍 ${esc(n.name)}</div>
+        <div class="r2-react">${R2_REACTS.map(([k, e]) => `<button type="button" data-r2-av="${lk}" data-k="${k}" class="${lv === k ? "on" : ""}">${e}</button>`).join("")}</div></div>
+        <div class="grid grid-cols-2 gap-2">${n.exps.map((x, xi) => tile(x, p.id + ":near" + ni + ":" + xi, n.name)).join("")}</div></div>`; }).join("");
     } else {
       body = `<div class="grid grid-cols-2 gap-2">${p.exps.map((x, i) => { const key = p.id + ":" + i; const my = mine.actVotes[key]; return `
         <div class="r2-tile"><div class="r2-tile-img" style="${bg}"><span class="r2-tile-emoji">${x.emoji}</span><span class="r2-tile-type">${esc(x.tag)}</span></div>
@@ -1945,7 +1969,7 @@
         <div style="position:absolute;left:14px;bottom:10px;z-index:2;" class="font-head text-lg font-bold text-white">${esc(p.name)} ${r2WarnIcon(p)}</div></div>
       <div class="p-3 text-xs space-y-2">
         ${p.why ? `<div style="color:var(--muted);">⭐ ${esc(p.why)}</div>` : ""}
-        <div class="flex gap-1.5"><button type="button" data-r2-tab="stay" class="chip flex-1 py-1 ${tab === "stay" ? "active" : ""}">Stay</button><button type="button" data-r2-tab="exp" class="chip flex-1 py-1 ${tab === "exp" ? "active" : ""}">Experiences</button></div>
+        <div class="flex gap-1.5"><button type="button" data-r2-tab="stay" class="chip flex-1 py-1 ${tab === "stay" ? "active" : ""}">Stay</button><button type="button" data-r2-tab="exp" class="chip flex-1 py-1 ${tab === "exp" ? "active" : ""}">Experiences</button>${(p.nearby && p.nearby.length) ? `<button type="button" data-r2-tab="near" class="chip flex-1 py-1 ${tab === "near" ? "active" : ""}">Nearby</button>` : ""}</div>
         ${body}</div></div>`;
     m.querySelector("#r2ModalClose").addEventListener("click", () => { m.style.display = "none"; });
     m.querySelectorAll("[data-r2-tab]").forEach(b => b.addEventListener("click", () => { r2ModalState.tab = b.dataset.r2Tab; renderR2PlaceModal(); }));
