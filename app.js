@@ -1942,24 +1942,25 @@
     let tab = r2ModalState.tab;
     if (tab === "near" && !(p.nearby && p.nearby.length)) tab = r2ModalState.tab = "stay";
     const bg = `background-image:url('${p.imgs[0]}');`;
+    const tbg = (kind, i) => p.photos ? `background-image:url('assets/summer/r2/${p.id}/${kind}_${i}.jpg');` : bg;
     let body;
     if (tab === "stay") {
-      body = `<div class="grid grid-cols-2 gap-2">${p.stays.map(s => `
-        <a class="r2-tile" href="${esc(s.url)}" target="_blank" rel="noopener"><div class="r2-tile-img" style="${bg}"><span class="r2-tile-type">${esc(s.type)}</span></div>
+      body = `<div class="grid grid-cols-2 gap-2">${p.stays.map((s, si) => `
+        <a class="r2-tile" href="${esc(s.url)}" target="_blank" rel="noopener"><div class="r2-tile-img" style="${tbg("stay", si % 4)}"><span class="r2-tile-type">${esc(s.type)}</span></div>
         <div class="r2-tile-t">${esc(s.name)}</div><div class="r2-tile-n">${esc(s.note)} ↗</div></a>`).join("")}</div>`;
     } else if (tab === "near") {
       const nb = p.nearby || [];
-      const tile = (x, key, loc) => { const my = mine.actVotes[key]; return `
-        <div class="r2-tile"><div class="r2-tile-img" style="${bg}"><span class="r2-tile-emoji">${x.emoji}</span><span class="r2-tile-type">${esc(loc)}</span></div>
+      const tile = (x, key, loc, ti) => { const my = mine.actVotes[key]; return `
+        <div class="r2-tile"><div class="r2-tile-img" style="${tbg("near", ti)}"><span class="r2-tile-emoji">${x.emoji}</span><span class="r2-tile-type">${esc(loc)}</span></div>
         <div class="r2-tile-t">${esc(x.title)}</div>
         <div class="r2-react">${R2_REACTS.map(([k, e]) => `<button type="button" data-r2-av="${key}" data-k="${k}" class="${my === k ? "on" : ""}">${e}</button>`).join("")}</div></div>`; };
       body = nb.map((n, ni) => { const lk = p.id + ":near" + ni, lv = mine.actVotes[lk]; return `
         <div class="mb-2"><div class="flex items-center justify-between"><div class="font-head text-sm font-bold">📍 ${esc(n.name)}</div>
         <div class="r2-react">${R2_REACTS.map(([k, e]) => `<button type="button" data-r2-av="${lk}" data-k="${k}" class="${lv === k ? "on" : ""}">${e}</button>`).join("")}</div></div>
-        <div class="grid grid-cols-2 gap-2">${n.exps.map((x, xi) => tile(x, p.id + ":near" + ni + ":" + xi, n.name)).join("")}</div></div>`; }).join("");
+        <div class="grid grid-cols-2 gap-2">${n.exps.map((x, xi) => tile(x, p.id + ":near" + ni + ":" + xi, n.name, (nb.length === 1 ? xi : ni * 2 + xi) % 4)).join("")}</div></div>`; }).join("");
     } else {
       body = `<div class="grid grid-cols-2 gap-2">${p.exps.map((x, i) => { const key = p.id + ":" + i; const my = mine.actVotes[key]; return `
-        <div class="r2-tile"><div class="r2-tile-img" style="${bg}"><span class="r2-tile-emoji">${x.emoji}</span><span class="r2-tile-type">${esc(x.tag)}</span></div>
+        <div class="r2-tile"><div class="r2-tile-img" style="${tbg("exp", i % 4)}"><span class="r2-tile-emoji">${x.emoji}</span><span class="r2-tile-type">${esc(x.tag)}</span></div>
         <div class="r2-tile-t">${esc(x.title)}</div>
         <div class="r2-react">${R2_REACTS.map(([k, e]) => `<button type="button" data-r2-av="${key}" data-k="${k}" class="${my === k ? "on" : ""}">${e}</button>`).join("")}</div></div>`; }).join("")}</div>`;
     }

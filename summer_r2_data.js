@@ -7,23 +7,23 @@ window.SUMMER_R2 = (function () {
   const S = (type, name, url, note) => ({ type, name, url, note });
   const X = (title, emoji, tag) => ({ title, emoji, tag });
   const places = [
-    { id: "turks", name: "Turks & Caicos", origin: "r1", r1: "+5", imgs: [A + "resort_01_turks.jpg"], concerns: ["Passport needed", "Longer travel"],
+    { id: "turks", photos: true, name: "Turks & Caicos", origin: "r1", r1: "+5", imgs: [A + "resort_01_turks.jpg"], concerns: ["Passport needed", "Longer travel"],
       stays: [S("🏝 Resort", "Beaches Turks & Caicos", "https://www.beaches.com/resorts/turks-caicos/", "All-inclusive, family focused"), S("🏝 Resort", "Grace Bay Club", "https://www.gracebayclub.com/", "Beachfront suites"), S("🏡 Shared house", "Providenciales villas", air("Providenciales, Turks and Caicos"), "Large villas with pool"), S("🏢 Condo", "Grace Bay condos", vrbo("Grace Bay, Turks and Caicos"), "Kitchen, walkable beach")],
       exps: [X("Snorkel Bight Reef", "🤿", "Water"), X("Chalk Sound paddleboarding", "🏄", "Water"), X("Grace Bay beach day", "🏖", "Chill"), X("Boat trip to iguana island", "⛵", "Animals")],
       nearby: [{"name": "Grand Turk", "exps": [{"title": "Cockburn Town lighthouse walk", "emoji": "🗼"}, {"title": "Governor's Beach swim", "emoji": "🏖"}]}, {"name": "Iguana Island (Little Water Cay)", "exps": [{"title": "Boardwalk iguana spotting", "emoji": "🦎"}, {"title": "Kayak the cay", "emoji": "🛶"}]}]  },
-    { id: "kauai", name: "Kauai, HI", origin: "r1", r1: "+4", imgs: [A + "resort_02_kauai.jpg"], concerns: ["Long flight"],
+    { id: "kauai", photos: true, name: "Kauai, HI", origin: "r1", r1: "+4", imgs: [A + "resort_02_kauai.jpg"], concerns: ["Long flight"],
       stays: [S("🏝 Resort", "Grand Hyatt Kauai", "https://www.hyatt.com/grand-hyatt/en-US/itogh-grand-hyatt-kauai-resort-and-spa", "Pools, lagoon, Poipu"), S("🏡 Shared house", "Poipu vacation homes", air("Poipu, Kauai, Hawaii"), "Sleeps big groups"), S("🏢 Condo", "Princeville condos", vrbo("Princeville, Kauai"), "Kitchen, ocean views"), S("⛺ Camping", "Anini Beach camping", "https://www.kauai.gov/Government/Departments-Agencies/Parks-Recreation", "County camping permit")],
       exps: [X("Na Pali coast boat tour", "🚤", "Adventure"), X("Waimea Canyon lookouts", "🏞", "Hiking"), X("Tunnels Beach snorkeling", "🤿", "Water"), X("Wailua River kayak to falls", "🛶", "Water")],
       nearby: [{"name": "Waimea Canyon", "exps": [{"title": "Canyon rim lookouts", "emoji": "🏞"}, {"title": "Kokee trail hike", "emoji": "🥾"}]}, {"name": "Maui (2 nights)", "exps": [{"title": "Road to Hana", "emoji": "🛣"}, {"title": "Molokini snorkel", "emoji": "🤿"}]}]  },
-    { id: "costarica", name: "Costa Rica", origin: "r1", r1: "+4", imgs: [A + "bucket_03_costarica.jpg"], concerns: ["Passport needed", "Long flight"],
+    { id: "costarica", photos: true, name: "Costa Rica", origin: "r1", r1: "+4", imgs: [A + "bucket_03_costarica.jpg"], concerns: ["Passport needed", "Long flight"],
       stays: [S("🏝 Resort", "Arenal Springs Resort", "https://www.arenalsprings.com/", "Volcano and hot springs"), S("🏡 Shared house", "Guanacaste beach villas", air("Guanacaste, Costa Rica"), "Pool, near beach"), S("🛖 Cabins", "Monteverde eco-lodges", vrbo("Monteverde, Costa Rica"), "Cloud forest"), S("⛺ Camping", "Glamping near Manuel Antonio", air("Manuel Antonio, Costa Rica"), "Tent and treehouse stays")],
       exps: [X("Arenal hanging bridges", "🌉", "Hiking"), X("Sloth and wildlife tour", "🦥", "Animals"), X("Zip line canopy", "🪂", "Adventure"), X("Manuel Antonio beach", "🏖", "Chill")],
       nearby: [{"name": "Monteverde", "exps": [{"title": "Cloud forest hanging bridges", "emoji": "🌉"}, {"title": "Night wildlife walk", "emoji": "🦉"}]}, {"name": "Manuel Antonio", "exps": [{"title": "National park beach hike", "emoji": "🥾"}, {"title": "Sloth spotting", "emoji": "🦥"}]}]  },
-    { id: "mccall", name: "McCall, ID", origin: "r1", r1: "+4", imgs: [A + "home_04_mccall.jpg"], concerns: [],
+    { id: "mccall", photos: true, name: "McCall, ID", origin: "r1", r1: "+4", imgs: [A + "home_04_mccall.jpg"], concerns: [],
       stays: [S("🏨 Lodge", "Shore Lodge", "https://www.shorelodge.com/", "Lakefront, pool, walkable"), S("🏡 Shared house", "Payette Lake houses", air("McCall, Idaho"), "Kitchen, dock"), S("🛖 Cabins", "Cabins near Payette Lake", vrbo("McCall, Idaho"), "Firepit"), S("⛺ Camping", "Ponderosa State Park", "https://parksandrecreation.idaho.gov/parks/ponderosa/", "Tent and RV sites")],
       exps: [X("Paddleboard Payette Lake", "🏄", "Water"), X("Ponderosa State Park hike", "🥾", "Hiking"), X("Lake cruise at sunset", "⛵", "Chill"), X("Tamarack zip line", "🪂", "Adventure")],
       nearby: [{"name": "Burgdorf Hot Springs", "exps": [{"title": "Soak in the historic pool", "emoji": "♨️"}, {"title": "Forest cabin picnic", "emoji": "🧺"}]}, {"name": "Tamarack Resort", "exps": [{"title": "Zip line and aerial park", "emoji": "🪂"}, {"title": "Village lake swim", "emoji": "🏊"}]}]  },
-    { id: "glacier", name: "Glacier Park, MT", origin: "r1", r1: "+4", imgs: [A + "road_10_glacier.jpg"], concerns: ["RV/camper veto"],
+    { id: "glacier", photos: true, name: "Glacier Park, MT", origin: "r1", r1: "+4", imgs: [A + "road_10_glacier.jpg"], concerns: ["RV/camper veto"],
       stays: [S("🏨 Lodge", "Lake McDonald Lodge", "https://www.glaciernationalparklodges.com/", "In the park"), S("🏡 Shared house", "Whitefish and Columbia Falls homes", air("Whitefish, Montana"), "Kitchen, mountain views"), S("🛖 Cabins", "West Glacier cabins", vrbo("West Glacier, Montana"), "Near park entrance"), S("⛺ Camping", "Apgar Campground", rec("Apgar Campground Glacier"), "Tent sites by the lake")],
       exps: [X("Going-to-the-Sun Road drive", "🛣", "Scenic"), X("Trail of the Cedars and Avalanche Lake", "🥾", "Hiking"), X("Lake McDonald kayak", "🛶", "Water"), X("Wildlife spotting at Many Glacier", "🐻", "Animals")],
       nearby: [{"name": "Whitefish", "exps": [{"title": "Lake beach and paddle", "emoji": "🛶"}, {"title": "Downtown ice cream stroll", "emoji": "🍦"}]}, {"name": "Flathead Lake", "exps": [{"title": "Cherry stand stop", "emoji": "🍒"}, {"title": "Boat and swim day", "emoji": "⛵"}]}]  },
@@ -46,8 +46,17 @@ window.SUMMER_R2 = (function () {
     { id: "parkcity", name: "Park City, UT", origin: "ai", imgs: [A + "road_02_utah.jpg"], why: "Summer mountain resort with sports, hiking and a pool-and-kitchen mix. About a 5 hour drive from Boise; early June is open.", concerns: [],
       stays: [S("🏝 Resort", "Park City Mountain Village", "https://www.parkcitymountain.com/", "Walkable base"), S("🏡 Shared house", "Deer Valley homes", air("Park City, Utah"), "Hot tub, game room"), S("🏢 Condo", "Canyons Village condos", vrbo("Park City, Utah"), "Pool, kitchen"), S("⛺ Camping", "Jordanelle State Park", "https://stateparks.utah.gov/parks/jordanelle/", "Lakeside tents")],
       exps: [X("Alpine coaster", "🎢", "Fun"), X("Jordanelle paddleboards", "🏄", "Water"), X("Main Street stroll", "🛍", "Chill"), X("Mountain bike trails", "🚵", "Active")],
-      nearby: []  }
+      nearby: []  },
+    { id: "sunvalley", name: "Sun Valley, ID", origin: "ai", imgs: [A + "road_02_utah.jpg"], why: "Hiking, sports and a pool-and-kitchen setup. Only about 3 hours from Boise, so more time there.", concerns: [],
+      stays: [S("🏨 Lodge", "Sun Valley Lodge", "https://www.sunvalley.com/", "Resort with pools"), S("🏡 Shared house", "Ketchum homes", air("Ketchum, Idaho"), "Kitchen, mountain views"), S("🏢 Condo", "Elkhorn condos", vrbo("Sun Valley, Idaho"), "Pool, walkable"), S("⛺ Camping", "Easley and Baker Creek campgrounds", rec("Sawtooth National Forest Ketchum"), "Tent sites")],
+      exps: [X("Bald Mountain scenic chairlift", "🚡", "Scenic"), X("Wood River bike path", "🚴", "Active"), X("Redfish Lake swim and paddle", "🏄", "Water"), X("Ice show and Main Street evening", "⛸", "Fun")],
+      nearby: [{ name: "Redfish Lake", exps: [{ title: "Boat across the lake", emoji: "⛴" }, { title: "Sawtooth hike", emoji: "🥾" }] }, { name: "Craters of the Moon", exps: [{ title: "Lava tube caves", emoji: "🕳" }, { title: "Cinder cone climb", emoji: "🌋" }] }] },
+    { id: "bend", name: "Bend, OR", origin: "ai", imgs: [A + "road_03_oregon.jpg"], why: "Rivers, lakes, hiking and sports in one town. About a 5 hour drive from Boise, and June is prime.", concerns: [],
+      stays: [S("🏝 Resort", "Sunriver Resort", "https://www.sunriver-resort.com/", "Pools, bikes, golf"), S("🏡 Shared house", "Bend vacation homes", air("Bend, Oregon"), "Hot tub, yard"), S("🏢 Condo", "Old Mill condos", vrbo("Bend, Oregon"), "Walkable"), S("⛺ Camping", "Tumalo State Park", "https://stateparks.oregon.gov/index.cfm?do=visit.park-detail&parkId=146", "River tent sites")],
+      exps: [X("Deschutes River float", "🛟", "Water"), X("Lava Butte and cinder cone", "🌋", "Hiking"), X("Brewery and food cart evening", "🍔", "Fun"), X("Paddle Elk Lake", "🏄", "Water")],
+      nearby: [{ name: "Smith Rock", exps: [{ title: "Misery Ridge hike", emoji: "🥾" }, { title: "Crooked River walk", emoji: "🌊" }] }, { name: "Crater Lake", exps: [{ title: "Rim drive", emoji: "🚗" }, { title: "Boat to Wizard Island", emoji: "⛵" }] }] }
   ];
+  places.forEach(p => { if (p.photos) p.imgs = [0,1,2,3].map(i => "assets/summer/r2/" + p.id + "/place_" + i + ".jpg"); });
   const dates = [
     { id: "d1", label: "May 30 – Jun 6", note: "Open for Boise, Grumpies and CHS" },
     { id: "d2", label: "Jul 4 – 11", note: "Fourth of July week" },
