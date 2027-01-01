@@ -1793,3 +1793,6 @@ html, body {
 .r2-grid-desk .r2-place-img{height:190px}
 .r2-grid-desk .r2-place-name{font-size:16px}
 .r2-grid-desk .r2-react button{font-size:20px}
+.r2-stay-heart{position:absolute;top:5px;right:5px;width:26px;height:26px;border-radius:999px;border:0;background:rgba(255,255,255,.92);color:#64748b;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.18);z-index:2;transition:transform .12s ease,color .12s ease}
+.r2-stay-heart:hover{transform:scale(1.08)}
+.r2-stay-heart.on{color:#e11d48;background:#fff}

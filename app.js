@@ -1836,6 +1836,7 @@
     if (!Array.isArray(v.dateRank)) v.dateRank = [];
     if (!v.placeVotes) v.placeVotes = {};
     if (!v.actVotes) v.actVotes = {};
+    if (!Array.isArray(v.stayLikes)) v.stayLikes = [];
     return v;
   }
   function r2OriginBadge(p) {
@@ -2031,9 +2032,13 @@
         const spages = Math.ceil(stays.length / 4);
         const sp = Math.min(r2ModalState.stayPage || 0, spages - 1);
         const slice = stays.slice(sp * 4, sp * 4 + 4);
-        body = `<div class="grid grid-cols-2 gap-2">${slice.map((s, si) => `
-          <a class="r2-tile" href="${esc(s.url)}" target="_blank" rel="noopener"><div class="r2-tile-img" style="${tbg("stay", (sp * 4 + si) % 4)}"><span class="r2-tile-type">${esc(s.type)}</span></div>
-          <div class="r2-tile-t">${esc(s.name)}</div><div class="r2-tile-n">${esc(s.note)} ↗</div></a>`).join("")}</div>
+        body = `<div class="grid grid-cols-2 gap-2">${slice.map((s, si) => {
+          const gi = sp * 4 + si;
+          const skey = `${p.id}:${gi}`;
+          const liked = (mine.stayLikes || []).includes(skey);
+          return `<a class="r2-tile" href="${esc(s.url)}" target="_blank" rel="noopener"><div class="r2-tile-img" style="${tbg("stay", gi % 4)}"><button type="button" class="r2-stay-heart ${liked ? "on" : ""}" data-r2-sh="${skey}" aria-label="Like ${esc(s.name)}">${liked ? "♥" : "♡"}</button><span class="r2-tile-type">${esc(s.type)}</span></div>
+          <div class="r2-tile-t">${esc(s.name)}</div><div class="r2-tile-n">${esc(s.note)} ↗</div></a>`;
+        }).join("")}</div>
           ${spages > 1 ? `<div class="flex items-center justify-between pt-2"><button type="button" class="btn-soft px-3 py-0.5" data-r2-mp="stay:-1">‹</button><span class="text-[10px]" style="color:var(--muted);">Stays ${sp + 1} / ${spages}</span><button type="button" class="btn-soft px-3 py-0.5" data-r2-mp="stay:1">›</button></div>` : ""}`;
       }
     } else if (tab === "near") {
@@ -2041,10 +2046,9 @@
         <div class="r2-tile"><div class="r2-tile-img" style="${tbg("near", ti)}"><span class="r2-tile-emoji">${x.emoji}</span><span class="r2-tile-type">${esc(loc)}</span></div>
         <div class="r2-tile-t">${esc(x.title)}</div>
         <div class="r2-react">${R2_REACTS.map(([k, e]) => `<button type="button" data-r2-av="${key}" data-k="${k}" class="${my === k ? "on" : ""}">${e}</button>`).join("")}</div></div>`; };
-      body = nb.map((n, ni) => { const lk = p.id + ":near" + ni, lv = mine.actVotes[lk]; return `
-        <div class="mb-2"><div class="flex items-center justify-between"><div class="font-head text-sm font-bold">📍 ${esc(n.name)}</div>
-        <div class="r2-react">${R2_REACTS.map(([k, e]) => `<button type="button" data-r2-av="${lk}" data-k="${k}" class="${lv === k ? "on" : ""}">${e}</button>`).join("")}</div></div>
-        <div class="grid grid-cols-2 gap-2">${n.exps.map((x, xi) => tile(x, p.id + ":near" + ni + ":" + xi, n.name, (nb.length === 1 ? xi : ni * 2 + xi) % 4)).join("")}</div></div>`; }).join("");
+      body = nb.map((n, ni) => `
+        <div class="mb-2"><div class="font-head text-sm font-bold mb-1">📍 ${esc(n.name)}</div>
+        <div class="grid grid-cols-2 gap-2">${n.exps.map((x, xi) => tile(x, p.id + ":near" + ni + ":" + xi, n.name, (nb.length === 1 ? xi : ni * 2 + xi) % 4)).join("")}</div></div>`).join("");
     } else {
       if (!exps.length) {
         body = `<div class="text-center py-6" style="color:var(--muted);">No experiences added yet for this suggestion.</div>`;
@@ -2090,6 +2094,14 @@
         r2ModalState.expPage = ((r2ModalState.expPage || 0) + +dir + total) % total;
       }
       renderR2PlaceModal();
+    }));
+    m.querySelectorAll("[data-r2-sh]").forEach(b => b.addEventListener("click", e => {
+      e.preventDefault();
+      e.stopPropagation();
+      const k = b.dataset.r2Sh;
+      if (!Array.isArray(mine.stayLikes)) mine.stayLikes = [];
+      mine.stayLikes = mine.stayLikes.includes(k) ? mine.stayLikes.filter(x => x !== k) : [...mine.stayLikes, k];
+      saveState(); renderR2PlaceModal();
     }));
     m.querySelectorAll("[data-r2-av]").forEach(b => b.addEventListener("click", () => {
       const k = b.dataset.r2Av;
@@ -3849,7 +3861,7 @@
             if (!isSummerR2Trip(trip) || !window.SUMMER_R2) return "";
             const D = window.SUMMER_R2;
             const r2v = trip.r2Votes || {};
-            const voters = Object.entries(r2v).filter(([, v]) => v && ((v.dateRank || []).length || Object.values(v.placeVotes || {}).some(Boolean) || Object.values(v.actVotes || {}).some(Boolean)));
+            const voters = Object.entries(r2v).filter(([, v]) => v && ((v.dateRank || []).length || Object.values(v.placeVotes || {}).some(Boolean) || Object.values(v.actVotes || {}).some(Boolean) || (v.stayLikes || []).length));
             if (!voters.length) return "";
             const avRow = (ids) => ids.length ? `<span class="pt-avatar-stack">${ids.map(id => {
               const p = state.roster.find(x => x.id === id);
@@ -3878,7 +3890,17 @@
               const votes = buckets.love.length + buckets.up.length + buckets.meh.length + buckets.down.length;
               return { pl, buckets, score, votes };
             }).filter(r => r.votes > 0).sort((a, b) => b.score - a.score || b.buckets.love.length - a.buckets.love.length);
-            // Top hearted/upvoted experiences & nearby add-ons
+            // Hearted stays
+            const stayRows = [];
+            allR2Places(trip).forEach(pl => {
+              (pl.stays || []).forEach((s, si) => {
+                const skey = `${pl.id}:${si}`;
+                const ids = voters.filter(([, v]) => (v.stayLikes || []).includes(skey)).map(([uid]) => uid);
+                if (ids.length) stayRows.push({ label: `${pl.name} · ${s.name}`, ids });
+              });
+            });
+            stayRows.sort((a, b) => b.ids.length - a.ids.length);
+            // Top hearted/upvoted experiences & nearby experiences
             const actRows = [];
             allR2Places(trip).forEach(pl => {
               const tally = (key, label) => {
@@ -3891,7 +3913,7 @@
                 if (love || up || down) actRows.push({ label, love, up, down, sc });
               };
               (pl.exps || []).forEach((x, i) => tally(`${pl.id}:${i}`, `${pl.name} · ${x.title}`));
-              (pl.nearby || []).forEach((n, ni) => tally(`${pl.id}:near${ni}`, `${pl.name} ➕ ${n.name}`));
+              (pl.nearby || []).forEach((n, ni) => (n.exps || []).forEach((x, xi) => tally(`${pl.id}:near${ni}:${xi}`, `${n.name} · ${x.title}`)));
             });
             actRows.sort((a, b) => b.sc - a.sc || b.love - a.love);
             return `
@@ -3909,9 +3931,14 @@
                       ${placeRows.map(r => `<div class="flex items-center justify-between gap-2 text-[11px]"><span class="truncate"><strong>${esc(r.pl.name)}</strong>${r.pl.origin === "writein" ? " <span class='text-[10px]'>(write-in)</span>" : ""}</span><span class="flex items-center gap-1.5 shrink-0">${r.buckets.love.length ? `<span style="color:#be123c;">❤️${r.buckets.love.length}</span>` : ""}${r.buckets.up.length ? `<span style="color:#047857;">👍${r.buckets.up.length}</span>` : ""}${r.buckets.meh.length ? `<span style="color:#475569;">🤷${r.buckets.meh.length}</span>` : ""}${r.buckets.down.length ? `<span style="color:#b91c1c;">👎${r.buckets.down.length}</span>` : ""}<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/80" style="color:var(--primary);">${r.score >= 0 ? "+" : ""}${r.score}</span></span></div>`).join("")}
                     </div>
                   </div>` : ""}
+                ${stayRows.length ? `
+                  <div class="space-y-1">
+                    <div class="text-[10px] font-bold uppercase" style="color:var(--muted);">Hearted Stays</div>
+                    ${stayRows.slice(0, 8).map(s => `<div class="flex items-center justify-between gap-2 text-[11px]"><span class="truncate">${esc(s.label)}</span><span class="flex items-center gap-1 shrink-0" style="color:#be123c;">${avRow(s.ids)}<strong>♥${s.ids.length}</strong></span></div>`).join("")}
+                  </div>` : ""}
                 ${actRows.length ? `
                   <div class="space-y-1">
-                    <div class="text-[10px] font-bold uppercase" style="color:var(--muted);">Top Experiences &amp; Nearby Add-ons</div>
+                    <div class="text-[10px] font-bold uppercase" style="color:var(--muted);">Top Experiences &amp; Nearby Ideas</div>
                     ${actRows.slice(0, 8).map(a => `<div class="flex items-center justify-between gap-2 text-[11px]"><span class="truncate">${esc(a.label)}</span><span class="shrink-0 text-[10px] font-semibold">${a.love ? `❤️${a.love} ` : ""}${a.up ? `👍${a.up} ` : ""}${a.down ? `👎${a.down}` : ""}</span></div>`).join("")}
                   </div>` : ""}
               </div>`;
