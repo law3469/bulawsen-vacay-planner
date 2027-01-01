@@ -3859,6 +3859,15 @@
           })()}
           ${(() => {
             if (!isSummerR2Trip(trip) || !window.SUMMER_R2) return "";
+            if (trip.rounds.r2.open === false && !r2Staged()) {
+              return `
+                <div class="glass-sub p-3 flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <div class="font-bold uppercase" style="color:var(--muted);">Round 2 Summary</div>
+                    <div class="text-[11px]" style="color:var(--muted);">🔒 <strong>2. Define is Locked</strong> — Building in progress. Waiting until everyone finishes Round 1 to unlock.</div>
+                  </div>
+                </div>`;
+            }
             const D = window.SUMMER_R2;
             const r2v = trip.r2Votes || {};
             const voters = Object.entries(r2v).filter(([, v]) => v && ((v.dateRank || []).length || Object.values(v.placeVotes || {}).some(Boolean) || Object.values(v.actVotes || {}).some(Boolean) || (v.stayLikes || []).length));
