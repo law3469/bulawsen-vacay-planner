@@ -4,6 +4,8 @@ window.SUMMER_R2 = (function () {
   {
     "id": "turks",
     "photos": true,
+    "stayPhotos": 8,
+    "expPhotos": 8,
     "name": "Turks & Caicos",
     "origin": "r1",
     "r1": "+5",
@@ -145,6 +147,8 @@ window.SUMMER_R2 = (function () {
   {
     "id": "kauai",
     "photos": true,
+    "stayPhotos": 8,
+    "expPhotos": 8,
     "name": "Kauai, HI",
     "origin": "r1",
     "r1": "+4",
@@ -285,6 +289,8 @@ window.SUMMER_R2 = (function () {
   {
     "id": "costarica",
     "photos": true,
+    "stayPhotos": 8,
+    "expPhotos": 8,
     "name": "Costa Rica",
     "origin": "r1",
     "r1": "+4",
@@ -426,6 +432,8 @@ window.SUMMER_R2 = (function () {
   {
     "id": "mccall",
     "photos": true,
+    "stayPhotos": 8,
+    "expPhotos": 8,
     "name": "McCall, ID",
     "origin": "r1",
     "r1": "+4",
@@ -564,6 +572,8 @@ window.SUMMER_R2 = (function () {
   {
     "id": "glacier",
     "photos": true,
+    "stayPhotos": 8,
+    "expPhotos": 8,
     "name": "Glacier Park, MT",
     "origin": "r1",
     "r1": "+4",
@@ -704,6 +714,8 @@ window.SUMMER_R2 = (function () {
   {
     "id": "tahoe",
     "photos": true,
+    "stayPhotos": 8,
+    "expPhotos": 8,
     "name": "Lake Tahoe",
     "origin": "r1",
     "r1": "+3",
@@ -832,6 +844,8 @@ window.SUMMER_R2 = (function () {
   {
     "id": "kiawah",
     "photos": true,
+    "stayPhotos": 8,
+    "expPhotos": 8,
     "name": "Kiawah Island, SC",
     "origin": "r1",
     "r1": "+3",
@@ -960,6 +974,8 @@ window.SUMMER_R2 = (function () {
   {
     "id": "jackson",
     "photos": true,
+    "stayPhotos": 8,
+    "expPhotos": 8,
     "name": "Jackson Hole & Tetons",
     "origin": "ai",
     "why": "Matches hiking, national parks and animals votes; green dates and roughly an 8 hour drive from Boise.",
@@ -1093,6 +1109,8 @@ window.SUMMER_R2 = (function () {
   {
     "id": "cda",
     "photos": true,
+    "stayPhotos": 8,
+    "expPhotos": 8,
     "name": "Coeur d'Alene, ID",
     "origin": "ai",
     "why": "Fits lake and boating, waterpark and sports votes. Resort with pool and walkable, about an 8 hour drive from Boise.",
@@ -1221,6 +1239,8 @@ window.SUMMER_R2 = (function () {
   {
     "id": "parkcity",
     "photos": true,
+    "stayPhotos": 8,
+    "expPhotos": 8,
     "name": "Park City, UT",
     "origin": "ai",
     "why": "Summer mountain resort with sports, hiking and a pool-and-kitchen mix. About a 5 hour drive from Boise; early June is open.",
@@ -1327,6 +1347,8 @@ window.SUMMER_R2 = (function () {
   {
     "id": "sunvalley",
     "photos": true,
+    "stayPhotos": 8,
+    "expPhotos": 8,
     "name": "Sun Valley, ID",
     "origin": "ai",
     "why": "Hiking, sports and a pool-and-kitchen setup. Only about 3 hours from Boise, so more time there.",
@@ -1460,6 +1482,8 @@ window.SUMMER_R2 = (function () {
   {
     "id": "bend",
     "photos": true,
+    "stayPhotos": 8,
+    "expPhotos": 4,
     "name": "Bend, OR",
     "origin": "ai",
     "why": "Rivers, lakes, hiking and sports in one town. About a 5 hour drive from Boise, and June is prime.",

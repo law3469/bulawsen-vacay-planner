@@ -2036,7 +2036,7 @@
           const gi = sp * 4 + si;
           const skey = `${p.id}:${gi}`;
           const liked = (mine.stayLikes || []).includes(skey);
-          return `<a class="r2-tile" href="${esc(s.url)}" target="_blank" rel="noopener"><div class="r2-tile-img" style="${tbg("stay", gi % 4)}"><button type="button" class="r2-stay-heart ${liked ? "on" : ""}" data-r2-sh="${skey}" aria-label="Like ${esc(s.name)}">${liked ? "♥" : "♡"}</button><span class="r2-tile-type">${esc(s.type)}</span></div>
+          return `<a class="r2-tile" href="${esc(s.url)}" target="_blank" rel="noopener"><div class="r2-tile-img" style="${tbg("stay", gi % (p.stayPhotos || 4))}"><button type="button" class="r2-stay-heart ${liked ? "on" : ""}" data-r2-sh="${skey}" aria-label="Like ${esc(s.name)}">${liked ? "♥" : "♡"}</button><span class="r2-tile-type">${esc(s.type)}</span></div>
           <div class="r2-tile-t">${esc(s.name)}</div><div class="r2-tile-n">${esc(s.note)} ↗</div></a>`;
         }).join("")}</div>
           ${spages > 1 ? `<div class="flex items-center justify-between pt-2"><button type="button" class="btn-soft px-3 py-0.5" data-r2-mp="stay:-1">‹</button><span class="text-[10px]" style="color:var(--muted);">Stays ${sp + 1} / ${spages}</span><button type="button" class="btn-soft px-3 py-0.5" data-r2-mp="stay:1">›</button></div>` : ""}`;
@@ -2057,7 +2057,7 @@
         const ep = Math.min(r2ModalState.expPage || 0, epages - 1);
         const slice = exps.slice(ep * 4, ep * 4 + 4);
         body = `<div class="grid grid-cols-2 gap-2">${slice.map((x, i) => { const gi = ep * 4 + i; const key = p.id + ":" + gi; const my = mine.actVotes[key]; return `
-          <div class="r2-tile"><div class="r2-tile-img" style="${tbg("exp", gi % 4)}"><span class="r2-tile-emoji">${x.emoji}</span><span class="r2-tile-type">${esc(x.tag)}</span></div>
+          <div class="r2-tile"><div class="r2-tile-img" style="${tbg("exp", gi % (p.expPhotos || 4))}"><span class="r2-tile-emoji">${x.emoji}</span><span class="r2-tile-type">${esc(x.tag)}</span></div>
           <div class="r2-tile-t">${esc(x.title)}</div>
           <div class="r2-react">${R2_REACTS.map(([k, e]) => `<button type="button" data-r2-av="${key}" data-k="${k}" class="${my === k ? "on" : ""}">${e}</button>`).join("")}</div></div>`; }).join("")}</div>
           ${epages > 1 ? `<div class="flex items-center justify-between pt-2"><button type="button" class="btn-soft px-3 py-0.5" data-r2-mp="exp:-1">‹</button><span class="text-[10px]" style="color:var(--muted);">Ideas ${ep + 1} / ${epages}</span><button type="button" class="btn-soft px-3 py-0.5" data-r2-mp="exp:1">›</button></div>` : ""}`;
