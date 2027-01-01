@@ -3706,12 +3706,20 @@
         ["animals","Whales & Wild."],["aquarium","Aquariums"],["parks","Playgrounds"],
         ["island","Island Day"],["trains","Trains & Trams"],["relax","Relax & Unplug"]
       ];
+      const adultStatusStrip = invitedAdults.map(p => {
+        const done = Boolean(decs[p.id]);
+        const av = isImgAvatar(p.avatar)
+          ? `<img src="${esc(p.avatar)}" alt="${esc(p.nickname || p.name)}" class="w-5 h-5 rounded-full object-cover" />`
+          : `<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-white text-[10px]">${esc(p.avatar || "🧑")}</span>`;
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/80 border text-[10px] font-semibold" style="border-color:${done ? "rgba(15,118,110,0.35)" : "var(--border)"};opacity:${done ? "1" : "0.52"};" title="${esc(p.nickname || p.name)}">${av}<span>${esc(p.nickname || p.name)}</span>${done ? `<span style="color:var(--good);">✓</span>` : ""}</span>`;
+      }).join("");
       bodyHtml = `
         <div class="glass-panel p-5 space-y-3.5 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="font-head text-lg font-bold">${esc(trip.title)} · Round 1 Digest</h3>
             <span class="glass-sub px-2.5 py-1 font-bold" style="color: var(--primary);">${respondedAdults} / ${invitedAdults.length} adults responded</span>
           </div>
+          <div class="flex flex-wrap items-center gap-1.5">${adultStatusStrip}</div>
           ${(funkleDec.birthdayText || (funkleDec.birthdayVibe || []).length) ? `
             <div class="glass-sub p-3 space-y-1" style="border:1.5px solid rgba(217,119,6,0.4);background:rgba(217,119,6,0.06);">
               <div class="font-bold uppercase" style="color:#9a3412;">Funkle's 29th Birthday Wishes (Admin View)</div>
@@ -3753,21 +3761,73 @@
             });
             const entries = Object.entries(heartMap).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
             if (!entries.length) return "";
+            const consensus = entries.filter(([, who]) => who.length >= 2);
+            const byCity = {};
+            entries.forEach(([key, who]) => {
+              const [sk, ...rest] = key.split(":");
+              if (!byCity[sk]) byCity[sk] = { title: (PT_STOP_GUIDES[sk] && PT_STOP_GUIDES[sk].title) || sk, items: [], totalHearts: 0 };
+              byCity[sk].items.push({ label: rest.join(":"), who });
+              byCity[sk].totalHearts += who.length;
+            });
+            const cityGroups = Object.values(byCity).sort((a, b) => b.totalHearts - a.totalHearts || a.title.localeCompare(b.title));
             return `
-              <div class="glass-sub p-3 space-y-1.5">
-                <div class="font-bold uppercase" style="color:#be123c;">♥ Hearted City Activities (for Round 2)</div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1">
-                  ${entries.map(([key, who]) => {
-                    const [sk, ...rest] = key.split(":");
-                    const cityLbl = (PT_STOP_GUIDES[sk] && PT_STOP_GUIDES[sk].title) || sk;
-                    const actLbl = rest.join(":");
-                    return `<div class="flex items-center justify-between gap-2"><span class="truncate"><strong>${esc(cityLbl)}:</strong> ${esc(actLbl)}</span><span class="flex items-center gap-1.5 shrink-0">${avStack(who)}<strong style="color:#be123c;">♥ ${who.length}</strong></span></div>`;
-                  }).join("")}
+              <div class="glass-sub p-3 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="font-bold uppercase" style="color:#be123c;">♥ Hearted City Activities (${entries.length} unique)</div>
+                  ${consensus.length ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:rgba(190,18,60,0.1);color:#be123c;">${consensus.length} shared match${consensus.length === 1 ? "" : "es"}</span>` : ""}
+                </div>
+                ${consensus.length ? `
+                  <div class="space-y-1 pb-2 border-b" style="border-color:var(--border);">
+                    <div class="text-[10px] font-bold uppercase" style="color:var(--muted);">Top Consensus (2+ hearts)</div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1">
+                      ${consensus.map(([key, who]) => {
+                        const [sk, ...rest] = key.split(":");
+                        const cityLbl = (PT_STOP_GUIDES[sk] && PT_STOP_GUIDES[sk].title) || sk;
+                        return `<div class="flex items-center justify-between gap-2"><span class="truncate"><strong>${esc(cityLbl)}:</strong> ${esc(rest.join(":"))}</span><span class="flex items-center gap-1.5 shrink-0">${avStack(who)}<strong style="color:#be123c;">♥ ${who.length}</strong></span></div>`;
+                      }).join("")}
+                    </div>
+                  </div>` : ""}
+                <div class="space-y-1">
+                  <div class="text-[10px] font-bold uppercase" style="color:var(--muted);">Browse by City</div>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-1.5">
+                    ${cityGroups.map(g => `
+                      <details class="rounded-lg bg-white/65 border px-2.5 py-1.5" style="border-color:var(--border);">
+                        <summary class="cursor-pointer font-semibold flex items-center justify-between gap-2 select-none">
+                          <span>${esc(g.title)} <span class="text-[10px] font-normal" style="color:var(--muted);">(${g.items.length})</span></span>
+                          <span class="text-[10px] font-bold" style="color:#be123c;">♥ ${g.totalHearts}</span>
+                        </summary>
+                        <div class="pt-1.5 space-y-1 border-t mt-1.5" style="border-color:var(--border);">
+                          ${g.items.map(it => `<div class="flex items-center justify-between gap-2 text-[11px]"><span class="truncate">${esc(it.label)}</span><span class="flex items-center gap-1 shrink-0">${avStack(it.who)}<strong style="color:#be123c;">♥${it.who.length}</strong></span></div>`).join("")}
+                        </div>
+                      </details>`).join("")}
+                  </div>
                 </div>
               </div>`;
           })()}
           ${(trip.ptR1ExpIdeas || []).length ? `<div class="glass-sub p-3 space-y-1"><div class="font-bold uppercase" style="color:var(--muted);">Family Experience Wishes</div>${trip.ptR1ExpIdeas.map(w => `<div><strong>${esc(w.by)}:</strong> ${esc(w.text)}</div>`).join("")}</div>` : ""}
           ${notes ? `<div class="glass-sub p-3 space-y-1"><div class="font-bold uppercase" style="color:var(--muted);">Adult Notes</div>${notes}</div>` : ""}
+          ${(() => {
+            if (!trip.rounds?.r2?.open) {
+              return `
+                <div class="glass-sub p-3 flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <div class="font-bold uppercase" style="color:var(--muted);">Round 2 · Stays Summary</div>
+                    <div class="text-[11px]" style="color:var(--muted);">🔒 <strong>2. Lock &amp; Stays is Locked</strong> — Waiting until Round 1 wraps up to unlock.</div>
+                  </div>
+                </div>`;
+            }
+            const sv = trip.ptStayVotes || {};
+            const stays = trip.ptStays || [];
+            const stayRows = stays.map(s => {
+              const ids = Object.entries(sv).filter(([, v]) => (v?.stayIds || []).includes(s.id)).map(([uid]) => uid);
+              return { s, ids };
+            }).filter(r => r.ids.length).sort((a, b) => b.ids.length - a.ids.length);
+            return `
+              <div class="glass-sub p-3 space-y-1.5">
+                <div class="font-bold uppercase" style="color:var(--muted);">Round 2 · Stays Summary</div>
+                ${stayRows.length ? stayRows.map(r => `<div class="flex items-center justify-between gap-2 text-[11px]"><span class="truncate"><strong>${esc(r.s.stop || "")}:</strong> ${esc(r.s.name || r.s.id)}</span><span class="flex items-center gap-1 shrink-0" style="color:#be123c;">${avStack(r.ids)}<strong>♥${r.ids.length}</strong></span></div>`).join("") : `<div style="color:var(--muted);">No stay votes yet.</div>`}
+              </div>`;
+          })()}
         </div>`;
     } else if (session.adminTab === "digest") {
       const avgLen = getAvgTripLength(trip);
@@ -4094,9 +4154,14 @@
     if (session.adminTab === "digest") {
       const digestViewToggle = `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-          <div class="seg-vote" style="min-width:190px;">
-            <button type="button" data-dview="summary" class="${session.adminDigestView === "summary" ? "active-zero" : ""}" style="padding:0.28rem 0.6rem;font-size:0.72rem;">Summary</button>
-            <button type="button" data-dview="heatmap" class="${session.adminDigestView === "heatmap" ? "active-zero" : ""}" style="padding:0.28rem 0.6rem;font-size:0.72rem;">Heatmap</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap gap-1">
+              ${state.trips.map(t => `<button type="button" data-adm-trip="${t.id}" class="chip py-0.5 px-2.5 text-[11px] ${t.id === trip.id ? "active" : ""}">${esc(t.title)}${t.template === "anchored4" ? " · 4R" : " · 5R"}</button>`).join("")}
+            </div>
+            <div class="seg-vote" style="min-width:170px;">
+              <button type="button" data-dview="summary" class="${session.adminDigestView === "summary" ? "active-zero" : ""}" style="padding:0.28rem 0.6rem;font-size:0.72rem;">Summary</button>
+              <button type="button" data-dview="heatmap" class="${session.adminDigestView === "heatmap" ? "active-zero" : ""}" style="padding:0.28rem 0.6rem;font-size:0.72rem;">Heatmap</button>
+            </div>
           </div>
           ${session.adminDigestView === "summary" ? `<button type="button" id="copyDigestBtn" class="btn-soft px-3 py-1 text-[11px]">Copy Summary</button>` : ""}
         </div>`;
